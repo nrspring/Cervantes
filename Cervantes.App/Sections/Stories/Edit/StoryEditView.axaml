@@ -3,104 +3,61 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d"
-             d:DesignWidth="1000"
+             d:DesignWidth="900"
              d:DesignHeight="700"
              x:CompileBindings="False"
              xmlns:nrs="clr-namespace:NRS.Mvvm.Controls;assembly=NRS.Mvvm"
              xmlns:nrsforms="clr-namespace:NRS.Mvvm.Controls.FormControls;assembly=NRS.Mvvm"
              x:Class="Cervantes.App.Sections.Stories.Edit.StoryEditView">
-	<Grid>
-		<!-- Nothing open: an invitation rather than an empty form. -->
-		<StackPanel HorizontalAlignment="Center"
-		            VerticalAlignment="Center"
-		            MaxWidth="560"
-		            Spacing="0"
-		            IsVisible="{Binding CurrentItem, Converter={x:Static ObjectConverters.IsNull}}">
-			<Path Classes="Icon"
-			      Width="44" Height="44"
-			      StrokeThickness="1.2"
-			      Stroke="{StaticResource BrassBrush}"
-			      Opacity="0.8"
-			      HorizontalAlignment="Center"
-			      Data="{StaticResource IconQuill}" />
-			<TextBlock Classes="Display"
-			           Margin="0,24,0,0"
-			           FontSize="28"
-			           FontStyle="Italic"
-			           TextAlignment="Center"
-			           TextWrapping="Wrap"
-			           Text="Every story begins with a blank page." />
-			<TextBlock Classes="Body"
-			           Margin="0,12,0,28"
-			           TextAlignment="Center"
-			           TextWrapping="Wrap"
-			           Foreground="{StaticResource MutedTextBrush}"
-			           Text="Open a story from your library, or start a new one." />
-			<Button Classes="Ghost"
-			        HorizontalAlignment="Center"
-			        Command="{Binding $parent[UserControl;1].DataContext.CatalogPanel.AddItemCommand}">
-				<StackPanel Orientation="Horizontal" Spacing="8">
-					<Path Classes="Icon" Width="14" Height="14" StrokeThickness="2" Data="{StaticResource IconPlus}" />
-					<TextBlock Text="Begin a new story" />
+	<!-- A story's details, shown in a window over its canvas: header, scrolling body, actions. -->
+	<Grid RowDefinitions="Auto,*,Auto">
+		<nrs:FormSpinnerControl Grid.RowSpan="3" IsVisible="{Binding IsSpinning}" ZIndex="10" />
+
+		<Grid Grid.Row="0"
+		      ColumnDefinitions="*,Auto,Auto,Auto"
+		      ColumnSpacing="10"
+		      Margin="32,18,18,14">
+			<TextBlock Grid.Column="0" Classes="Overline" Text="STORY DETAILS" VerticalAlignment="Center" />
+			<Border Grid.Column="1"
+			        Classes="Badge"
+			        Background="{StaticResource TerracottaTintBrush}"
+			        IsVisible="{Binding CurrentItem.HasErrors}">
+				<StackPanel Orientation="Horizontal" Spacing="7">
+					<Ellipse Classes="StatusDot" Fill="{StaticResource TerracottaBrush}" />
+					<TextBlock Text="Needs attention" Foreground="{StaticResource TerracottaBrush}" />
 				</StackPanel>
+			</Border>
+			<Border Grid.Column="2"
+			        Classes="Badge"
+			        Background="{StaticResource BrassTintBrush}"
+			        IsVisible="{Binding CurrentItem.HasChanges}">
+				<StackPanel Orientation="Horizontal" Spacing="7">
+					<Ellipse Classes="StatusDot" Fill="{StaticResource BrassBrush}" />
+					<TextBlock Text="Unsaved changes" Foreground="{StaticResource BrassBrush}" />
+				</StackPanel>
+			</Border>
+			<!-- IsCancel: Escape closes the window too. -->
+			<Button Grid.Column="3"
+			        Classes="IconButton"
+			        IsCancel="True"
+			        ToolTip.Tip="Close (Esc)"
+			        Command="{Binding CloseDetailsCommand}">
+				<Path Classes="Icon" Width="14" Height="14" Data="{StaticResource IconClose}" />
 			</Button>
-		</StackPanel>
+		</Grid>
 
-		<Grid RowDefinitions="Auto,*"
-		      IsVisible="{Binding CurrentItem, Converter={x:Static ObjectConverters.IsNotNull}}">
-
-			<nrs:FormSpinnerControl Grid.RowSpan="2" IsVisible="{Binding IsSpinning}" ZIndex="10" />
-
-			<!-- Actions, kept quiet until there is something to save. -->
-			<Grid Grid.Row="0"
-			      ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto"
-			      ColumnSpacing="10"
-			      Margin="44,20,36,0">
-				<Border Grid.Column="2"
-				        Classes="Badge"
-				        Background="{StaticResource TerracottaTintBrush}"
-				        IsVisible="{Binding CurrentItem.HasErrors}">
-					<StackPanel Orientation="Horizontal" Spacing="7">
-						<Ellipse Classes="StatusDot" Fill="{StaticResource TerracottaBrush}" />
-						<TextBlock Text="Needs attention" Foreground="{StaticResource TerracottaBrush}" />
-					</StackPanel>
-				</Border>
-				<Border Grid.Column="3"
-				        Classes="Badge"
-				        Background="{StaticResource BrassTintBrush}"
-				        IsVisible="{Binding CurrentItem.HasChanges}">
-					<StackPanel Orientation="Horizontal" Spacing="7">
-						<Ellipse Classes="StatusDot" Fill="{StaticResource BrassBrush}" />
-						<TextBlock Text="Unsaved changes" Foreground="{StaticResource BrassBrush}" />
-					</StackPanel>
-				</Border>
-				<Button Grid.Column="4"
-				        Classes="Quiet"
-				        Content="Discard"
-				        Command="{Binding CancelCommand}"
-				        IsVisible="{Binding CurrentItem.HasChanges}" />
-				<Button Grid.Column="5"
-				        Classes="Primary"
-				        MinWidth="96"
-				        Content="Save"
-				        Command="{Binding SaveItemCommand}"
-				        IsEnabled="{Binding CurrentItem.IsSaveEnabled}" />
-			</Grid>
-
-			<ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
-				<Grid ColumnDefinitions="Auto,*"
-				      ColumnSpacing="48"
-				      MaxWidth="1080"
-				      HorizontalAlignment="Left"
-				      Margin="56,28,56,48">
+		<ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+			<Grid ColumnDefinitions="Auto,*"
+			      ColumnSpacing="36"
+			      Margin="32,6,32,28">
 
 					<!-- The cover, like a book face-up on the desk. -->
-					<StackPanel Grid.Column="0" Spacing="14" Width="240">
+					<StackPanel Grid.Column="0" Spacing="14" Width="200">
 						<Button Classes="Plain"
 						        ToolTip.Tip="Choose a cover picture"
 						        Command="{Binding UploadImageCommand}">
 							<Border Classes="Cover"
-							        Width="240" Height="360"
+							        Width="200" Height="300"
 							        BoxShadow="0 18 40 0 #99000000, 0 2 6 0 #66000000">
 								<Panel>
 									<!-- No picture yet: cloth binding in the status's colour. -->
@@ -146,42 +103,64 @@
 					</StackPanel>
 
 					<!-- The page. -->
-					<StackPanel Grid.Column="1" Spacing="0">
-						<TextBlock Classes="Overline" Text="TITLE" />
-						<TextBox Classes="TitleInput"
-						         Margin="0,10,0,0"
-						         Text="{Binding CurrentItem.Name}"
-						         PlaceholderText="Untitled story" />
-						<TextBlock Classes="Error"
-						           Margin="0,6,0,0"
-						           Text="{Binding CurrentItem.Validations, Converter={StaticResource ValidationConverter}, ConverterParameter='Name'}"
-						           IsVisible="{Binding $self.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+				<StackPanel Grid.Column="1" Spacing="0">
+					<TextBlock Classes="Overline" Text="TITLE" />
+					<TextBox x:Name="TitleBox"
+					         Classes="TitleInput"
+					         FontSize="32"
+					         Margin="0,8,0,0"
+					         Text="{Binding CurrentItem.Name}"
+					         PlaceholderText="Untitled story" />
+					<TextBlock Classes="Error"
+					           Margin="0,6,0,0"
+					           Text="{Binding CurrentItem.Validations, Converter={StaticResource ValidationConverter}, ConverterParameter='Name'}"
+					           IsVisible="{Binding $self.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
-						<Border Classes="Hairline" Margin="0,24,0,24" />
+					<Border Classes="Hairline" Margin="0,18,0,18" />
 
-						<TextBlock Classes="Overline" Text="WHERE IT STANDS" Margin="0,0,0,12" />
-						<ListBox Classes="StatusPicker"
-						         ItemsSource="{Binding StatusOptions}"
-						         SelectedValueBinding="{Binding Code}"
-						         SelectedValue="{Binding CurrentItem.Status}" />
-						<TextBlock Classes="Error"
-						           Text="{Binding CurrentItem.Validations, Converter={StaticResource ValidationConverter}, ConverterParameter='Status'}"
-						           IsVisible="{Binding $self.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+					<TextBlock Classes="Overline" Text="WHERE IT STANDS" Margin="0,0,0,10" />
+					<ListBox Classes="StatusPicker"
+					         ItemsSource="{Binding StatusOptions}"
+					         SelectedValueBinding="{Binding Code}"
+					         SelectedValue="{Binding CurrentItem.Status}" />
+					<TextBlock Classes="Error"
+					           Text="{Binding CurrentItem.Validations, Converter={StaticResource ValidationConverter}, ConverterParameter='Status'}"
+					           IsVisible="{Binding $self.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
-						<TextBlock Classes="Overline" Text="WHAT IT IS ABOUT" Margin="0,24,0,12" />
-						<TextBox Classes="Manuscript"
-						         MinHeight="300"
-						         Text="{Binding CurrentItem.Description}"
-						         PlaceholderText="A few lines to remember it by: who, where, and what is at stake." />
+					<TextBlock Classes="Overline" Text="WHAT IT IS ABOUT" Margin="0,16,0,10" />
+					<TextBox Classes="Manuscript"
+					         Background="{StaticResource InkBrush}"
+					         MinHeight="190"
+					         MaxHeight="300"
+					         Text="{Binding CurrentItem.Description}"
+					         PlaceholderText="A few lines to remember it by: who, where, and what is at stake." />
+				</StackPanel>
+			</Grid>
+		</ScrollViewer>
 
-						<!-- Out of the way, at the foot of the page. -->
-						<nrsforms:ConfirmDeleteButton Margin="-10,28,0,0"
-						                              HorizontalAlignment="Left"
-						                              Command="{Binding DeleteCommand}"
-						                              IsVisible="{Binding !CurrentItem.IsNew}" />
-					</StackPanel>
-				</Grid>
-			</ScrollViewer>
-		</Grid>
+		<!-- Delete well apart from the buttons that keep the work. -->
+		<Border Grid.Row="2"
+		        BorderBrush="{StaticResource HairlineBrush}"
+		        BorderThickness="0,1,0,0"
+		        Padding="32,14,24,16">
+			<Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+				<nrsforms:ConfirmDeleteButton Grid.Column="0"
+				                              Margin="-10,0,0,0"
+				                              Command="{Binding DeleteCommand}"
+				                              IsInConfirmMode="{Binding IsConfirmingDelete}"
+				                              IsVisible="{Binding !CurrentItem.IsNew}" />
+				<Button Grid.Column="2"
+				        Classes="Quiet"
+				        Content="Discard"
+				        Command="{Binding CancelCommand}"
+				        IsVisible="{Binding CurrentItem.HasChanges}" />
+				<Button Grid.Column="3"
+				        Classes="Primary"
+				        MinWidth="96"
+				        Content="Save"
+				        Command="{Binding SaveItemCommand}"
+				        IsEnabled="{Binding CurrentItem.IsSaveEnabled}" />
+			</Grid>
+		</Border>
 	</Grid>
 </UserControl>

@@ -1,0 +1,69 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignWidth="1000"
+             d:DesignHeight="700"
+             x:CompileBindings="False"
+             x:Class="Cervantes.App.Sections.Stories.Canvas.StoryCanvasView">
+	<!-- The open story's canvas, with its menu floating at the top. -->
+	<Grid>
+		<!-- Nothing open: an invitation. -->
+		<StackPanel HorizontalAlignment="Center"
+		            VerticalAlignment="Center"
+		            MaxWidth="560"
+		            Spacing="0"
+		            IsVisible="{Binding CurrentItem, Converter={x:Static ObjectConverters.IsNull}}">
+			<Path Classes="Icon"
+			      Width="44" Height="44"
+			      StrokeThickness="1.2"
+			      Stroke="{StaticResource BrassBrush}"
+			      Opacity="0.8"
+			      HorizontalAlignment="Center"
+			      Data="{StaticResource IconQuill}" />
+			<TextBlock Classes="Display"
+			           Margin="0,24,0,0"
+			           FontSize="28"
+			           FontStyle="Italic"
+			           TextAlignment="Center"
+			           TextWrapping="Wrap"
+			           Text="Every story begins with a blank page." />
+			<TextBlock Classes="Body"
+			           Margin="0,12,0,28"
+			           TextAlignment="Center"
+			           TextWrapping="Wrap"
+			           Foreground="{StaticResource MutedTextBrush}"
+			           Text="Open a story from your library, or start a new one." />
+			<Button Classes="Ghost"
+			        HorizontalAlignment="Center"
+			        Command="{Binding $parent[UserControl;1].DataContext.CatalogPanel.AddItemCommand}">
+				<StackPanel Orientation="Horizontal" Spacing="8">
+					<Path Classes="Icon" Width="14" Height="14" StrokeThickness="2" Data="{StaticResource IconPlus}" />
+					<TextBlock Text="Begin a new story" />
+				</StackPanel>
+			</Button>
+		</StackPanel>
+
+		<!-- The story menu. More pills join Details as the canvas grows. -->
+		<Border Classes="PillMenu"
+		        HorizontalAlignment="Center"
+		        VerticalAlignment="Top"
+		        Margin="0,22,0,0"
+		        IsVisible="{Binding CurrentItem, Converter={x:Static ObjectConverters.IsNotNull}}">
+			<StackPanel Orientation="Horizontal" Spacing="4">
+				<Button Classes="Pill"
+				        Command="{Binding OpenDetailsCommand}">
+					<StackPanel Orientation="Horizontal" Spacing="8">
+						<Path Classes="Icon" Width="15" Height="15" Data="{StaticResource IconDetails}" />
+						<TextBlock Text="Details" VerticalAlignment="Center" />
+						<!-- Changes made in the details and not yet saved. -->
+						<Ellipse Classes="StatusDot"
+						         Fill="{StaticResource BrassBrush}"
+						         IsVisible="{Binding CurrentItem.HasChanges}" />
+					</StackPanel>
+				</Button>
+			</StackPanel>
+		</Border>
+	</Grid>
+</UserControl>

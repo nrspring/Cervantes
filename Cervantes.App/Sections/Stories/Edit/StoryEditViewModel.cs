@@ -1,4 +1,6 @@
+using System.ComponentModel;
 using Avalonia.Controls.Notifications;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NRS.Mvvm.Support.Constants;
 using NRS.Mvvm.ViewModels;
@@ -24,6 +26,42 @@ public partial class StoryEditViewModel(
     public IReadOnlyList<CodeOption> StatusOptions { get; } =
         [.. StoryStatusConstants.All.Select(code => new CodeOption(code, StoryDto.LabelForStatus(code)))];
 
+    /// <summary>True while the details window is up over the canvas.</summary>
+    [ObservableProperty]
+    private bool isDetailsOpen;
+
+    /// <summary>True while the delete button is asking "are you sure?".</summary>
+    [ObservableProperty]
+    private bool isConfirmingDelete;
+
+    [RelayCommand]
+    private void OpenDetails() => IsDetailsOpen = CurrentItem is not null;
+
+    /// <summary>Closes the window. Unsaved changes stay on the story, which stays marked as unsaved.</summary>
+    [RelayCommand]
+    private void CloseDetails() => IsDetailsOpen = false;
+
+    // A half-answered "delete?" must not be waiting the next time the window opens, perhaps on another story.
+    partial void OnIsDetailsOpenChanged(bool value) => IsConfirmingDelete = false;
+
+    protected override void OnPropertyChanged(PropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+
+        // Deleted, discarded or reloaded away: there is nothing left to show details of.
+        if (e.PropertyName == nameof(CurrentItem) && CurrentItem is null)
+            IsDetailsOpen = false;
+    }
+
+    public override async Task SendMessage(object parent, string message, object? data = null)
+    {
+        await base.SendMessage(parent, message, data);
+
+        // Choosing a story shows its canvas. A story that has never been saved needs its details first.
+        if (parent != this && message == MessageConstants.ITEM_SELECTED && data is StoryDto item)
+            IsDetailsOpen = item.IsNew;
+    }
+
     public override async Task SaveItem()
     {
         if (CurrentItem is null)
@@ -43,6 +81,7 @@ public partial class StoryEditViewModel(
 
             NotifySave();
             await Parent.SendMessage(this, AppMessageConstants.ITEM_SAVED, CurrentItem);
+            IsDetailsOpen = false;
         }
         finally
         {

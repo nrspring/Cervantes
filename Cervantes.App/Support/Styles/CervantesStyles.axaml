@@ -67,6 +67,8 @@
 			<StreamGeometry x:Key="IconImage">M4 5H20V19H4Z M4 15.5L9 10.5L13.5 15 M12 13.5L15 10.5L20 15.5 M15.5 7.6A0.9 0.9 0 1 1 15.49 7.6</StreamGeometry>
 			<StreamGeometry x:Key="IconChevronRight">M9.5 6L15.5 12L9.5 18</StreamGeometry>
 			<StreamGeometry x:Key="IconChevronLeft">M14.5 6L8.5 12L14.5 18</StreamGeometry>
+			<StreamGeometry x:Key="IconClose">M6 6L18 18 M18 6L6 18</StreamGeometry>
+			<StreamGeometry x:Key="IconDetails">M12 3A9 9 0 1 1 11.99 3 M12 11V16.5 M12 7.6V7.7</StreamGeometry>
 			<StreamGeometry x:Key="IconFolder">M3.5 6.5H9.5L11.5 8.5H20.5V18.5H3.5Z</StreamGeometry>
 		</ResourceDictionary>
 	</Styles.Resources>
@@ -163,7 +165,7 @@
 		Primary: the one main action (brass). Ghost: an outlined secondary action. Quiet: text only.
 		DangerQuiet: a destructive action at rest. Danger: the confirmation of one. IconButton: a square icon.
 	-->
-	<Style Selector="Button.Primary, Button.Ghost, Button.Quiet, Button.Danger, Button.DangerQuiet, Button.IconButton">
+	<Style Selector="Button.Primary, Button.Ghost, Button.Quiet, Button.Danger, Button.DangerQuiet, Button.IconButton, Button.Pill">
 		<Setter Property="Cursor" Value="Hand" />
 		<Setter Property="FontSize" Value="13" />
 		<Setter Property="FontWeight" Value="SemiBold" />
@@ -297,6 +299,30 @@
 	<Style Selector="Button.IconButton:pointerover">
 		<Setter Property="Background" Value="{StaticResource HoverBrush}" />
 		<Setter Property="Foreground" Value="{StaticResource StrongTextBrush}" />
+	</Style>
+
+	<!-- ───────────── The story menu ───────────── -->
+
+	<!-- A floating capsule that holds Pill buttons. -->
+	<Style Selector="Border.PillMenu">
+		<Setter Property="Background" Value="{StaticResource PaperBrush}" />
+		<Setter Property="BorderBrush" Value="{StaticResource StrongHairlineBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="CornerRadius" Value="26" />
+		<Setter Property="Padding" Value="5" />
+		<Setter Property="BoxShadow" Value="0 10 28 0 #73000000" />
+	</Style>
+	<Style Selector="Button.Pill">
+		<Setter Property="CornerRadius" Value="20" />
+		<Setter Property="Padding" Value="18,9" />
+		<Setter Property="Foreground" Value="{StaticResource BodyTextBrush}" />
+	</Style>
+	<Style Selector="Button.Pill:pointerover">
+		<Setter Property="Background" Value="{StaticResource BrassTintBrush}" />
+		<Setter Property="Foreground" Value="{StaticResource BrassBrush}" />
+	</Style>
+	<Style Selector="Button.Pill:pressed">
+		<Setter Property="Background" Value="{StaticResource RaisedBrush}" />
 	</Style>
 
 	<!-- ───────────── Text input ───────────── -->
