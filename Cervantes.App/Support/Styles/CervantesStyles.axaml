@@ -1,0 +1,105 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+	<!--
+		Cervantes's own look for overview pages (Dashboard, Reports): raised cards on the page surface, quiet captions,
+		a segmented switch and a rounded accent button.
+	-->
+	<Styles.Resources>
+		<ResourceDictionary>
+			<SolidColorBrush x:Key="CardBrush" Color="#FF262628" />
+			<SolidColorBrush x:Key="CardBorderBrush" Color="#FF333336" />
+			<SolidColorBrush x:Key="CardInsetBrush" Color="#FF2E2E31" />
+			<SolidColorBrush x:Key="CardInsetHoverBrush" Color="#FF38383C" />
+			<SolidColorBrush x:Key="MutedTextBrush" Color="#FF8E959E" />
+			<SolidColorBrush x:Key="StrongTextBrush" Color="#FFF2F2F2" />
+		</ResourceDictionary>
+	</Styles.Resources>
+
+	<!-- A raised panel on the page surface. -->
+	<Style Selector="Border.Card">
+		<Setter Property="Background" Value="{StaticResource CardBrush}" />
+		<Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="CornerRadius" Value="12" />
+		<Setter Property="Padding" Value="20,18" />
+	</Style>
+
+	<Style Selector="TextBlock.PageTitle">
+		<Setter Property="FontSize" Value="26" />
+		<Setter Property="FontWeight" Value="SemiBold" />
+		<Setter Property="Foreground" Value="{StaticResource StrongTextBrush}" />
+	</Style>
+	<Style Selector="TextBlock.PageSubtitle">
+		<Setter Property="FontSize" Value="13" />
+		<Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+	</Style>
+	<Style Selector="TextBlock.CardTitle">
+		<Setter Property="FontSize" Value="15" />
+		<Setter Property="FontWeight" Value="SemiBold" />
+		<Setter Property="Foreground" Value="{StaticResource StrongTextBrush}" />
+	</Style>
+	<Style Selector="TextBlock.Caption">
+		<Setter Property="FontSize" Value="12" />
+		<Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+	</Style>
+	<!-- Small capitals over a figure or a column. -->
+	<Style Selector="TextBlock.Overline">
+		<Setter Property="FontSize" Value="11" />
+		<Setter Property="FontWeight" Value="SemiBold" />
+		<Setter Property="LetterSpacing" Value="0.6" />
+		<Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+	</Style>
+
+	<!-- A two- or three-way switch: a dark track with the chosen option raised in it. -->
+	<Style Selector="Border.Segmented">
+		<Setter Property="Background" Value="#FF1C1C1E" />
+		<Setter Property="CornerRadius" Value="9" />
+		<Setter Property="Padding" Value="3" />
+	</Style>
+	<Style Selector="RadioButton.Segment">
+		<Setter Property="Background" Value="Transparent" />
+		<Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+		<Setter Property="FontSize" Value="12" />
+		<Setter Property="FontWeight" Value="SemiBold" />
+		<Setter Property="Cursor" Value="Hand" />
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Border Background="{TemplateBinding Background}"
+				        CornerRadius="7"
+				        Padding="14,5">
+					<ContentPresenter Name="PART_ContentPresenter"
+					                  Content="{TemplateBinding Content}"
+					                  Foreground="{TemplateBinding Foreground}"
+					                  HorizontalAlignment="Center"
+					                  VerticalAlignment="Center" />
+				</Border>
+			</ControlTemplate>
+		</Setter>
+	</Style>
+	<Style Selector="RadioButton.Segment:pointerover">
+		<Setter Property="Foreground" Value="{StaticResource StrongTextBrush}" />
+	</Style>
+	<Style Selector="RadioButton.Segment:checked">
+		<Setter Property="Background" Value="#FF3A3A3E" />
+		<Setter Property="Foreground" Value="{StaticResource StrongTextBrush}" />
+	</Style>
+
+	<!-- The one action on a card. -->
+	<Style Selector="Button.Accent">
+		<Setter Property="Background" Value="#FF2F7FE0" />
+		<Setter Property="Foreground" Value="White" />
+		<Setter Property="FontWeight" Value="SemiBold" />
+		<Setter Property="CornerRadius" Value="8" />
+		<Setter Property="Padding" Value="16,8" />
+		<Setter Property="BorderThickness" Value="0" />
+		<Setter Property="Cursor" Value="Hand" />
+	</Style>
+	<Style Selector="Button.Accent:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="#FF3D8CEB" />
+		<Setter Property="Foreground" Value="White" />
+	</Style>
+	<Style Selector="Button.Accent:pressed /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="#FF2468BD" />
+		<Setter Property="Foreground" Value="White" />
+	</Style>
+</Styles>

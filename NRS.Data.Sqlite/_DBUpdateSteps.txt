@@ -1,0 +1,10 @@
+Delete the database
+delete the migrations folder
+
+go to data project directory
+
+dotnet tool uninstall -g dotnet-ef
+dotnet tool install -g dotnet-ef
+dotnet add package Microsoft.EntityFrameworkCore.Design
+dotnet ef migrations add InitialCreate
+dotnet ef database update

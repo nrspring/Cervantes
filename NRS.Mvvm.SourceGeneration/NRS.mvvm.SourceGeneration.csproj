@@ -1,0 +1,23 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+<PropertyGroup>
+  <TargetFramework>netstandard2.0</TargetFramework>
+  <LangVersion>latest</LangVersion>
+  <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+  <IsRoslynComponent>true</IsRoslynComponent>
+</PropertyGroup>
+	<ItemGroup>
+		<PackageReference Include="Microsoft.CodeAnalysis.Analyzers" Version="5.6.0">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+		<!-- The compiler supplies Roslyn when it loads a generator, so this is a build-time
+		     dependency only. Without PrivateAssets it lands in every consuming project's restore
+		     graph, where it collides with the older Roslyn that EF Core's Design package pins. -->
+		<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.6.0">
+			<PrivateAssets>all</PrivateAssets>
+		</PackageReference>
+	</ItemGroup>
+
+</Project>
+

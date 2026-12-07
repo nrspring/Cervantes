@@ -1,0 +1,71 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignWidth="800"
+             d:DesignHeight="450"
+             xmlns:section="clr-namespace:Cervantes.App.MainWindow"
+             x:CompileBindings="False"
+             x:Class="Cervantes.App.MainWindow.SectionMenu">
+	<StackPanel Orientation="Vertical"
+                Spacing="5"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Top">
+		<Button Command="{Binding HandleHamburgerClickedCommand}">
+			<TextBlock Text="☰" />
+		</Button>
+
+		<ItemsControl ItemsSource="{Binding PageCatalog}" x:Name="Catalog">
+			<ItemsControl.ItemTemplate>
+				<DataTemplate>
+					<StackPanel>
+						<StackPanel Margin="0,12,0,4"
+						            IsVisible="{Binding GroupHeader, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+							<TextBlock Text="{Binding GroupHeader}"
+							           FontSize="11"
+							           FontWeight="SemiBold"
+							           Foreground="{StaticResource SecondaryTextBrush}"
+							           IsVisible="{Binding ElementName=Catalog, Path=DataContext.IsMenuOpen}" />
+							<Border Height="1"
+							        Background="{StaticResource SecondaryTextBrush}"
+							        IsVisible="{Binding ElementName=Catalog, Path=!DataContext.IsMenuOpen}" />
+						</StackPanel>
+						<StackPanel IsVisible="{Binding !IsCurrent}">
+							<StackPanel IsVisible="{Binding ElementName=Catalog, Path=DataContext.IsMenuOpen}">
+								<Button Classes="LargeMenuButton"
+                                        Command="{Binding ElementName=Catalog, Path=DataContext.HandleMenuItemClickedCommand}"
+                                        CommandParameter="{Binding Name}">
+									<TextBlock Text="{Binding Title}" />
+								</Button>
+							</StackPanel>
+							<StackPanel IsVisible="{Binding ElementName=Catalog, Path=!DataContext.IsMenuOpen}">
+								<Button Classes="SmallMenuButton"
+                                        Command="{Binding ElementName=Catalog, Path=DataContext.HandleMenuItemClickedCommand}"
+                                        CommandParameter="{Binding Name}">
+									<TextBlock Text="{Binding ShortTitle}" />
+								</Button>
+							</StackPanel>
+						</StackPanel>
+						<StackPanel IsVisible="{Binding IsCurrent}">
+							<StackPanel IsVisible="{Binding ElementName=Catalog, Path=DataContext.IsMenuOpen}">
+								<Button Classes="LargeMenuButtonCurrent" IsEnabled="False"
+                                        Command="{Binding ElementName=Catalog, Path=DataContext.HandleMenuItemClickedCommand}"
+                                        CommandParameter="{Binding Name}">
+									<TextBlock Text="{Binding Title}" />
+								</Button>
+							</StackPanel>
+							<StackPanel IsVisible="{Binding ElementName=Catalog, Path=!DataContext.IsMenuOpen}">
+								<Button Classes="SmallMenuButtonCurrent" IsEnabled="False"
+                                        Command="{Binding ElementName=Catalog, Path=DataContext.HandleMenuItemClickedCommand}"
+                                        CommandParameter="{Binding Name}">
+									<TextBlock Text="{Binding ShortTitle}" />
+								</Button>
+							</StackPanel>
+						</StackPanel>
+					</StackPanel>
+				</DataTemplate>
+			</ItemsControl.ItemTemplate>
+		</ItemsControl>
+	</StackPanel>
+</UserControl>

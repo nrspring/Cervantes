@@ -1,0 +1,57 @@
+<Window xmlns="https://github.com/avaloniaui"
+		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+		xmlns:vm="using:Cervantes.App.MainWindow"
+		xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+		xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+		xmlns:nrs="clr-namespace:NRS.Mvvm.Controls;assembly=NRS.Mvvm"
+		mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+		x:Class="Cervantes.App.MainWindow.MainWindow"
+		x:CompileBindings="False"
+		xmlns:section="clr-namespace:Cervantes.App.MainWindow"
+		Icon="/Assets/avalonia-logo.ico"
+		Title="Cervantes.App"
+		WindowState="Maximized">
+	<Grid ColumnDefinitions="Auto,*" IsEnabled="{Binding !IsSpinning}">
+		<Border Grid.Column="0" Classes="Section">
+			<section:SectionMenu></section:SectionMenu>
+		</Border>
+		<Border Grid.Column="1" Classes="Section">
+			<ContentControl IsVisible="{Binding CurrentView, Converter={x:Static ObjectConverters.IsNotNull}}"
+				Content="{Binding $parent[Window].((section:MainWindowViewModel)DataContext).CurrentView}}"
+				DataContext="{Binding $parent[Window].((section:MainWindowViewModel)DataContext).CurrentViewModel}"/>
+		</Border>
+
+		<nrs:FormSpinnerControl Grid.ColumnSpan="2"
+								IsVisible="{Binding IsSpinning}"
+								ZIndex="10"
+								HorizontalAlignment="Center"
+								VerticalAlignment="Center" />
+
+		<!-- In-window popup shown when the database can't be opened -->
+		<Border Grid.ColumnSpan="2"
+				IsVisible="{Binding IsDatabaseUnavailable}"
+				ZIndex="20"
+				Background="#99000000">
+			<Border Classes="Section"
+					Width="480"
+					Padding="24"
+					HorizontalAlignment="Center"
+					VerticalAlignment="Center">
+				<StackPanel Spacing="16">
+					<Label Classes="SectionHeader" Content="Database unavailable" />
+					<TextBlock TextWrapping="Wrap" Text="{Binding UnavailableMessage}" />
+					<TextBlock Text="{Binding DatabasePath}" TextWrapping="Wrap" Foreground="{StaticResource SecondaryTextBrush}" />
+					<StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+						<Button Classes="ToolBarSecondary"
+								Content="Retry"
+								IsDefault="True"
+								Command="{Binding RetryDatabaseCommand}" />
+						<Button Classes="ToolBarSecondary"
+								Content="Exit"
+								Command="{Binding ExitApplicationCommand}" />
+					</StackPanel>
+				</StackPanel>
+			</Border>
+		</Border>
+	</Grid>
+</Window>

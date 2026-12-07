@@ -1,0 +1,39 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Cervantes.App.App"
+             xmlns:local="using:Cervantes.App"
+			 xmlns:converters="using:NRS.Mvvm.Converters"
+             RequestedThemeVariant="Dark">
+
+	<Application.Styles>
+		<FluentTheme />
+		<StyleInclude Source="avares://NRS.Mvvm/Styles/General.axaml"/>
+		<StyleInclude Source="avares://NRS.Mvvm/Styles/ToolbarStyles.axaml"/>
+		<StyleInclude Source="avares://NRS.Mvvm/Styles/DataGrid.axaml"/>
+		<StyleInclude Source="avares://NRS.Mvvm/Styles/Calendar.axaml"/>
+		<StyleInclude Source="avares://NRS.Mvvm/Controls/ControlStyles.axaml"/>
+		<StyleInclude Source="avares://NRS.Mvvm/Controls/FormControls/FormControlStyles.axaml"/>
+
+		<StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml"/>
+
+		<!-- Cards, captions and switches for the overview pages. -->
+		<StyleInclude Source="avares://Cervantes.App/Support/Styles/CervantesStyles.axaml"/>
+	</Application.Styles>
+
+	<Application.Resources>
+		<ResourceDictionary>
+			<ResourceDictionary.MergedDictionaries>
+			</ResourceDictionary.MergedDictionaries>
+			<converters:ValidationConverter x:Key="ValidationConverter" />
+			<converters:BoolToStringConverter x:Key="BoolToStringConverter" />
+			<converters:BoolToOpacityConverter x:Key="BoolToOpacityConverter" />
+			<converters:StringToBoolConverter x:Key="StringToBoolConverter" />
+			<converters:EntityCatalogDataRowConverter
+						x:Key="EntityCatalogDataRowConverter"
+						ItemDeletedBrush="{StaticResource  ItemDeletedBrush}"
+						ItemHasErrorsBrush="{StaticResource  ItemHasErrorsBrush}"
+						ItemAddedBrush="{StaticResource  ItemAddedBrush}"
+						ItemHasChangesBrush="{StaticResource  ItemHasChangesBrush}" />
+		</ResourceDictionary>
+	</Application.Resources>
+</Application>
