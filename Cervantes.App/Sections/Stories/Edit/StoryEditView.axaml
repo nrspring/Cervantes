@@ -145,6 +145,8 @@
 		        Padding="32,14,24,16">
 			<Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
 				<nrsforms:ConfirmDeleteButton Grid.Column="0"
+				                              Classes="story"
+				                              Tag="Delete story"
 				                              Margin="-10,0,0,0"
 				                              Command="{Binding DeleteCommand}"
 				                              IsInConfirmMode="{Binding IsConfirmingDelete}"

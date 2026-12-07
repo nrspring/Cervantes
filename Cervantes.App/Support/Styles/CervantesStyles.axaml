@@ -67,6 +67,8 @@
 			<StreamGeometry x:Key="IconImage">M4 5H20V19H4Z M4 15.5L9 10.5L13.5 15 M12 13.5L15 10.5L20 15.5 M15.5 7.6A0.9 0.9 0 1 1 15.49 7.6</StreamGeometry>
 			<StreamGeometry x:Key="IconChevronRight">M9.5 6L15.5 12L9.5 18</StreamGeometry>
 			<StreamGeometry x:Key="IconChevronLeft">M14.5 6L8.5 12L14.5 18</StreamGeometry>
+			<StreamGeometry x:Key="IconDraft">M6 3.5H14L18.5 8V20.5H6Z M14 3.5V8H18.5 M9 12.5H15.5 M9 16H15.5</StreamGeometry>
+			<StreamGeometry x:Key="IconChevronDown">M6 9.5L12 15.5L18 9.5</StreamGeometry>
 			<StreamGeometry x:Key="IconClose">M6 6L18 18 M18 6L6 18</StreamGeometry>
 			<StreamGeometry x:Key="IconDetails">M12 3A9 9 0 1 1 11.99 3 M12 11V16.5 M12 7.6V7.7</StreamGeometry>
 			<StreamGeometry x:Key="IconFolder">M3.5 6.5H9.5L11.5 8.5H20.5V18.5H3.5Z</StreamGeometry>
@@ -165,7 +167,7 @@
 		Primary: the one main action (brass). Ghost: an outlined secondary action. Quiet: text only.
 		DangerQuiet: a destructive action at rest. Danger: the confirmation of one. IconButton: a square icon.
 	-->
-	<Style Selector="Button.Primary, Button.Ghost, Button.Quiet, Button.Danger, Button.DangerQuiet, Button.IconButton, Button.Pill">
+	<Style Selector="Button.Primary, Button.Ghost, Button.Quiet, Button.Danger, Button.DangerQuiet, Button.IconButton, Button.Pill, Button.MenuRow">
 		<Setter Property="Cursor" Value="Hand" />
 		<Setter Property="FontSize" Value="13" />
 		<Setter Property="FontWeight" Value="SemiBold" />
@@ -323,6 +325,48 @@
 	</Style>
 	<Style Selector="Button.Pill:pressed">
 		<Setter Property="Background" Value="{StaticResource RaisedBrush}" />
+	</Style>
+
+	<!-- A menu dropped from a pill: FlyoutPresenter.Menu holding MenuRow buttons. -->
+	<Style Selector="FlyoutPresenter.Menu">
+		<Setter Property="Background" Value="{StaticResource PaperBrush}" />
+		<Setter Property="BorderBrush" Value="{StaticResource StrongHairlineBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="CornerRadius" Value="14" />
+		<Setter Property="Padding" Value="6" />
+		<Setter Property="Margin" Value="0,8,0,0" />
+	</Style>
+	<Style Selector="Button.MenuRow">
+		<Setter Property="HorizontalAlignment" Value="Stretch" />
+		<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+		<Setter Property="FontWeight" Value="Normal" />
+		<Setter Property="Padding" Value="12,8" />
+		<Setter Property="Foreground" Value="{StaticResource BodyTextBrush}" />
+	</Style>
+	<Style Selector="Button.MenuRow:pointerover">
+		<Setter Property="Background" Value="{StaticResource HoverBrush}" />
+		<Setter Property="Foreground" Value="{StaticResource StrongTextBrush}" />
+	</Style>
+	<Style Selector="Button.MenuRow.selected">
+		<Setter Property="Background" Value="{StaticResource BrassTintBrush}" />
+		<Setter Property="Foreground" Value="{StaticResource BrassBrush}" />
+	</Style>
+
+	<!-- ───────────── Scene cards on the canvas ───────────── -->
+
+	<!-- An index card with a heavier top edge, lit brass under the pointer. Drag to move it, click to open it. -->
+	<Style Selector="Border.SceneCard">
+		<Setter Property="Background" Value="{StaticResource PaperBrush}" />
+		<Setter Property="BorderBrush" Value="{StaticResource StrongHairlineBrush}" />
+		<Setter Property="BorderThickness" Value="1,3,1,1" />
+		<Setter Property="CornerRadius" Value="10" />
+		<Setter Property="Padding" Value="16,12" />
+		<Setter Property="BoxShadow" Value="0 8 20 0 #66000000" />
+		<Setter Property="Cursor" Value="Hand" />
+	</Style>
+	<Style Selector="Border.SceneCard:pointerover, Border.SceneCard:focus">
+		<Setter Property="Background" Value="{StaticResource RaisedBrush}" />
+		<Setter Property="BorderBrush" Value="{StaticResource BrassBrush}" />
 	</Style>
 
 	<!-- ───────────── Text input ───────────── -->
@@ -575,12 +619,13 @@
 				<Panel>
 					<Button Name="PART_DeleteButton"
 					        Classes="DangerQuiet"
-					        Content="Delete story"
+					        Content="{TemplateBinding Tag}"
 					        IsVisible="{TemplateBinding IsInConfirmMode, Converter={x:Static BoolConverters.Not}}" />
 					<StackPanel Orientation="Horizontal"
 					            Spacing="6"
 					            IsVisible="{TemplateBinding IsInConfirmMode}">
-						<TextBlock Text="Delete for good?"
+						<TextBlock Name="Prompt"
+						           Text="Delete for good?"
 						           VerticalAlignment="Center"
 						           FontSize="13"
 						           Margin="4,0,4,0"
@@ -591,6 +636,11 @@
 				</Panel>
 			</ControlTemplate>
 		</Setter>
+	</Style>
+
+	<!-- Deleting a story or a draft takes its scenes with it, so say so. -->
+	<Style Selector="nrsforms|ConfirmDeleteButton.story /template/ TextBlock#Prompt, nrsforms|ConfirmDeleteButton.draft /template/ TextBlock#Prompt">
+		<Setter Property="Text" Value="Delete it and all its scenes?" />
 	</Style>
 
 	<Style Selector="nrs|FormSpinnerControl TextBlock.spinner">

@@ -7,14 +7,15 @@
              d:DesignHeight="700"
              x:CompileBindings="False"
              x:Class="Cervantes.App.Sections.Stories.Canvas.StoryCanvasView">
-	<!-- The open story's canvas, with its menu floating at the top. -->
-	<Grid>
+	<!-- The open story's canvas: its menu at the top, the chosen draft's scenes as cards that can be dragged about. -->
+	<Grid RowDefinitions="Auto,*">
 		<!-- Nothing open: an invitation. -->
-		<StackPanel HorizontalAlignment="Center"
+		<StackPanel Grid.RowSpan="2"
+		            HorizontalAlignment="Center"
 		            VerticalAlignment="Center"
 		            MaxWidth="560"
 		            Spacing="0"
-		            IsVisible="{Binding CurrentItem, Converter={x:Static ObjectConverters.IsNull}}">
+		            IsVisible="{Binding EditPanel.CurrentItem, Converter={x:Static ObjectConverters.IsNull}}">
 			<Path Classes="Icon"
 			      Width="44" Height="44"
 			      StrokeThickness="1.2"
@@ -37,7 +38,7 @@
 			           Text="Open a story from your library, or start a new one." />
 			<Button Classes="Ghost"
 			        HorizontalAlignment="Center"
-			        Command="{Binding $parent[UserControl;1].DataContext.CatalogPanel.AddItemCommand}">
+			        Command="{Binding CatalogPanel.AddItemCommand}">
 				<StackPanel Orientation="Horizontal" Spacing="8">
 					<Path Classes="Icon" Width="14" Height="14" StrokeThickness="2" Data="{StaticResource IconPlus}" />
 					<TextBlock Text="Begin a new story" />
@@ -45,25 +46,160 @@
 			</Button>
 		</StackPanel>
 
-		<!-- The story menu. More pills join Details as the canvas grows. -->
-		<Border Classes="PillMenu"
+		<!-- The story menu. -->
+		<Border Grid.Row="0"
+		        Classes="PillMenu"
 		        HorizontalAlignment="Center"
-		        VerticalAlignment="Top"
-		        Margin="0,22,0,0"
-		        IsVisible="{Binding CurrentItem, Converter={x:Static ObjectConverters.IsNotNull}}">
+		        Margin="0,22,0,10"
+		        IsVisible="{Binding EditPanel.CurrentItem, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
 			<StackPanel Orientation="Horizontal" Spacing="4">
 				<Button Classes="Pill"
-				        Command="{Binding OpenDetailsCommand}">
+				        Command="{Binding EditPanel.OpenDetailsCommand}">
 					<StackPanel Orientation="Horizontal" Spacing="8">
 						<Path Classes="Icon" Width="15" Height="15" Data="{StaticResource IconDetails}" />
 						<TextBlock Text="Details" VerticalAlignment="Center" />
 						<!-- Changes made in the details and not yet saved. -->
 						<Ellipse Classes="StatusDot"
 						         Fill="{StaticResource BrassBrush}"
-						         IsVisible="{Binding CurrentItem.HasChanges}" />
+						         IsVisible="{Binding EditPanel.CurrentItem.HasChanges, FallbackValue=False}" />
+					</StackPanel>
+				</Button>
+				<!-- Which draft the canvas shows. -->
+				<Button x:Name="DraftButton"
+				        Classes="Pill"
+				        IsEnabled="{Binding DraftsPanel.SelectedDraft, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}"
+				        ToolTip.Tip="Switch, edit or add drafts">
+					<StackPanel Orientation="Horizontal" Spacing="8">
+						<Path Classes="Icon" Width="15" Height="15" Data="{StaticResource IconDraft}" />
+						<TextBlock Text="{Binding DraftsPanel.SelectedDraft.DisplayName, FallbackValue=Draft, TargetNullValue=Draft}"
+						           MaxWidth="180"
+						           TextTrimming="CharacterEllipsis"
+						           VerticalAlignment="Center" />
+						<Ellipse Classes="StatusDot"
+						         Fill="{StaticResource BrassBrush}"
+						         IsVisible="{Binding DraftsPanel.SelectedDraft.HasChanges, FallbackValue=False}" />
+						<Path Classes="Icon" Width="10" Height="6" Data="{StaticResource IconChevronDown}" />
+					</StackPanel>
+					<Button.Flyout>
+						<Flyout Placement="Bottom" FlyoutPresenterClasses="Menu">
+							<StackPanel Width="240">
+								<TextBlock Classes="Overline" Text="DRAFTS" Margin="12,8,12,8" />
+								<ScrollViewer MaxHeight="280" HorizontalScrollBarVisibility="Disabled">
+									<ItemsControl ItemsSource="{Binding DraftsPanel.Drafts}">
+										<ItemsControl.ItemTemplate>
+											<DataTemplate>
+												<Button Classes="MenuRow"
+												        Command="{Binding $parent[UserControl].DataContext.DraftsPanel.ChooseDraftCommand}"
+												        CommandParameter="{Binding .}"
+												        Click="OnDraftMenuClick">
+													<Classes.selected>
+														<MultiBinding Converter="{StaticResource SameObjectConverter}">
+															<Binding Path="." />
+															<Binding Path="$parent[UserControl].DataContext.DraftsPanel.SelectedDraft" />
+														</MultiBinding>
+													</Classes.selected>
+													<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+														<TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" />
+														<Ellipse Grid.Column="1" Classes="StatusDot"
+														         Fill="{StaticResource BrassBrush}"
+														         IsVisible="{Binding HasChanges}" />
+													</Grid>
+												</Button>
+											</DataTemplate>
+										</ItemsControl.ItemTemplate>
+									</ItemsControl>
+								</ScrollViewer>
+								<Border Classes="Hairline" Margin="8,6" />
+								<Button Classes="MenuRow" Content="Edit this draft…"
+								        Command="{Binding DraftsPanel.EditDraftCommand}"
+								        Click="OnDraftMenuClick" />
+								<Button Classes="MenuRow" Content="New draft…"
+								        Command="{Binding DraftsPanel.NewDraftCommand}"
+								        Click="OnDraftMenuClick" />
+							</StackPanel>
+						</Flyout>
+					</Button.Flyout>
+				</Button>
+				<Button Classes="Pill"
+				        Command="{Binding CanvasPanel.AddSceneCommand}"
+				        IsEnabled="{Binding DraftsPanel.SelectedDraft, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}"
+				        ToolTip.ShowOnDisabled="True"
+				        ToolTip.Tip="{Binding EditPanel.CurrentItem.IsNew, Converter={StaticResource BoolToStringConverter}, ConverterParameter='Save the story first|Add a scene to this draft'}">
+					<StackPanel Orientation="Horizontal" Spacing="8">
+						<Path Classes="Icon" Width="14" Height="14" Data="{StaticResource IconPlus}" />
+						<TextBlock Text="New scene" VerticalAlignment="Center" />
 					</StackPanel>
 				</Button>
 			</StackPanel>
 		</Border>
+
+		<TextBlock Grid.Row="1"
+		           Classes="Display"
+		           FontSize="20"
+		           FontStyle="Italic"
+		           Foreground="{StaticResource FaintTextBrush}"
+		           HorizontalAlignment="Center"
+		           VerticalAlignment="Center"
+		           Text="No scenes yet."
+		           IsVisible="{Binding CanvasPanel.IsEmpty, FallbackValue=False}" />
+
+		<ScrollViewer Grid.Row="1"
+		              HorizontalScrollBarVisibility="Auto"
+		              VerticalScrollBarVisibility="Auto">
+			<ItemsControl x:Name="Board"
+			              HorizontalAlignment="Left"
+			              VerticalAlignment="Top"
+			              Width="{Binding CanvasPanel.BoardWidth}"
+			              Height="{Binding CanvasPanel.BoardHeight}"
+			              ItemsSource="{Binding CanvasPanel.Scenes}">
+				<ItemsControl.ItemsPanel>
+					<ItemsPanelTemplate>
+						<Canvas />
+					</ItemsPanelTemplate>
+				</ItemsControl.ItemsPanel>
+				<ItemsControl.Styles>
+					<Style Selector="ItemsControl#Board > ContentPresenter">
+						<Setter Property="Canvas.Left" Value="{Binding Left}" />
+						<Setter Property="Canvas.Top" Value="{Binding Top}" />
+					</Style>
+				</ItemsControl.Styles>
+				<ItemsControl.ItemTemplate>
+					<DataTemplate>
+						<!-- Size matches StoryCanvasViewModel.CARD_WIDTH and CARD_HEIGHT. -->
+						<Border Classes="SceneCard"
+						        Width="220"
+						        Height="148"
+						        Focusable="True"
+						        PointerPressed="OnCardPressed"
+						        PointerMoved="OnCardMoved"
+						        PointerReleased="OnCardReleased"
+						        PointerCaptureLost="OnCardCaptureLost"
+						        KeyDown="OnCardKeyDown">
+							<Grid RowDefinitions="Auto,*" RowSpacing="8">
+								<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+									<TextBlock Classes="CardTitle"
+									           Text="{Binding DisplayName}"
+									           TextTrimming="CharacterEllipsis" />
+									<Panel Grid.Column="1" VerticalAlignment="Center">
+										<Ellipse Classes="StatusDot"
+										         Fill="{StaticResource BrassBrush}"
+										         IsVisible="{Binding HasChanges}" />
+										<Ellipse Classes="StatusDot"
+										         Fill="{StaticResource TerracottaBrush}"
+										         IsVisible="{Binding HasErrors}" />
+									</Panel>
+								</Grid>
+								<TextBlock Grid.Row="1"
+								           Classes="Caption"
+								           Text="{Binding Description}"
+								           TextWrapping="Wrap"
+								           MaxLines="5"
+								           TextTrimming="CharacterEllipsis" />
+							</Grid>
+						</Border>
+					</DataTemplate>
+				</ItemsControl.ItemTemplate>
+			</ItemsControl>
+		</ScrollViewer>
 	</Grid>
 </UserControl>

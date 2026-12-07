@@ -10,8 +10,10 @@
              xmlns:catalog="using:Cervantes.App.Sections.Stories.Catalog"
              xmlns:canvas="using:Cervantes.App.Sections.Stories.Canvas"
              xmlns:edit="using:Cervantes.App.Sections.Stories.Edit"
+             xmlns:drafts="using:Cervantes.App.Sections.Stories.Drafts"
+             xmlns:scenes="using:Cervantes.App.Sections.Stories.Scenes"
              x:Class="Cervantes.App.Sections.Stories.StoriesView">
-	<!-- The library on a shelf to the left; the open story's canvas to the right; its details in a window over both. -->
+	<!-- The library on a shelf to the left; the open story's canvas to the right; its details, a draft or a scene in a window over both. -->
 	<Grid ColumnDefinitions="400,*">
 		<Border Grid.Column="0"
 		        Background="{StaticResource ShelfBrush}"
@@ -20,7 +22,7 @@
 			<catalog:StoriesCatalogView DataContext="{Binding CatalogPanel}" />
 		</Border>
 
-		<canvas:StoryCanvasView Grid.Column="1" DataContext="{Binding EditPanel}" />
+		<canvas:StoryCanvasView Grid.Column="1" />
 
 		<Border x:Name="DetailsBackdrop"
 		        Grid.ColumnSpan="2"
@@ -37,6 +39,40 @@
 			        VerticalAlignment="Center"
 			        KeyboardNavigation.TabNavigation="Cycle">
 				<edit:StoryEditView x:Name="Details" DataContext="{Binding EditPanel}" />
+			</Border>
+		</Border>
+
+		<Border x:Name="DraftBackdrop"
+		        Grid.ColumnSpan="2"
+		        ZIndex="5"
+		        Background="#CC0B0907"
+		        IsVisible="{Binding DraftsPanel.CurrentItem, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
+			<Border Classes="Card"
+			        Padding="0"
+			        CornerRadius="18"
+			        BoxShadow="0 24 64 0 #99000000"
+			        MaxWidth="600"
+			        Margin="32"
+			        VerticalAlignment="Center"
+			        KeyboardNavigation.TabNavigation="Cycle">
+				<drafts:DraftEditView x:Name="Draft" DataContext="{Binding DraftsPanel}" />
+			</Border>
+		</Border>
+
+		<Border x:Name="SceneBackdrop"
+		        Grid.ColumnSpan="2"
+		        ZIndex="5"
+		        Background="#CC0B0907"
+		        IsVisible="{Binding CanvasPanel.CurrentItem, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
+			<Border Classes="Card"
+			        Padding="0"
+			        CornerRadius="18"
+			        BoxShadow="0 24 64 0 #99000000"
+			        MaxWidth="640"
+			        Margin="32"
+			        VerticalAlignment="Center"
+			        KeyboardNavigation.TabNavigation="Cycle">
+				<scenes:SceneEditView x:Name="Scene" DataContext="{Binding CanvasPanel}" />
 			</Border>
 		</Border>
 

@@ -8,6 +8,12 @@ public static class AppMessageConstants
     /// do while the item is only being edited, so a row does not jump or vanish mid-edit.
     /// </summary>
     public const string ITEM_SAVED = "ItemSaved";
+
+    /// <summary>The canvas should show another draft. Data is its DTO, or null for none.</summary>
+    public const string DRAFT_CHOSEN = "DraftChosen";
+
+    /// <summary>A draft was deleted, with its scenes. Data is its DTO.</summary>
+    public const string DRAFT_DELETED = "DraftDeleted";
 }
 
 /// <summary>Where to go on a <c>NAVIGATE_TO_PAGE</c> message, and optionally a message for the page once it is showing.</summary>

@@ -10,7 +10,10 @@ using Cervantes.Services.Support;
 
 namespace Cervantes.Services.Stories.Implementations;
 
-public class StoryService(IStoryRepository storyRepository) : IStoryService
+public class StoryService(
+    IStoryRepository storyRepository,
+    IDraftRepository draftRepository,
+    ISceneRepository sceneRepository) : IStoryService
 {
     public async Task<List<StoryDto>> GetStories(List<ISendMessage> updateSubscribers)
     {
@@ -68,6 +71,10 @@ public class StoryService(IStoryRepository storyRepository) : IStoryService
         try
         {
             await storyRepository.DeleteById(item.StoryId);
+
+            // The database deleted the story's drafts and scenes with it, so the cached ones are out of date.
+            draftRepository.ClearCache();
+            sceneRepository.ClearCache();
         }
         catch (Exception ex) when (ex is DbUpdateException or SqliteException)
         {

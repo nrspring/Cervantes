@@ -4,7 +4,9 @@ using NRS.Mvvm.Interfaces;
 using NRS.Mvvm.Models;
 using Cervantes.App.Sections.Stories;
 using Cervantes.App.Support.Constants;
+using Cervantes.Services.Drafts.Interfaces;
 using Cervantes.Services.Images.Interfaces;
+using Cervantes.Services.Scenes.Interfaces;
 using Cervantes.Services.Stories.Interfaces;
 
 namespace Cervantes.App.Support.Services;
@@ -13,7 +15,9 @@ public class CervantesPageFactory(
     INotificationManager notificationManager,
     IStoryService storyService,
     IImageService imageService,
-    IFileDialogService fileDialogService) : PageFactory
+    IFileDialogService fileDialogService,
+    IDraftService draftService,
+    ISceneService sceneService) : PageFactory
 {
     public override Task PopulatePageViewModelFactories(ISendMessage mainWindow)
     {
@@ -26,7 +30,7 @@ public class CervantesPageFactory(
             FactoryFunction = () => new PageFactoryItem
             {
                 Name = SectionConstants.STORIES,
-                PageViewModel = new StoriesViewModel(mainWindow, notificationManager, storyService, imageService, fileDialogService),
+                PageViewModel = new StoriesViewModel(mainWindow, notificationManager, storyService, imageService, fileDialogService, draftService, sceneService),
                 Control = new StoriesView()
             }
         });

@@ -1,8 +1,12 @@
 using Microsoft.Extensions.DependencyInjection;
 using Cervantes.Services.Database.Implementations;
 using Cervantes.Services.Database.Interfaces;
+using Cervantes.Services.Drafts.Implementations;
+using Cervantes.Services.Drafts.Interfaces;
 using Cervantes.Services.Images.Implementations;
 using Cervantes.Services.Images.Interfaces;
+using Cervantes.Services.Scenes.Implementations;
+using Cervantes.Services.Scenes.Interfaces;
 using Cervantes.Services.Settings.Implementations;
 using Cervantes.Services.Settings.Interfaces;
 using Cervantes.Services.Stories.Implementations;
@@ -18,6 +22,8 @@ public static class RegistrationExtensions
         services.AddSingleton<IDatabaseService, DatabaseService>();
         services.AddSingleton<IImageService, ImageService>();
         services.AddScoped<IStoryService, StoryService>();
+        services.AddScoped<IDraftService, DraftService>();
+        services.AddScoped<ISceneService, SceneService>();
         return services;
     }
 }

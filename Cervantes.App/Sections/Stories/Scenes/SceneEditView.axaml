@@ -1,0 +1,100 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignWidth="640"
+             d:DesignHeight="560"
+             x:CompileBindings="False"
+             xmlns:nrs="clr-namespace:NRS.Mvvm.Controls;assembly=NRS.Mvvm"
+             xmlns:nrsforms="clr-namespace:NRS.Mvvm.Controls.FormControls;assembly=NRS.Mvvm"
+             x:Class="Cervantes.App.Sections.Stories.Scenes.SceneEditView">
+	<!-- A scene, shown in a window over the canvas: header, scrolling body, actions. -->
+	<Grid RowDefinitions="Auto,*,Auto">
+		<nrs:FormSpinnerControl Grid.RowSpan="3" IsVisible="{Binding IsSpinning}" ZIndex="10" />
+
+		<Grid Grid.Row="0"
+		      ColumnDefinitions="*,Auto,Auto,Auto"
+		      ColumnSpacing="10"
+		      Margin="32,18,18,14">
+			<TextBlock Grid.Column="0" Classes="Overline" Text="SCENE" VerticalAlignment="Center" />
+			<Border Grid.Column="1"
+			        Classes="Badge"
+			        Background="{StaticResource TerracottaTintBrush}"
+			        IsVisible="{Binding CurrentItem.HasErrors, FallbackValue=False}">
+				<StackPanel Orientation="Horizontal" Spacing="7">
+					<Ellipse Classes="StatusDot" Fill="{StaticResource TerracottaBrush}" />
+					<TextBlock Text="Needs attention" Foreground="{StaticResource TerracottaBrush}" />
+				</StackPanel>
+			</Border>
+			<Border Grid.Column="2"
+			        Classes="Badge"
+			        Background="{StaticResource BrassTintBrush}"
+			        IsVisible="{Binding CurrentItem.HasChanges, FallbackValue=False}">
+				<StackPanel Orientation="Horizontal" Spacing="7">
+					<Ellipse Classes="StatusDot" Fill="{StaticResource BrassBrush}" />
+					<TextBlock Text="Unsaved changes" Foreground="{StaticResource BrassBrush}" />
+				</StackPanel>
+			</Border>
+			<!-- IsCancel: Escape closes the window too. -->
+			<Button Grid.Column="3"
+			        Classes="IconButton"
+			        IsCancel="True"
+			        ToolTip.Tip="Close (Esc)"
+			        Command="{Binding CloseSceneCommand}">
+				<Path Classes="Icon" Width="14" Height="14" Data="{StaticResource IconClose}" />
+			</Button>
+		</Grid>
+
+		<ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+			<StackPanel Margin="32,6,32,28">
+				<TextBlock Classes="Overline" Text="NAME" />
+				<TextBox x:Name="NameBox"
+				         Classes="TitleInput"
+				         FontSize="30"
+				         Margin="0,8,0,0"
+				         Text="{Binding CurrentItem.Name}"
+				         PlaceholderText="Untitled scene" />
+				<TextBlock Classes="Error"
+				           Margin="0,6,0,0"
+				           Text="{Binding CurrentItem.Validations, Converter={StaticResource ValidationConverter}, ConverterParameter='Name'}"
+				           IsVisible="{Binding $self.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+				<Border Classes="Hairline" Margin="0,18,0,18" />
+
+				<TextBlock Classes="Overline" Text="DESCRIPTION" Margin="0,0,0,10" />
+				<TextBox Classes="Manuscript"
+				         Background="{StaticResource InkBrush}"
+				         MinHeight="220"
+				         MaxHeight="340"
+				         Text="{Binding CurrentItem.Description}"
+				         PlaceholderText="What happens, who is there, and what changes." />
+			</StackPanel>
+		</ScrollViewer>
+
+		<Border Grid.Row="2"
+		        BorderBrush="{StaticResource HairlineBrush}"
+		        BorderThickness="0,1,0,0"
+		        Padding="32,14,24,16">
+			<Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+				<nrsforms:ConfirmDeleteButton Grid.Column="0"
+				                              Tag="Delete scene"
+				                              Margin="-10,0,0,0"
+				                              Command="{Binding DeleteCommand}"
+				                              IsInConfirmMode="{Binding IsConfirmingDelete}"
+				                              IsVisible="{Binding !CurrentItem.IsNew, FallbackValue=False}" />
+				<Button Grid.Column="2"
+				        Classes="Quiet"
+				        Content="Discard"
+				        Command="{Binding CancelCommand}"
+				        IsVisible="{Binding CurrentItem.HasChanges, FallbackValue=False}" />
+				<Button Grid.Column="3"
+				        Classes="Primary"
+				        MinWidth="96"
+				        Content="Save"
+				        Command="{Binding SaveItemCommand}"
+				        IsEnabled="{Binding CurrentItem.IsSaveEnabled, FallbackValue=False}" />
+			</Grid>
+		</Border>
+	</Grid>
+</UserControl>

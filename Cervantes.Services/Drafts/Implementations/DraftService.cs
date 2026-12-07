@@ -1,0 +1,134 @@
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using NRS.Data.Sqlite.Interfaces;
+using NRS.Mvvm.Interfaces;
+using Cervantes.Data.Entities;
+using Cervantes.Data.Implementations;
+using Cervantes.Data.Interfaces;
+using Cervantes.Services.Drafts.Dto;
+using Cervantes.Services.Drafts.Interfaces;
+using Cervantes.Services.Support;
+
+namespace Cervantes.Services.Drafts.Implementations;
+
+public class DraftService(
+    IDraftRepository draftRepository,
+    ISceneRepository sceneRepository,
+    INrsDbContextFactory<CervantesContext> contextFactory,
+    IDbSettings dbSettings) : IDraftService
+{
+    public async Task<List<DraftDto>> GetDrafts(int storyId, List<ISendMessage> updateSubscribers)
+    {
+        var drafts = await Stored(storyId);
+        if (drafts.Count == 0)
+        {
+            var first = await CreateNew(storyId, 0, updateSubscribers);
+            return (await SaveItem(first)).Succeeded ? [first] : [];
+        }
+
+        var dtos = new List<DraftDto>();
+        foreach (var draft in drafts)
+        {
+            var dto = new DraftDto(updateSubscribers);
+            await dto.InitializeFromEntity(draft, false);
+            dtos.Add(dto);
+        }
+        return dtos;
+    }
+
+    public async Task<DraftDto> CreateNew(int storyId, int existingDrafts, List<ISendMessage> updateSubscribers)
+    {
+        // "Draft 3" after two drafts, moving on if that name is already taken.
+        var taken = (await Stored(storyId)).Select(x => x.Name).ToHashSet(StringComparer.CurrentCultureIgnoreCase);
+        var number = existingDrafts + 1;
+        while (taken.Contains($"Draft {number}"))
+            number++;
+
+        var dto = new DraftDto(updateSubscribers);
+        await dto.InitializeFromEntity(new Draft { StoryId = storyId, Name = $"Draft {number}" }, true);
+        return dto;
+    }
+
+    public async Task<OperationResult> SaveItem(DraftDto item, int? copyScenesFromDraftId = null)
+    {
+        item.Name = item.Name?.Trim();
+        item.Description = string.IsNullOrWhiteSpace(item.Description) ? null : item.Description.Trim();
+
+        var entity = item.ToEntity();
+        try
+        {
+            if (item.IsNew && copyScenesFromDraftId is { } source)
+                await InsertWithScenes(entity, source);
+            else
+                await draftRepository.InsertOrUpdate(entity);
+        }
+        catch (Exception ex) when (ex is DbUpdateException or SqliteException)
+        {
+            return OperationResult.Refused($"The database refused the draft: {(ex.InnerException ?? ex).Message}");
+        }
+
+        item.DraftId = entity.DraftId;
+        item.InsertTimestamp = entity.InsertTimestamp;
+        item.UpdateTimestamp = entity.UpdateTimestamp;
+        item.IsNew = false;
+        await item.SetOriginalEntity();
+        return OperationResult.Success();
+    }
+
+    public async Task<OperationResult> DeleteDraft(DraftDto item)
+    {
+        if (item.IsNew)
+            return OperationResult.Success();
+
+        if ((await Stored(item.StoryId)).Count <= 1)
+            return OperationResult.Refused("This is the story's only draft. A story always keeps at least one.");
+
+        try
+        {
+            await draftRepository.DeleteById(item.DraftId);
+
+            // The database deleted the draft's scenes with it, so the cached scenes are out of date.
+            sceneRepository.ClearCache();
+        }
+        catch (Exception ex) when (ex is DbUpdateException or SqliteException)
+        {
+            return OperationResult.Refused($"The draft couldn't be deleted: {(ex.InnerException ?? ex).Message}");
+        }
+
+        return OperationResult.Success();
+    }
+
+    private async Task<List<Draft>> Stored(int storyId) =>
+        (await draftRepository.GetAllItems()).Where(x => x.StoryId == storyId).OrderBy(x => x.DraftId).ToList();
+
+    /// <summary>The repositories save one table at a time, so this uses a context of its own for one transaction.</summary>
+    private async Task InsertWithScenes(Draft draft, int sourceDraftId)
+    {
+        await using var context = contextFactory.CreateDbContextAsync(dbSettings.ConnectionString);
+        await using var transaction = await context.Database.BeginTransactionAsync();
+
+        var now = DateTime.UtcNow;
+        draft.InsertTimestamp = now;
+        context.Drafts.Add(draft);
+        await context.SaveChangesAsync();
+
+        var scenes = await context.Scenes.Where(x => x.DraftId == sourceDraftId).OrderBy(x => x.SceneId).ToListAsync();
+        foreach (var scene in scenes)
+        {
+            context.Scenes.Add(new Scene
+            {
+                DraftId = draft.DraftId,
+                Name = scene.Name,
+                Description = scene.Description,
+                CanvasX = scene.CanvasX,
+                CanvasY = scene.CanvasY,
+                InsertTimestamp = now
+            });
+        }
+        await context.SaveChangesAsync();
+        await transaction.CommitAsync();
+
+        draftRepository.ClearCache();
+        sceneRepository.ClearCache();
+    }
+}
