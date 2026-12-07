@@ -24,6 +24,10 @@ public partial class StoriesCatalogViewModel(
     [ObservableProperty]
     private bool isEmpty = true;
 
+    /// <summary>"No stories yet", "1 story", "6 stories".</summary>
+    [ObservableProperty]
+    private string countLabel = string.Empty;
+
     protected override async Task PopulateCatalog()
     {
         IsSpinning = true;
@@ -59,7 +63,18 @@ public partial class StoriesCatalogViewModel(
         foreach (var item in Catalog.OrderBy(x => x.Name, StringComparer.CurrentCultureIgnoreCase))
             SortedCatalog.Add(item);
 
+        UpdateCount();
+    }
+
+    private void UpdateCount()
+    {
         IsEmpty = SortedCatalog.Count == 0;
+        CountLabel = SortedCatalog.Count switch
+        {
+            0 => "No stories yet",
+            1 => "1 story",
+            var n => $"{n} stories"
+        };
     }
 
     public override async Task SendMessage(object parent, string message, object? data = null)
@@ -70,7 +85,7 @@ public partial class StoriesCatalogViewModel(
             {
                 Catalog.Remove(removed);
                 SortedCatalog.Remove(removed);
-                IsEmpty = SortedCatalog.Count == 0;
+                UpdateCount();
                 CheckSaveEnabled();
                 return;
             }

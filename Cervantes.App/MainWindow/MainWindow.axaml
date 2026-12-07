@@ -10,16 +10,23 @@
 		xmlns:section="clr-namespace:Cervantes.App.MainWindow"
 		Icon="/Assets/avalonia-logo.ico"
 		Title="Cervantes.App"
+		Background="{StaticResource CanvasBrush}"
 		WindowState="Maximized">
-	<Grid ColumnDefinitions="Auto,*" IsEnabled="{Binding !IsSpinning}">
-		<Border Grid.Column="0" Classes="Section">
-			<section:SectionMenu></section:SectionMenu>
+	<Grid ColumnDefinitions="Auto,*">
+		<!-- The menu rail. -->
+		<Border Grid.Column="0"
+				Background="{StaticResource InkBrush}"
+				BorderBrush="{StaticResource HairlineBrush}"
+				BorderThickness="0,0,1,0"
+				IsEnabled="{Binding !IsSpinning}">
+			<section:SectionMenu />
 		</Border>
-		<Border Grid.Column="1" Classes="Section">
-			<ContentControl IsVisible="{Binding CurrentView, Converter={x:Static ObjectConverters.IsNotNull}}"
+
+		<ContentControl Grid.Column="1"
+				IsEnabled="{Binding !IsSpinning}"
+				IsVisible="{Binding CurrentView, Converter={x:Static ObjectConverters.IsNotNull}}"
 				Content="{Binding $parent[Window].((section:MainWindowViewModel)DataContext).CurrentView}}"
 				DataContext="{Binding $parent[Window].((section:MainWindowViewModel)DataContext).CurrentViewModel}"/>
-		</Border>
 
 		<nrs:FormSpinnerControl Grid.ColumnSpan="2"
 								IsVisible="{Binding IsSpinning}"
@@ -31,38 +38,66 @@
 		<Border Grid.ColumnSpan="2"
 				IsVisible="{Binding IsDatabasePromptVisible}"
 				ZIndex="20"
-				Background="#99000000">
-			<Border Classes="Section"
-					Width="600"
-					Padding="24"
+				Background="#E60B0907">
+			<Border Classes="Card"
+					Width="580"
+					Padding="44,40"
+					CornerRadius="18"
+					BoxShadow="0 24 64 0 #99000000"
 					HorizontalAlignment="Center"
 					VerticalAlignment="Center">
-				<StackPanel Spacing="16">
-					<Label Classes="SectionHeader" Content="Choose your database location" />
-					<TextBlock TextWrapping="Wrap" Text="{Binding DatabasePromptMessage}" />
+				<StackPanel Spacing="0">
+					<Border Classes="Seal" HorizontalAlignment="Left" Width="48" Height="48" CornerRadius="24">
+						<TextBlock Text="C" FontSize="28" />
+					</Border>
+
+					<TextBlock Classes="Overline" Text="WELCOME TO CERVANTES" Margin="0,28,0,8" />
+					<TextBlock Classes="Display" Text="Where should your stories live?" TextWrapping="Wrap" />
+					<TextBlock Classes="Body"
+							   Margin="0,14,0,28"
+							   TextWrapping="Wrap"
+							   Foreground="{StaticResource MutedTextBrush}"
+							   Text="{Binding DatabasePromptMessage}" />
+
+					<TextBlock Classes="Overline" Text="FOLDER" Margin="0,0,0,8" />
 					<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
 						<TextBox Grid.Column="0"
+								 Classes="Field"
 								 Text="{Binding DatabaseFolderPath}"
-								 PlaceholderText="Folder path" />
+								 PlaceholderText="Choose a folder" />
 						<Button Grid.Column="1"
-								Classes="ToolBarSecondary"
-								Content="Browse"
-								Command="{Binding BrowseDatabaseFolderCommand}" />
+								Classes="Ghost"
+								Command="{Binding BrowseDatabaseFolderCommand}">
+							<StackPanel Orientation="Horizontal" Spacing="8">
+								<Path Classes="Icon" Data="{StaticResource IconFolder}" Width="16" Height="16" />
+								<TextBlock Text="Browse" />
+							</StackPanel>
+						</Button>
 					</Grid>
-					<Button HorizontalAlignment="Left"
-							Content="Use suggested folder"
+					<Button Classes="Quiet"
+							Margin="-10,8,0,0"
+							HorizontalAlignment="Left"
+							Content="Use the suggested folder"
 							ToolTip.Tip="{Binding SuggestedDatabaseFolder}"
 							Command="{Binding UseSuggestedDatabaseFolderCommand}" />
-					<TextBlock IsVisible="{Binding DatabaseError, Converter={x:Static ObjectConverters.IsNotNull}}"
-							   Text="{Binding DatabaseError}"
-							   TextWrapping="Wrap"
-							   Foreground="{StaticResource ErrorBrush}" />
-					<StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-						<Button Classes="ToolBarSecondary"
+
+					<Border IsVisible="{Binding DatabaseError, Converter={x:Static ObjectConverters.IsNotNull}}"
+							Margin="0,16,0,0"
+							Padding="14,10"
+							CornerRadius="8"
+							Background="{StaticResource TerracottaTintBrush}">
+						<TextBlock Classes="Error" Text="{Binding DatabaseError}" FontSize="13" />
+					</Border>
+
+					<StackPanel Orientation="Horizontal"
+								HorizontalAlignment="Right"
+								Spacing="10"
+								Margin="0,32,0,0">
+						<Button Classes="Quiet"
 								Content="Exit"
 								Command="{Binding ExitApplicationCommand}" />
-						<Button Classes="ToolBarPrimary"
-								Content="Continue"
+						<Button Classes="Primary"
+								Content="Open my library"
 								IsDefault="True"
 								Command="{Binding UseDatabaseFolderCommand}" />
 					</StackPanel>

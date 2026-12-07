@@ -8,64 +8,81 @@
              xmlns:section="clr-namespace:Cervantes.App.MainWindow"
              x:CompileBindings="False"
              x:Class="Cervantes.App.MainWindow.SectionMenu">
-	<StackPanel Orientation="Vertical"
-                Spacing="5"
-                HorizontalAlignment="Stretch"
-                VerticalAlignment="Top">
-		<Button Command="{Binding HandleHamburgerClickedCommand}">
-			<TextBlock Text="☰" />
+	<!--
+		A narrow rail of icons. Opened, it widens to show each page's name beside its icon.
+		Page icons are the Icon{page name} geometries in CervantesStyles.
+	-->
+	<DockPanel x:Name="Rail" Margin="12,18,12,14">
+		<!-- Monogram. -->
+		<StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12" Margin="4,0,0,26">
+			<Border Classes="Seal">
+				<TextBlock Text="C" />
+			</Border>
+			<TextBlock Text="Cervantes"
+			           FontFamily="{StaticResource DisplayFont}"
+			           FontSize="21"
+			           VerticalAlignment="Center"
+			           Foreground="{StaticResource StrongTextBrush}"
+			           IsVisible="{Binding IsMenuOpen}" />
+		</StackPanel>
+
+		<!-- Open or close the rail. -->
+		<Button DockPanel.Dock="Bottom"
+		        Classes="IconButton"
+		        HorizontalAlignment="Left"
+		        Margin="6,0,0,0"
+		        ToolTip.Tip="Show or hide page names"
+		        Command="{Binding HandleHamburgerClickedCommand}">
+			<Panel>
+				<Path Classes="Icon" Width="16" Height="16" Data="{StaticResource IconChevronRight}" IsVisible="{Binding !IsMenuOpen}" />
+				<Path Classes="Icon" Width="16" Height="16" Data="{StaticResource IconChevronLeft}" IsVisible="{Binding IsMenuOpen}" />
+			</Panel>
 		</Button>
 
 		<ItemsControl ItemsSource="{Binding PageCatalog}" x:Name="Catalog">
 			<ItemsControl.ItemTemplate>
 				<DataTemplate>
 					<StackPanel>
-						<StackPanel Margin="0,12,0,4"
-						            IsVisible="{Binding GroupHeader, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-							<TextBlock Text="{Binding GroupHeader}"
-							           FontSize="11"
-							           FontWeight="SemiBold"
-							           Foreground="{StaticResource SecondaryTextBrush}"
-							           IsVisible="{Binding ElementName=Catalog, Path=DataContext.IsMenuOpen}" />
-							<Border Height="1"
-							        Background="{StaticResource SecondaryTextBrush}"
-							        IsVisible="{Binding ElementName=Catalog, Path=!DataContext.IsMenuOpen}" />
-						</StackPanel>
-						<StackPanel IsVisible="{Binding !IsCurrent}">
-							<StackPanel IsVisible="{Binding ElementName=Catalog, Path=DataContext.IsMenuOpen}">
-								<Button Classes="LargeMenuButton"
-                                        Command="{Binding ElementName=Catalog, Path=DataContext.HandleMenuItemClickedCommand}"
-                                        CommandParameter="{Binding Name}">
-									<TextBlock Text="{Binding Title}" />
-								</Button>
-							</StackPanel>
-							<StackPanel IsVisible="{Binding ElementName=Catalog, Path=!DataContext.IsMenuOpen}">
-								<Button Classes="SmallMenuButton"
-                                        Command="{Binding ElementName=Catalog, Path=DataContext.HandleMenuItemClickedCommand}"
-                                        CommandParameter="{Binding Name}">
-									<TextBlock Text="{Binding ShortTitle}" />
-								</Button>
-							</StackPanel>
-						</StackPanel>
-						<StackPanel IsVisible="{Binding IsCurrent}">
-							<StackPanel IsVisible="{Binding ElementName=Catalog, Path=DataContext.IsMenuOpen}">
-								<Button Classes="LargeMenuButtonCurrent" IsEnabled="False"
-                                        Command="{Binding ElementName=Catalog, Path=DataContext.HandleMenuItemClickedCommand}"
-                                        CommandParameter="{Binding Name}">
-									<TextBlock Text="{Binding Title}" />
-								</Button>
-							</StackPanel>
-							<StackPanel IsVisible="{Binding ElementName=Catalog, Path=!DataContext.IsMenuOpen}">
-								<Button Classes="SmallMenuButtonCurrent" IsEnabled="False"
-                                        Command="{Binding ElementName=Catalog, Path=DataContext.HandleMenuItemClickedCommand}"
-                                        CommandParameter="{Binding Name}">
-									<TextBlock Text="{Binding ShortTitle}" />
-								</Button>
-							</StackPanel>
-						</StackPanel>
+						<TextBlock Classes="Overline"
+						           Margin="12,18,0,6"
+						           Text="{Binding GroupHeader}"
+						           IsVisible="{Binding GroupHeader, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+						<Button Classes="RailItem"
+						        Classes.current="{Binding IsCurrent}"
+						        IsEnabled="{Binding !IsCurrent}"
+						        Margin="0,0,0,4"
+						        ToolTip.Tip="{Binding Title}"
+						        Command="{Binding ElementName=Catalog, Path=DataContext.HandleMenuItemClickedCommand}"
+						        CommandParameter="{Binding Name}">
+							<Panel>
+								<!-- Closed: the icon with a small name under it. -->
+								<StackPanel Width="48"
+								            Spacing="5"
+								            IsVisible="{Binding ElementName=Catalog, Path=!DataContext.IsMenuOpen}">
+									<Path Classes="Icon" Width="21" Height="21" HorizontalAlignment="Center"
+									      Data="{Binding Name, Converter={StaticResource SectionIconConverter}}" />
+									<TextBlock Text="{Binding Title}"
+									           FontSize="10.5"
+									           FontWeight="SemiBold"
+									           HorizontalAlignment="Center"
+									           TextTrimming="CharacterEllipsis" />
+								</StackPanel>
+								<!-- Open: the icon and the full name. -->
+								<StackPanel Orientation="Horizontal"
+								            Spacing="12"
+								            Width="180"
+								            Margin="14,2"
+								            IsVisible="{Binding ElementName=Catalog, Path=DataContext.IsMenuOpen}">
+									<Path Classes="Icon" Width="20" Height="20"
+									      Data="{Binding Name, Converter={StaticResource SectionIconConverter}}" />
+									<TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+								</StackPanel>
+							</Panel>
+						</Button>
 					</StackPanel>
 				</DataTemplate>
 			</ItemsControl.ItemTemplate>
 		</ItemsControl>
-	</StackPanel>
+	</DockPanel>
 </UserControl>

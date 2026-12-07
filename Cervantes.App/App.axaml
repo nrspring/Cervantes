@@ -7,7 +7,34 @@
              RequestedThemeVariant="Dark">
 
 	<Application.Styles>
-		<FluentTheme />
+		<!-- Fluent's own controls (fields, menus, scrollbars, focus) in Cervantes's warm palette. -->
+		<FluentTheme>
+			<FluentTheme.Palettes>
+				<ColorPaletteResources x:Key="Dark"
+				                       Accent="#FFD9A55B"
+				                       RegionColor="#FF15120F"
+				                       ErrorText="#FFE07A62"
+				                       AltHigh="#FF15120F"
+				                       AltLow="#FF15120F"
+				                       AltMedium="#FF15120F"
+				                       AltMediumHigh="#FF15120F"
+				                       AltMediumLow="#FF15120F"
+				                       BaseHigh="#FFF3EADB"
+				                       BaseMediumHigh="#FFDCD2C2"
+				                       BaseMedium="#FF9C9182"
+				                       BaseMediumLow="#FF6F665A"
+				                       BaseLow="#FF40372C"
+				                       ChromeHigh="#FF5A4F41"
+				                       ChromeMedium="#FF221D17"
+				                       ChromeMediumLow="#FF27211A"
+				                       ChromeLow="#FF1A1612"
+				                       ChromeAltLow="#FFDCD2C2"
+				                       ChromeDisabledHigh="#FF40372C"
+				                       ChromeDisabledLow="#FF6F665A"
+				                       ListLow="#14F3EADB"
+				                       ListMedium="#24F3EADB" />
+			</FluentTheme.Palettes>
+		</FluentTheme>
 		<StyleInclude Source="avares://NRS.Mvvm/Styles/General.axaml"/>
 		<StyleInclude Source="avares://NRS.Mvvm/Styles/ToolbarStyles.axaml"/>
 		<StyleInclude Source="avares://NRS.Mvvm/Styles/DataGrid.axaml"/>
@@ -17,7 +44,7 @@
 
 		<StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml"/>
 
-		<!-- Cards, captions and switches for the overview pages. -->
+		<!-- Cervantes's look: palette, type, buttons, fields, story cards. Last, so it wins over the shared styles. -->
 		<StyleInclude Source="avares://Cervantes.App/Support/Styles/CervantesStyles.axaml"/>
 	</Application.Styles>
 

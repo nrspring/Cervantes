@@ -1,32 +1,86 @@
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:nrs="clr-namespace:NRS.Mvvm.Controls;assembly=NRS.Mvvm"
+        xmlns:nrsforms="clr-namespace:NRS.Mvvm.Controls.FormControls;assembly=NRS.Mvvm"
+        xmlns:conv="using:Cervantes.App.Support.Converters">
 	<!--
-		Cervantes's own look for overview pages: raised cards on the page surface, quiet captions,
-		a segmented switch and a rounded accent button.
+		Cervantes's look: a lamplit study. Warm ink-dark surfaces, parchment text, one brass accent,
+		serif type for titles and for the writing itself, and story covers treated like books.
+		Everything Cervantes draws takes its colours from the brushes below.
 	-->
 	<Styles.Resources>
 		<ResourceDictionary>
-			<SolidColorBrush x:Key="CardBrush" Color="#FF262628" />
-			<SolidColorBrush x:Key="CardBorderBrush" Color="#FF333336" />
-			<SolidColorBrush x:Key="CardInsetBrush" Color="#FF2E2E31" />
-			<SolidColorBrush x:Key="CardInsetHoverBrush" Color="#FF38383C" />
-			<SolidColorBrush x:Key="MutedTextBrush" Color="#FF8E959E" />
-			<SolidColorBrush x:Key="StrongTextBrush" Color="#FFF2F2F2" />
+			<conv:StatusBrushConverter x:Key="StatusBrushConverter" />
+			<conv:InitialConverter x:Key="InitialConverter" />
+			<conv:SameObjectConverter x:Key="SameObjectConverter" />
+			<conv:SectionIconConverter x:Key="SectionIconConverter" />
+
+			<!-- Surfaces, darkest to lightest. -->
+			<Color x:Key="InkColor">#FF100E0B</Color>
+			<Color x:Key="CanvasColor">#FF15120F</Color>
+			<SolidColorBrush x:Key="InkBrush" Color="#FF100E0B" />
+			<SolidColorBrush x:Key="CanvasBrush" Color="#FF15120F" />
+			<SolidColorBrush x:Key="ShelfBrush" Color="#FF1A1612" />
+			<SolidColorBrush x:Key="PaperBrush" Color="#FF1E1A15" />
+			<SolidColorBrush x:Key="RaisedBrush" Color="#FF27211A" />
+			<SolidColorBrush x:Key="HoverBrush" Color="#FF221D17" />
+			<SolidColorBrush x:Key="HairlineBrush" Color="#FF2F2820" />
+			<SolidColorBrush x:Key="StrongHairlineBrush" Color="#FF40372C" />
+
+			<!-- Text. -->
+			<SolidColorBrush x:Key="StrongTextBrush" Color="#FFF3EADB" />
+			<SolidColorBrush x:Key="BodyTextBrush" Color="#FFDCD2C2" />
+			<SolidColorBrush x:Key="MutedTextBrush" Color="#FF9C9182" />
+			<SolidColorBrush x:Key="FaintTextBrush" Color="#FF6F665A" />
+
+			<!-- The one accent: brass. -->
+			<SolidColorBrush x:Key="BrassBrush" Color="#FFD9A55B" />
+			<SolidColorBrush x:Key="BrassHoverBrush" Color="#FFE6B774" />
+			<SolidColorBrush x:Key="BrassPressedBrush" Color="#FFC08F48" />
+			<SolidColorBrush x:Key="BrassTintBrush" Color="#26D9A55B" />
+			<SolidColorBrush x:Key="OnBrassBrush" Color="#FF1A140D" />
+			<LinearGradientBrush x:Key="SealBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+				<GradientStop Offset="0" Color="#FFEBC27F" />
+				<GradientStop Offset="1" Color="#FFB07A35" />
+			</LinearGradientBrush>
+
+			<SolidColorBrush x:Key="TerracottaBrush" Color="#FFE07A62" />
+			<SolidColorBrush x:Key="TerracottaTintBrush" Color="#26E07A62" />
+
+			<!-- One colour per story status, named Status{code}Brush for StatusBrushConverter. -->
+			<SolidColorBrush x:Key="StatusIdeaBrush" Color="#FFB9A9E8" />
+			<SolidColorBrush x:Key="StatusDraftingBrush" Color="#FFE2B566" />
+			<SolidColorBrush x:Key="StatusRevisingBrush" Color="#FF86BAD2" />
+			<SolidColorBrush x:Key="StatusCompleteBrush" Color="#FF97C48F" />
+			<SolidColorBrush x:Key="StatusOnHoldBrush" Color="#FFA69C8F" />
+
+			<!-- Serif for titles and the writing; Inter for everything else. -->
+			<FontFamily x:Key="DisplayFont">Sitka Display, Palatino Linotype, Georgia</FontFamily>
+			<FontFamily x:Key="SubheadingFont">Sitka Subheading, Georgia, Palatino Linotype</FontFamily>
+			<FontFamily x:Key="WritingFont">Sitka Subheading, Georgia, Palatino Linotype</FontFamily>
+
+			<!-- Line icons on a 24 by 24 grid, drawn with Path.Icon. Menu icons are named Icon{page name}. -->
+			<StreamGeometry x:Key="IconStories">M12 6.8C10 5.4 7 4.8 3 4.8V18.6C7 18.6 10 19.2 12 20.6C14 19.2 17 18.6 21 18.6V4.8C17 4.8 14 5.4 12 6.8Z M12 6.8V20.6</StreamGeometry>
+			<StreamGeometry x:Key="IconQuill">M20.5 3.5C13.5 3.5 7.8 8.6 6.6 15.6L4 20.5 M6.6 15.6C11.2 15.6 16.4 12.6 18.4 7.4 M9.6 12.6L14.8 7.4</StreamGeometry>
+			<StreamGeometry x:Key="IconPlus">M12 5V19 M5 12H19</StreamGeometry>
+			<StreamGeometry x:Key="IconRefresh">M19.5 12A7.5 7.5 0 1 1 17.3 6.7 M19.5 4V8.5H15</StreamGeometry>
+			<StreamGeometry x:Key="IconImage">M4 5H20V19H4Z M4 15.5L9 10.5L13.5 15 M12 13.5L15 10.5L20 15.5 M15.5 7.6A0.9 0.9 0 1 1 15.49 7.6</StreamGeometry>
+			<StreamGeometry x:Key="IconChevronRight">M9.5 6L15.5 12L9.5 18</StreamGeometry>
+			<StreamGeometry x:Key="IconChevronLeft">M14.5 6L8.5 12L14.5 18</StreamGeometry>
+			<StreamGeometry x:Key="IconFolder">M3.5 6.5H9.5L11.5 8.5H20.5V18.5H3.5Z</StreamGeometry>
 		</ResourceDictionary>
 	</Styles.Resources>
 
-	<!-- A raised panel on the page surface. -->
-	<Style Selector="Border.Card">
-		<Setter Property="Background" Value="{StaticResource CardBrush}" />
-		<Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />
-		<Setter Property="BorderThickness" Value="1" />
-		<Setter Property="CornerRadius" Value="12" />
-		<Setter Property="Padding" Value="20,18" />
-	</Style>
+	<!-- ───────────── Type ───────────── -->
 
+	<Style Selector="TextBlock.Display">
+		<Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+		<Setter Property="FontSize" Value="32" />
+		<Setter Property="Foreground" Value="{StaticResource StrongTextBrush}" />
+	</Style>
 	<Style Selector="TextBlock.PageTitle">
-		<Setter Property="FontSize" Value="26" />
-		<Setter Property="FontWeight" Value="SemiBold" />
+		<Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+		<Setter Property="FontSize" Value="30" />
 		<Setter Property="Foreground" Value="{StaticResource StrongTextBrush}" />
 	</Style>
 	<Style Selector="TextBlock.PageSubtitle">
@@ -34,72 +88,491 @@
 		<Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
 	</Style>
 	<Style Selector="TextBlock.CardTitle">
-		<Setter Property="FontSize" Value="15" />
-		<Setter Property="FontWeight" Value="SemiBold" />
+		<Setter Property="FontFamily" Value="{StaticResource SubheadingFont}" />
+		<Setter Property="FontSize" Value="17" />
 		<Setter Property="Foreground" Value="{StaticResource StrongTextBrush}" />
+	</Style>
+	<Style Selector="TextBlock.Body">
+		<Setter Property="FontSize" Value="14" />
+		<Setter Property="LineHeight" Value="22" />
+		<Setter Property="Foreground" Value="{StaticResource BodyTextBrush}" />
 	</Style>
 	<Style Selector="TextBlock.Caption">
 		<Setter Property="FontSize" Value="12" />
+		<Setter Property="LineHeight" Value="18" />
 		<Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
 	</Style>
-	<!-- Small capitals over a figure or a column. -->
+	<!-- Small spaced capitals over a field or a section. -->
 	<Style Selector="TextBlock.Overline">
 		<Setter Property="FontSize" Value="11" />
 		<Setter Property="FontWeight" Value="SemiBold" />
-		<Setter Property="LetterSpacing" Value="0.6" />
-		<Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+		<Setter Property="LetterSpacing" Value="1.6" />
+		<Setter Property="Foreground" Value="{StaticResource FaintTextBrush}" />
 	</Style>
-
-	<!-- A two- or three-way switch: a dark track with the chosen option raised in it. -->
-	<Style Selector="Border.Segmented">
-		<Setter Property="Background" Value="#FF1C1C1E" />
-		<Setter Property="CornerRadius" Value="9" />
-		<Setter Property="Padding" Value="3" />
-	</Style>
-	<Style Selector="RadioButton.Segment">
-		<Setter Property="Background" Value="Transparent" />
-		<Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+	<Style Selector="TextBlock.Error">
 		<Setter Property="FontSize" Value="12" />
-		<Setter Property="FontWeight" Value="SemiBold" />
-		<Setter Property="Cursor" Value="Hand" />
-		<Setter Property="Template">
-			<ControlTemplate>
-				<Border Background="{TemplateBinding Background}"
-				        CornerRadius="7"
-				        Padding="14,5">
-					<ContentPresenter Name="PART_ContentPresenter"
-					                  Content="{TemplateBinding Content}"
-					                  Foreground="{TemplateBinding Foreground}"
-					                  HorizontalAlignment="Center"
-					                  VerticalAlignment="Center" />
-				</Border>
-			</ControlTemplate>
-		</Setter>
-	</Style>
-	<Style Selector="RadioButton.Segment:pointerover">
-		<Setter Property="Foreground" Value="{StaticResource StrongTextBrush}" />
-	</Style>
-	<Style Selector="RadioButton.Segment:checked">
-		<Setter Property="Background" Value="#FF3A3A3E" />
-		<Setter Property="Foreground" Value="{StaticResource StrongTextBrush}" />
+		<Setter Property="Foreground" Value="{StaticResource TerracottaBrush}" />
+		<Setter Property="TextWrapping" Value="Wrap" />
 	</Style>
 
-	<!-- The one action on a card. -->
-	<Style Selector="Button.Accent">
-		<Setter Property="Background" Value="#FF2F7FE0" />
-		<Setter Property="Foreground" Value="White" />
+	<!-- A stroked line icon. Size it with Width and Height; colour it with Stroke. -->
+	<Style Selector="Path.Icon">
+		<Setter Property="Stretch" Value="Uniform" />
+		<Setter Property="StrokeThickness" Value="1.6" />
+		<Setter Property="StrokeLineCap" Value="Round" />
+		<Setter Property="StrokeJoin" Value="Round" />
+		<Setter Property="Width" Value="18" />
+		<Setter Property="Height" Value="18" />
+		<!-- Inside a button, the icon takes the button's text colour, hover included. Elsewhere, set Stroke. -->
+		<Setter Property="Stroke" Value="{Binding $parent[Button].Foreground, FallbackValue={StaticResource BodyTextBrush}}" />
+	</Style>
+
+	<!-- The wax-seal monogram. -->
+	<Style Selector="Border.Seal">
+		<Setter Property="Width" Value="40" />
+		<Setter Property="Height" Value="40" />
+		<Setter Property="CornerRadius" Value="20" />
+		<Setter Property="Background" Value="{StaticResource SealBrush}" />
+		<Setter Property="BoxShadow" Value="0 4 14 0 #55000000" />
+	</Style>
+	<Style Selector="Border.Seal > TextBlock">
+		<Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+		<Setter Property="FontSize" Value="24" />
+		<Setter Property="Foreground" Value="{StaticResource OnBrassBrush}" />
+		<Setter Property="HorizontalAlignment" Value="Center" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+		<Setter Property="Margin" Value="0,3,0,0" />
+	</Style>
+
+	<!-- ───────────── Surfaces ───────────── -->
+
+	<Style Selector="Border.Card">
+		<Setter Property="Background" Value="{StaticResource PaperBrush}" />
+		<Setter Property="BorderBrush" Value="{StaticResource HairlineBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="CornerRadius" Value="14" />
+		<Setter Property="Padding" Value="24,20" />
+	</Style>
+	<Style Selector="Border.Hairline">
+		<Setter Property="Height" Value="1" />
+		<Setter Property="Background" Value="{StaticResource HairlineBrush}" />
+	</Style>
+
+	<!-- ───────────── Buttons ───────────── -->
+	<!--
+		Primary: the one main action (brass). Ghost: an outlined secondary action. Quiet: text only.
+		DangerQuiet: a destructive action at rest. Danger: the confirmation of one. IconButton: a square icon.
+	-->
+	<Style Selector="Button.Primary, Button.Ghost, Button.Quiet, Button.Danger, Button.DangerQuiet, Button.IconButton">
+		<Setter Property="Cursor" Value="Hand" />
+		<Setter Property="FontSize" Value="13" />
 		<Setter Property="FontWeight" Value="SemiBold" />
 		<Setter Property="CornerRadius" Value="8" />
 		<Setter Property="Padding" Value="16,8" />
 		<Setter Property="BorderThickness" Value="0" />
+		<Setter Property="BorderBrush" Value="Transparent" />
+		<Setter Property="Background" Value="Transparent" />
+		<Setter Property="HorizontalContentAlignment" Value="Center" />
+		<Setter Property="VerticalContentAlignment" Value="Center" />
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Border Name="Face"
+				        Background="{TemplateBinding Background}"
+				        BorderBrush="{TemplateBinding BorderBrush}"
+				        BorderThickness="{TemplateBinding BorderThickness}"
+				        CornerRadius="{TemplateBinding CornerRadius}"
+				        Padding="{TemplateBinding Padding}">
+					<Border.Transitions>
+						<Transitions>
+							<BrushTransition Property="Background" Duration="0:0:0.12" />
+						</Transitions>
+					</Border.Transitions>
+					<!-- Not PART_ContentPresenter: Fluent styles that name restyle it (a grey box when disabled). -->
+					<ContentPresenter Name="Content"
+					                  Content="{TemplateBinding Content}"
+					                  ContentTemplate="{TemplateBinding ContentTemplate}"
+					                  Foreground="{TemplateBinding Foreground}"
+					                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+					                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+				</Border>
+			</ControlTemplate>
+		</Setter>
+	</Style>
+
+	<Style Selector="Button.Primary">
+		<Setter Property="Background" Value="{StaticResource BrassBrush}" />
+		<Setter Property="Foreground" Value="{StaticResource OnBrassBrush}" />
+	</Style>
+	<Style Selector="Button.Primary:pointerover">
+		<Setter Property="Background" Value="{StaticResource BrassHoverBrush}" />
+	</Style>
+	<Style Selector="Button.Primary:pressed">
+		<Setter Property="Background" Value="{StaticResource BrassPressedBrush}" />
+	</Style>
+	<!-- Nothing to do yet: an outline in place of the brass. -->
+	<Style Selector="Button.Primary:disabled">
+		<Setter Property="Background" Value="Transparent" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="BorderBrush" Value="{StaticResource HairlineBrush}" />
+		<Setter Property="Foreground" Value="{StaticResource FaintTextBrush}" />
+	</Style>
+
+	<Style Selector="Button.Ghost">
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="BorderBrush" Value="{StaticResource StrongHairlineBrush}" />
+		<Setter Property="Foreground" Value="{StaticResource BodyTextBrush}" />
+	</Style>
+	<Style Selector="Button.Ghost:pointerover">
+		<Setter Property="Background" Value="{StaticResource HoverBrush}" />
+		<Setter Property="Foreground" Value="{StaticResource StrongTextBrush}" />
+	</Style>
+	<Style Selector="Button.Ghost:pressed">
+		<Setter Property="Background" Value="{StaticResource RaisedBrush}" />
+	</Style>
+	<Style Selector="Button.Ghost:disabled">
+		<Setter Property="BorderBrush" Value="{StaticResource HairlineBrush}" />
+		<Setter Property="Foreground" Value="{StaticResource FaintTextBrush}" />
+	</Style>
+
+	<Style Selector="Button.Quiet">
+		<Setter Property="Padding" Value="10,6" />
+		<Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+	</Style>
+	<Style Selector="Button.Quiet:pointerover">
+		<Setter Property="Background" Value="{StaticResource HoverBrush}" />
+		<Setter Property="Foreground" Value="{StaticResource StrongTextBrush}" />
+	</Style>
+	<Style Selector="Button.Quiet:disabled">
+		<Setter Property="Foreground" Value="{StaticResource FaintTextBrush}" />
+		<Setter Property="Opacity" Value="0.6" />
+	</Style>
+
+	<Style Selector="Button.DangerQuiet">
+		<Setter Property="Padding" Value="10,6" />
+		<Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+	</Style>
+	<Style Selector="Button.DangerQuiet:pointerover">
+		<Setter Property="Background" Value="{StaticResource TerracottaTintBrush}" />
+		<Setter Property="Foreground" Value="{StaticResource TerracottaBrush}" />
+	</Style>
+
+	<Style Selector="Button.Danger">
+		<Setter Property="Padding" Value="12,6" />
+		<Setter Property="Background" Value="{StaticResource TerracottaBrush}" />
+		<Setter Property="Foreground" Value="{StaticResource OnBrassBrush}" />
+	</Style>
+	<Style Selector="Button.Danger:pointerover">
+		<Setter Property="Background" Value="#FFEA8D76" />
+	</Style>
+
+	<!-- A clickable picture or panel: no face of its own, it just lifts a little under the pointer. -->
+	<Style Selector="Button.Plain">
 		<Setter Property="Cursor" Value="Hand" />
+		<Setter Property="Padding" Value="0" />
+		<Setter Property="Template">
+			<ControlTemplate>
+				<ContentPresenter Content="{TemplateBinding Content}"
+				                  ContentTemplate="{TemplateBinding ContentTemplate}"
+				                  RenderTransformOrigin="50%,50%">
+					<ContentPresenter.Transitions>
+						<Transitions>
+							<TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18" />
+						</Transitions>
+					</ContentPresenter.Transitions>
+				</ContentPresenter>
+			</ControlTemplate>
+		</Setter>
 	</Style>
-	<Style Selector="Button.Accent:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-		<Setter Property="Background" Value="#FF3D8CEB" />
-		<Setter Property="Foreground" Value="White" />
+	<Style Selector="Button.Plain /template/ ContentPresenter">
+		<Setter Property="RenderTransform" Value="none" />
 	</Style>
-	<Style Selector="Button.Accent:pressed /template/ ContentPresenter#PART_ContentPresenter">
-		<Setter Property="Background" Value="#FF2468BD" />
-		<Setter Property="Foreground" Value="White" />
+	<Style Selector="Button.Plain:pointerover /template/ ContentPresenter">
+		<Setter Property="RenderTransform" Value="translateY(-3px)" />
+	</Style>
+
+	<Style Selector="Button.IconButton">
+		<Setter Property="Padding" Value="7" />
+		<Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+	</Style>
+	<Style Selector="Button.IconButton:pointerover">
+		<Setter Property="Background" Value="{StaticResource HoverBrush}" />
+		<Setter Property="Foreground" Value="{StaticResource StrongTextBrush}" />
+	</Style>
+
+	<!-- ───────────── Text input ───────────── -->
+
+	<Style Selector="TextBox">
+		<Setter Property="CaretBrush" Value="{StaticResource BrassBrush}" />
+		<Setter Property="SelectionBrush" Value="#59D9A55B" />
+		<Setter Property="SelectionForegroundBrush" Value="{StaticResource StrongTextBrush}" />
+	</Style>
+
+	<!-- A plain field: a soft well that warms to brass when focused. -->
+	<Style Selector="TextBox.Field">
+		<Setter Property="Background" Value="{StaticResource InkBrush}" />
+		<Setter Property="BorderBrush" Value="{StaticResource HairlineBrush}" />
+		<Setter Property="Foreground" Value="{StaticResource StrongTextBrush}" />
+		<Setter Property="PlaceholderForeground" Value="{StaticResource FaintTextBrush}" />
+		<Setter Property="CornerRadius" Value="8" />
+		<Setter Property="Padding" Value="12,9" />
+		<Setter Property="FontSize" Value="14" />
+	</Style>
+	<Style Selector="TextBox.Field:pointerover /template/ Border#PART_BorderElement">
+		<Setter Property="Background" Value="{StaticResource InkBrush}" />
+		<Setter Property="BorderBrush" Value="{StaticResource StrongHairlineBrush}" />
+	</Style>
+	<Style Selector="TextBox.Field:focus /template/ Border#PART_BorderElement">
+		<Setter Property="Background" Value="{StaticResource InkBrush}" />
+		<Setter Property="BorderBrush" Value="{StaticResource BrassBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
+	</Style>
+
+	<!-- The story's title, written straight onto the page. -->
+	<Style Selector="TextBox.TitleInput">
+		<Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+		<Setter Property="FontSize" Value="40" />
+		<Setter Property="Foreground" Value="{StaticResource StrongTextBrush}" />
+		<Setter Property="PlaceholderForeground" Value="{StaticResource FaintTextBrush}" />
+		<Setter Property="Background" Value="Transparent" />
+		<Setter Property="BorderThickness" Value="0" />
+		<Setter Property="Padding" Value="0" />
+		<Setter Property="MinHeight" Value="0" />
+		<Setter Property="TextWrapping" Value="Wrap" />
+	</Style>
+	<Style Selector="TextBox.TitleInput:pointerover /template/ Border#PART_BorderElement, TextBox.TitleInput:focus /template/ Border#PART_BorderElement">
+		<Setter Property="Background" Value="Transparent" />
+		<Setter Property="BorderThickness" Value="0" />
+	</Style>
+
+	<!-- The writing surface: a sheet of warm paper with a serif hand. -->
+	<Style Selector="TextBox.Manuscript">
+		<Setter Property="FontFamily" Value="{StaticResource WritingFont}" />
+		<Setter Property="FontSize" Value="17" />
+		<Setter Property="LineHeight" Value="29" />
+		<Setter Property="Foreground" Value="{StaticResource BodyTextBrush}" />
+		<Setter Property="PlaceholderForeground" Value="{StaticResource FaintTextBrush}" />
+		<Setter Property="Background" Value="{StaticResource PaperBrush}" />
+		<Setter Property="BorderBrush" Value="{StaticResource HairlineBrush}" />
+		<Setter Property="CornerRadius" Value="12" />
+		<Setter Property="Padding" Value="28,22" />
+		<Setter Property="AcceptsReturn" Value="True" />
+		<Setter Property="TextWrapping" Value="Wrap" />
+		<Setter Property="VerticalContentAlignment" Value="Top" />
+	</Style>
+	<Style Selector="TextBox.Manuscript:pointerover /template/ Border#PART_BorderElement">
+		<Setter Property="Background" Value="{StaticResource PaperBrush}" />
+		<Setter Property="BorderBrush" Value="{StaticResource StrongHairlineBrush}" />
+	</Style>
+	<Style Selector="TextBox.Manuscript:focus /template/ Border#PART_BorderElement">
+		<Setter Property="Background" Value="{StaticResource PaperBrush}" />
+		<Setter Property="BorderBrush" Value="#80D9A55B" />
+		<Setter Property="BorderThickness" Value="1" />
+	</Style>
+
+	<!-- ───────────── The library: story cards ───────────── -->
+
+	<Style Selector="Button.StoryCard">
+		<Setter Property="Cursor" Value="Hand" />
+		<Setter Property="Background" Value="Transparent" />
+		<Setter Property="HorizontalAlignment" Value="Stretch" />
+		<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+		<Setter Property="Padding" Value="12,10" />
+		<Setter Property="Margin" Value="0,0,0,4" />
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Grid>
+					<Border Name="Face"
+					        Background="{TemplateBinding Background}"
+					        CornerRadius="12"
+					        Padding="{TemplateBinding Padding}">
+						<Border.Transitions>
+							<Transitions>
+								<BrushTransition Property="Background" Duration="0:0:0.12" />
+							</Transitions>
+						</Border.Transitions>
+						<ContentPresenter Content="{TemplateBinding Content}"
+						                  ContentTemplate="{TemplateBinding ContentTemplate}"
+						                  HorizontalContentAlignment="Stretch" />
+					</Border>
+					<!-- A brass ribbon marks the open story. -->
+					<Border Name="Ribbon"
+					        Width="3"
+					        Margin="0,14"
+					        CornerRadius="2"
+					        HorizontalAlignment="Left"
+					        Background="{StaticResource BrassBrush}"
+					        IsVisible="False" />
+				</Grid>
+			</ControlTemplate>
+		</Setter>
+	</Style>
+	<Style Selector="Button.StoryCard:pointerover">
+		<Setter Property="Background" Value="{StaticResource HoverBrush}" />
+	</Style>
+	<Style Selector="Button.StoryCard.selected">
+		<Setter Property="Background" Value="{StaticResource RaisedBrush}" />
+	</Style>
+	<Style Selector="Button.StoryCard.selected /template/ Border#Ribbon">
+		<Setter Property="IsVisible" Value="True" />
+	</Style>
+
+	<!-- A book cover: a picture, or a clothbound spine with the title's initial. -->
+	<Style Selector="Border.Cover">
+		<Setter Property="CornerRadius" Value="3,6,6,3" />
+		<Setter Property="ClipToBounds" Value="True" />
+		<Setter Property="Background" Value="{StaticResource RaisedBrush}" />
+		<Setter Property="BoxShadow" Value="0 6 16 0 #66000000" />
+	</Style>
+	<Style Selector="TextBlock.CoverInitial">
+		<Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+		<Setter Property="HorizontalAlignment" Value="Center" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+		<Setter Property="Opacity" Value="0.9" />
+	</Style>
+
+	<!-- ───────────── Status ───────────── -->
+
+	<Style Selector="Ellipse.StatusDot">
+		<Setter Property="Width" Value="7" />
+		<Setter Property="Height" Value="7" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+	</Style>
+
+	<!-- The status chooser: a row of pills, the chosen one lit in its own colour. -->
+	<Style Selector="ListBox.StatusPicker">
+		<Setter Property="Background" Value="Transparent" />
+		<Setter Property="BorderThickness" Value="0" />
+		<Setter Property="Padding" Value="0" />
+		<Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+		<Setter Property="ItemsPanel">
+			<ItemsPanelTemplate>
+				<WrapPanel Orientation="Horizontal" />
+			</ItemsPanelTemplate>
+		</Setter>
+	</Style>
+	<Style Selector="ListBox.StatusPicker ListBoxItem">
+		<Setter Property="Margin" Value="0,0,8,8" />
+		<Setter Property="Padding" Value="0" />
+		<Setter Property="Cursor" Value="Hand" />
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Panel>
+					<!-- Lit in the status's colour when chosen. -->
+					<Border Name="Tint"
+					        CornerRadius="16"
+					        Background="{Binding Code, Converter={StaticResource StatusBrushConverter}}"
+					        Opacity="0" />
+					<Border Name="Pill"
+					        CornerRadius="16"
+					        BorderThickness="1"
+					        BorderBrush="{StaticResource StrongHairlineBrush}"
+					        Padding="13,6,15,6">
+						<StackPanel Orientation="Horizontal" Spacing="8">
+							<Ellipse Classes="StatusDot"
+							         Fill="{Binding Code, Converter={StaticResource StatusBrushConverter}}" />
+							<TextBlock Name="Label"
+							           Text="{Binding Label}"
+							           FontSize="13"
+							           Foreground="{StaticResource MutedTextBrush}" />
+						</StackPanel>
+					</Border>
+				</Panel>
+			</ControlTemplate>
+		</Setter>
+	</Style>
+	<Style Selector="ListBox.StatusPicker ListBoxItem:pointerover /template/ Border#Pill">
+		<Setter Property="Background" Value="{StaticResource HoverBrush}" />
+	</Style>
+	<Style Selector="ListBox.StatusPicker ListBoxItem:pointerover /template/ TextBlock#Label">
+		<Setter Property="Foreground" Value="{StaticResource StrongTextBrush}" />
+	</Style>
+	<Style Selector="ListBox.StatusPicker ListBoxItem:selected /template/ Border#Tint">
+		<Setter Property="Opacity" Value="0.16" />
+	</Style>
+	<Style Selector="ListBox.StatusPicker ListBoxItem:selected /template/ Border#Pill">
+		<Setter Property="Background" Value="Transparent" />
+		<Setter Property="BorderBrush" Value="{Binding Code, Converter={StaticResource StatusBrushConverter}}" />
+	</Style>
+	<Style Selector="ListBox.StatusPicker ListBoxItem:selected /template/ TextBlock#Label">
+		<Setter Property="Foreground" Value="{StaticResource StrongTextBrush}" />
+	</Style>
+
+	<!-- A small rounded marker: "Unsaved changes", "Needs attention". -->
+	<Style Selector="Border.Badge">
+		<Setter Property="CornerRadius" Value="12" />
+		<Setter Property="Padding" Value="10,4" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+	</Style>
+	<Style Selector="Border.Badge > StackPanel > TextBlock">
+		<Setter Property="FontSize" Value="12" />
+		<Setter Property="FontWeight" Value="SemiBold" />
+	</Style>
+
+	<!-- ───────────── Menu rail ───────────── -->
+
+	<Style Selector="Button.RailItem">
+		<Setter Property="Cursor" Value="Hand" />
+		<Setter Property="HorizontalAlignment" Value="Stretch" />
+		<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+		<Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+		<Setter Property="Background" Value="Transparent" />
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Border Name="Face"
+				        Background="{TemplateBinding Background}"
+				        CornerRadius="10"
+				        Padding="0,8">
+					<ContentPresenter Content="{TemplateBinding Content}"
+					                  Foreground="{TemplateBinding Foreground}"
+					                  HorizontalContentAlignment="Stretch" />
+				</Border>
+			</ControlTemplate>
+		</Setter>
+	</Style>
+	<Style Selector="Button.RailItem:pointerover">
+		<Setter Property="Background" Value="{StaticResource HoverBrush}" />
+		<Setter Property="Foreground" Value="{StaticResource StrongTextBrush}" />
+	</Style>
+	<!-- The page that is showing: disabled, but drawn lit rather than greyed. -->
+	<Style Selector="Button.RailItem.current, Button.RailItem.current:disabled">
+		<Setter Property="Background" Value="{StaticResource BrassTintBrush}" />
+		<Setter Property="Foreground" Value="{StaticResource BrassBrush}" />
+		<Setter Property="Cursor" Value="Arrow" />
+	</Style>
+
+	<!-- ───────────── Shared NRS controls, in Cervantes's colours ───────────── -->
+
+	<!-- Delete, then Delete / Keep to confirm. The PART_ names are the ones ConfirmDeleteButton wires up. -->
+	<Style Selector="nrsforms|ConfirmDeleteButton">
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Panel>
+					<Button Name="PART_DeleteButton"
+					        Classes="DangerQuiet"
+					        Content="Delete story"
+					        IsVisible="{TemplateBinding IsInConfirmMode, Converter={x:Static BoolConverters.Not}}" />
+					<StackPanel Orientation="Horizontal"
+					            Spacing="6"
+					            IsVisible="{TemplateBinding IsInConfirmMode}">
+						<TextBlock Text="Delete for good?"
+						           VerticalAlignment="Center"
+						           FontSize="13"
+						           Margin="4,0,4,0"
+						           Foreground="{StaticResource TerracottaBrush}" />
+						<Button Name="PART_ConfirmButton" Classes="Danger" Content="Delete" />
+						<Button Name="PART_CancelButton" Classes="Quiet" Content="Keep it" />
+					</StackPanel>
+				</Panel>
+			</ControlTemplate>
+		</Setter>
+	</Style>
+
+	<Style Selector="nrs|FormSpinnerControl TextBlock.spinner">
+		<Setter Property="Foreground" Value="{StaticResource BrassBrush}" />
+		<Setter Property="FontSize" Value="34" />
+	</Style>
+
+	<Style Selector="ScrollBar">
+		<Setter Property="Opacity" Value="0.7" />
 	</Style>
 </Styles>

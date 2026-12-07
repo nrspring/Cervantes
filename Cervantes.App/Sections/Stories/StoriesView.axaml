@@ -10,26 +10,18 @@
              xmlns:catalog="using:Cervantes.App.Sections.Stories.Catalog"
              xmlns:edit="using:Cervantes.App.Sections.Stories.Edit"
              x:Class="Cervantes.App.Sections.Stories.StoriesView">
-	<Grid RowDefinitions="Auto,*"
-	      RowSpacing="12"
-	      Margin="12">
-		<TextBlock Grid.Row="0"
-		           Text="Stories"
-		           FontSize="24"
-		           FontWeight="SemiBold"
-		           VerticalAlignment="Center" />
+	<!-- The library on a shelf to the left; the open story on the page to the right. -->
+	<Grid ColumnDefinitions="400,*">
+		<Border Grid.Column="0"
+		        Background="{StaticResource ShelfBrush}"
+		        BorderBrush="{StaticResource HairlineBrush}"
+		        BorderThickness="0,0,1,0">
+			<catalog:StoriesCatalogView DataContext="{Binding CatalogPanel}" />
+		</Border>
 
-		<Grid Grid.Row="1" ColumnDefinitions="360,*">
-			<Border Grid.Column="0" Classes="Section">
-				<catalog:StoriesCatalogView DataContext="{Binding CatalogPanel}" />
-			</Border>
-			<Border Grid.Column="1" Classes="Section">
-				<edit:StoryEditView DataContext="{Binding EditPanel}" />
-			</Border>
-		</Grid>
+		<edit:StoryEditView Grid.Column="1" DataContext="{Binding EditPanel}" />
 
-		<nrs:FormSpinnerControl Grid.Row="0"
-		                        Grid.RowSpan="2"
+		<nrs:FormSpinnerControl Grid.ColumnSpan="2"
 		                        IsVisible="{Binding IsSpinning}"
 		                        ZIndex="10"
 		                        HorizontalAlignment="Center"
