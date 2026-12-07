@@ -1,7 +1,7 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 	<!--
-		Cervantes's own look for overview pages (Dashboard, Reports): raised cards on the page surface, quiet captions,
+		Cervantes's own look for overview pages: raised cards on the page surface, quiet captions,
 		a segmented switch and a rounded accent button.
 	-->
 	<Styles.Resources>

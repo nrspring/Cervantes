@@ -27,28 +27,44 @@
 								HorizontalAlignment="Center"
 								VerticalAlignment="Center" />
 
-		<!-- In-window popup shown when the database can't be opened -->
+		<!-- Asked on first run, and again whenever the database can't be found or opened. -->
 		<Border Grid.ColumnSpan="2"
-				IsVisible="{Binding IsDatabaseUnavailable}"
+				IsVisible="{Binding IsDatabasePromptVisible}"
 				ZIndex="20"
 				Background="#99000000">
 			<Border Classes="Section"
-					Width="480"
+					Width="600"
 					Padding="24"
 					HorizontalAlignment="Center"
 					VerticalAlignment="Center">
 				<StackPanel Spacing="16">
-					<Label Classes="SectionHeader" Content="Database unavailable" />
-					<TextBlock TextWrapping="Wrap" Text="{Binding UnavailableMessage}" />
-					<TextBlock Text="{Binding DatabasePath}" TextWrapping="Wrap" Foreground="{StaticResource SecondaryTextBrush}" />
+					<Label Classes="SectionHeader" Content="Choose your database location" />
+					<TextBlock TextWrapping="Wrap" Text="{Binding DatabasePromptMessage}" />
+					<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+						<TextBox Grid.Column="0"
+								 Text="{Binding DatabaseFolderPath}"
+								 PlaceholderText="Folder path" />
+						<Button Grid.Column="1"
+								Classes="ToolBarSecondary"
+								Content="Browse"
+								Command="{Binding BrowseDatabaseFolderCommand}" />
+					</Grid>
+					<Button HorizontalAlignment="Left"
+							Content="Use suggested folder"
+							ToolTip.Tip="{Binding SuggestedDatabaseFolder}"
+							Command="{Binding UseSuggestedDatabaseFolderCommand}" />
+					<TextBlock IsVisible="{Binding DatabaseError, Converter={x:Static ObjectConverters.IsNotNull}}"
+							   Text="{Binding DatabaseError}"
+							   TextWrapping="Wrap"
+							   Foreground="{StaticResource ErrorBrush}" />
 					<StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-						<Button Classes="ToolBarSecondary"
-								Content="Retry"
-								IsDefault="True"
-								Command="{Binding RetryDatabaseCommand}" />
 						<Button Classes="ToolBarSecondary"
 								Content="Exit"
 								Command="{Binding ExitApplicationCommand}" />
+						<Button Classes="ToolBarPrimary"
+								Content="Continue"
+								IsDefault="True"
+								Command="{Binding UseDatabaseFolderCommand}" />
 					</StackPanel>
 				</StackPanel>
 			</Border>

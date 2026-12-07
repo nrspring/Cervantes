@@ -9,12 +9,19 @@ using NRS.Mvvm.Support.Constants;
 using NRS.Mvvm.ViewModels;
 using Cervantes.App.Support.Constants;
 using Cervantes.App.Support.Services;
-using Cervantes.Data.Support.Constants;
+using Cervantes.Services.Database.Interfaces;
+using Cervantes.Services.Interfaces;
+using Cervantes.Services.Settings.Interfaces;
 using System.Collections.ObjectModel;
 
 namespace Cervantes.App.MainWindow;
 
-public partial class MainWindowViewModel(IPageFactory pageFactory) : SpinningViewModelBase, ISendMessage
+public partial class MainWindowViewModel(
+    IPageFactory pageFactory,
+    ISettingsService settingsService,
+    IDatabaseService databaseService,
+    IFolderPickerService folderPickerService,
+    IAppConfig appConfig) : SpinningViewModelBase, ISendMessage
 {
     private readonly IPageFactory _pageFactory = pageFactory;
 
@@ -30,30 +37,49 @@ public partial class MainWindowViewModel(IPageFactory pageFactory) : SpinningVie
     [ObservableProperty]
     private bool isMenuOpen;
 
+    /// <summary>True while Cervantes is asking where to keep the database. Nothing else works until that is answered.</summary>
     [ObservableProperty]
-    private bool isDatabaseUnavailable;
+    private bool isDatabasePromptVisible;
 
     [ObservableProperty]
-    private string unavailableMessage = string.Empty;
+    [NotifyCanExecuteChangedFor(nameof(UseDatabaseFolderCommand))]
+    private string databaseFolderPath = string.Empty;
 
-    public string DatabasePath => DatabaseConstants.DB_FILE_PATH;
+    [ObservableProperty]
+    private string? databaseError;
+
+    [ObservableProperty]
+    private string databasePromptMessage = string.Empty;
+
+    public string SuggestedDatabaseFolder => appConfig.SuggestedDatabaseFolder;
 
     public async Task Initialize()
     {
-        if (DatabaseConstants.IsDatabaseRequired && !DatabaseAvailability.IsAvailable())
+        settingsService.Load();
+
+        if (!settingsService.HasUsableDatabase)
         {
-            UnavailableMessage = "Cervantes could not open its database. Check that the file exists and is not in use, then try again.";
-            IsDatabaseUnavailable = true;
+            // Either a first run, or the database chosen last time has gone (moved, deleted, drive missing).
+            ShowDatabasePrompt(settingsService.DatabasePath is { } missing
+                ? $"Cervantes can't find your database:\n{missing}\nChoose its folder again, or pick a new place. A folder without a database gets a new, empty one."
+                : "Cervantes keeps your data in a database file on this computer. Choose the folder it should be in.");
             return;
         }
 
-        IsDatabaseUnavailable = false;
         IsSpinning = true;
         try
         {
+            var opened = await Task.Run(() => databaseService.CreateOrUpdate(settingsService.DatabasePath!));
+            if (!opened.Succeeded)
+            {
+                ShowDatabasePrompt("Your database couldn't be opened. Try again, or choose another folder.", opened.Reason);
+                return;
+            }
+
+            IsDatabasePromptVisible = false;
             await _pageFactory.PopulatePageViewModelFactories(this);
             PopulatePageCatalog();
-            await LoadPage(SectionConstants.DASHBOARD);
+            await LoadPage(SectionConstants.STORIES);
         }
         finally
         {
@@ -61,8 +87,40 @@ public partial class MainWindowViewModel(IPageFactory pageFactory) : SpinningVie
         }
     }
 
+    private void ShowDatabasePrompt(string message, string? error = null)
+    {
+        DatabasePromptMessage = message;
+        DatabaseFolderPath = settingsService.DatabaseFolder ?? appConfig.SuggestedDatabaseFolder;
+        DatabaseError = error;
+        IsDatabasePromptVisible = true;
+    }
+
     [RelayCommand]
-    public async Task RetryDatabase() => await Initialize();
+    public async Task BrowseDatabaseFolder()
+    {
+        var picked = await folderPickerService.PickFolderAsync("Choose the folder to keep your database in", DatabaseFolderPath);
+        if (picked is not null)
+            DatabaseFolderPath = picked;
+    }
+
+    [RelayCommand]
+    public void UseSuggestedDatabaseFolder() => DatabaseFolderPath = appConfig.SuggestedDatabaseFolder;
+
+    [RelayCommand(CanExecute = nameof(CanUseDatabaseFolder))]
+    public async Task UseDatabaseFolder()
+    {
+        var folder = DatabaseFolderPath;
+        var result = await Task.Run(() => settingsService.SetDatabaseFolder(folder));
+        if (!result.Succeeded)
+        {
+            DatabaseError = result.Reason;
+            return;
+        }
+
+        await Initialize();
+    }
+
+    private bool CanUseDatabaseFolder() => !string.IsNullOrWhiteSpace(DatabaseFolderPath);
 
     [RelayCommand]
     public void ExitApplication() =>
@@ -114,9 +172,6 @@ public partial class MainWindowViewModel(IPageFactory pageFactory) : SpinningVie
         try
         {
             var item = await _pageFactory.GetPage(this, pageName);
-
-            if (pageName == SectionConstants.DASHBOARD)
-                await item.PageViewModel.Initialize();
 
             CurrentViewModel = item.PageViewModel;
             CurrentView = item.Control;

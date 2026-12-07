@@ -3,6 +3,7 @@
              x:Class="Cervantes.App.App"
              xmlns:local="using:Cervantes.App"
 			 xmlns:converters="using:NRS.Mvvm.Converters"
+			 xmlns:appconverters="using:Cervantes.App.Support.Converters"
              RequestedThemeVariant="Dark">
 
 	<Application.Styles>
@@ -28,6 +29,7 @@
 			<converters:BoolToStringConverter x:Key="BoolToStringConverter" />
 			<converters:BoolToOpacityConverter x:Key="BoolToOpacityConverter" />
 			<converters:StringToBoolConverter x:Key="StringToBoolConverter" />
+			<appconverters:BytesToImageConverter x:Key="BytesToImageConverter" />
 			<converters:EntityCatalogDataRowConverter
 						x:Key="EntityCatalogDataRowConverter"
 						ItemDeletedBrush="{StaticResource  ItemDeletedBrush}"

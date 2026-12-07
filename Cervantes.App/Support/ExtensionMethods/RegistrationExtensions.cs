@@ -11,6 +11,8 @@ public static class RegistrationExtensions
     {
         services.AddSingleton<IPageFactory, CervantesPageFactory>();
         services.AddSingleton<IAppConfig, AppConfig>();
+        services.AddSingleton<IFolderPickerService, FolderPickerService>();
+        services.AddSingleton<IFileDialogService, FileDialogService>();
 
         return services;
     }

@@ -23,7 +23,7 @@ public class CervantesContextFactory : INrsDbContextFactory<CervantesContext>
         }
 
         var optionsBuilder = new DbContextOptionsBuilder<CervantesContext>();
-        optionsBuilder.UseSqlite(connection);
+        optionsBuilder.UseSqlite(connection, contextOwnsConnection: true);
         return new CervantesContext(optionsBuilder.Options);
     }
 }

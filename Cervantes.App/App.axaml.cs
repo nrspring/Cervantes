@@ -46,9 +46,7 @@ public partial class App : Application
         services.RegisterAppDependencies();
         services.RegisterServicesDependencies();
 
-        // Once the first entity has [EntityRepository("CervantesContext")], the source generator emits
-        // RegisterRepositories(); call it here as well.
-        services.RegisterCustomRepositories();
+        services.RegisterRepositories();
     }
 
     private static void AddViewModels(IServiceCollection services) =>

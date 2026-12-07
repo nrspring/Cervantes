@@ -1,0 +1,69 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignWidth="340"
+             d:DesignHeight="600"
+             x:CompileBindings="False"
+             x:Class="Cervantes.App.Sections.Stories.Catalog.StoriesCatalogView">
+	<Grid RowDefinitions="Auto,Auto,*" RowSpacing="10">
+		<Label Grid.Row="0" Classes="SectionHeader" Content="Your stories" />
+
+		<StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
+			<Button Classes="ToolBarPrimary" Content="Add" Command="{Binding AddItemCommand}" />
+			<Button Classes="ToolBarInfo" Content="Refresh" Command="{Binding RefreshCatalogCommand}" />
+		</StackPanel>
+
+		<Grid Grid.Row="2">
+			<TextBlock Text="No stories yet. Add one."
+			           Foreground="{StaticResource SecondaryTextBrush}"
+			           TextWrapping="Wrap"
+			           Margin="4,8"
+			           IsVisible="{Binding IsEmpty}" />
+
+			<ListBox ItemsSource="{Binding SortedCatalog}"
+			         Classes="NRSCompactItems"
+			         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+				<ListBox.ItemTemplate>
+					<DataTemplate>
+						<Button Classes="NoStyling"
+						        HorizontalAlignment="Stretch"
+						        HorizontalContentAlignment="Stretch"
+						        Command="{Binding $parent[UserControl].DataContext.HandleItemClickedCommand}"
+						        CommandParameter="{Binding .}">
+							<Border Padding="8,6" CornerRadius="4">
+								<Border.Background>
+									<MultiBinding Converter="{StaticResource EntityCatalogDataRowConverter}">
+										<Binding Path="HasErrors" />
+										<Binding Path="HasChanges" />
+										<Binding Path="IsDeleted" />
+										<Binding Path="IsNew" />
+									</MultiBinding>
+								</Border.Background>
+								<Grid ColumnDefinitions="48,*" ColumnSpacing="10">
+									<Border Grid.Column="0"
+									        Width="48" Height="64"
+									        CornerRadius="4"
+									        ClipToBounds="True"
+									        Background="{StaticResource CardInsetBrush}">
+										<Image Source="{Binding Image, Converter={StaticResource BytesToImageConverter}, ConverterParameter='160'}"
+										       Stretch="UniformToFill" />
+									</Border>
+									<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+										<TextBlock Text="{Binding DisplayName}"
+										           FontWeight="SemiBold"
+										           TextTrimming="CharacterEllipsis" />
+										<TextBlock Text="{Binding StatusLabel}"
+										           Foreground="{StaticResource SecondaryTextBrush}"
+										           FontSize="12" />
+									</StackPanel>
+								</Grid>
+							</Border>
+						</Button>
+					</DataTemplate>
+				</ListBox.ItemTemplate>
+			</ListBox>
+		</Grid>
+	</Grid>
+</UserControl>

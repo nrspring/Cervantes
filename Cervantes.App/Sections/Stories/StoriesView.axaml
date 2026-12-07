@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignWidth="1200"
+             d:DesignHeight="800"
+             x:CompileBindings="False"
+             xmlns:nrs="clr-namespace:NRS.Mvvm.Controls;assembly=NRS.Mvvm"
+             xmlns:catalog="using:Cervantes.App.Sections.Stories.Catalog"
+             xmlns:edit="using:Cervantes.App.Sections.Stories.Edit"
+             x:Class="Cervantes.App.Sections.Stories.StoriesView">
+	<Grid RowDefinitions="Auto,*"
+	      RowSpacing="12"
+	      Margin="12">
+		<TextBlock Grid.Row="0"
+		           Text="Stories"
+		           FontSize="24"
+		           FontWeight="SemiBold"
+		           VerticalAlignment="Center" />
+
+		<Grid Grid.Row="1" ColumnDefinitions="360,*">
+			<Border Grid.Column="0" Classes="Section">
+				<catalog:StoriesCatalogView DataContext="{Binding CatalogPanel}" />
+			</Border>
+			<Border Grid.Column="1" Classes="Section">
+				<edit:StoryEditView DataContext="{Binding EditPanel}" />
+			</Border>
+		</Grid>
+
+		<nrs:FormSpinnerControl Grid.Row="0"
+		                        Grid.RowSpan="2"
+		                        IsVisible="{Binding IsSpinning}"
+		                        ZIndex="10"
+		                        HorizontalAlignment="Center"
+		                        VerticalAlignment="Center" />
+	</Grid>
+</UserControl>
