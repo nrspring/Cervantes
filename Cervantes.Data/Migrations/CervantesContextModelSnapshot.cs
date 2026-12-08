@@ -93,6 +93,47 @@ namespace Cervantes.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Cervantes.Data.Entities.SceneLink", b =>
+                {
+                    b.Property<int>("SceneLinkId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("FromAnchor")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("FromSceneId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("InsertTimestamp")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ToAnchor")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ToSceneId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("UpdateTimestamp")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("SceneLinkId");
+
+                    b.HasIndex("ToSceneId");
+
+                    b.HasIndex("FromSceneId", "ToSceneId")
+                        .IsUnique();
+
+                    b.ToTable("SceneLinks", t =>
+                        {
+                            t.HasCheckConstraint("CK_SceneLinks_Ends", "\"FromSceneId\" <> \"ToSceneId\"");
+
+                            t.HasCheckConstraint("CK_SceneLinks_FromAnchor", "\"FromAnchor\" >= 0 AND \"FromAnchor\" < 12");
+
+                            t.HasCheckConstraint("CK_SceneLinks_ToAnchor", "\"ToAnchor\" >= 0 AND \"ToAnchor\" < 12");
+                        });
+                });
+
             modelBuilder.Entity("Cervantes.Data.Entities.Story", b =>
                 {
                     b.Property<int>("StoryId")
@@ -147,6 +188,21 @@ namespace Cervantes.Data.Migrations
                     b.HasOne("Cervantes.Data.Entities.Draft", null)
                         .WithMany()
                         .HasForeignKey("DraftId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Cervantes.Data.Entities.SceneLink", b =>
+                {
+                    b.HasOne("Cervantes.Data.Entities.Scene", null)
+                        .WithMany()
+                        .HasForeignKey("FromSceneId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Cervantes.Data.Entities.Scene", null)
+                        .WithMany()
+                        .HasForeignKey("ToSceneId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

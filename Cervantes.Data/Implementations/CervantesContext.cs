@@ -10,6 +10,7 @@ public class CervantesContext(DbContextOptions<CervantesContext> options) : DbCo
     public DbSet<Story> Stories { get; set; }
     public DbSet<Draft> Drafts { get; set; }
     public DbSet<Scene> Scenes { get; set; }
+    public DbSet<SceneLink> SceneLinks { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
@@ -61,5 +62,23 @@ public class CervantesContext(DbContextOptions<CervantesContext> options) : DbCo
                 t.HasCheckConstraint("CK_Scenes_Position", "\"CanvasX\" >= 0 AND \"CanvasY\" >= 0");
             });
         });
+
+        modelBuilder.Entity<SceneLink>(entity =>
+        {
+            entity.HasOne<Scene>().WithMany().HasForeignKey(x => x.FromSceneId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<Scene>().WithMany().HasForeignKey(x => x.ToSceneId).OnDelete(DeleteBehavior.Cascade);
+
+            // One arrow each way between two scenes, at most.
+            entity.HasIndex(x => new { x.FromSceneId, x.ToSceneId }).IsUnique();
+
+            entity.ToTable(t =>
+            {
+                t.HasCheckConstraint("CK_SceneLinks_Ends", "\"FromSceneId\" <> \"ToSceneId\"");
+                t.HasCheckConstraint("CK_SceneLinks_FromAnchor", Anchor("FromAnchor"));
+                t.HasCheckConstraint("CK_SceneLinks_ToAnchor", Anchor("ToAnchor"));
+            });
+        });
     }
+
+    private static string Anchor(string column) => $"\"{column}\" >= 0 AND \"{column}\" < {AnchorConstants.COUNT}";
 }

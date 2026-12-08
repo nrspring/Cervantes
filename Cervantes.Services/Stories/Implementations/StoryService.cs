@@ -13,7 +13,8 @@ namespace Cervantes.Services.Stories.Implementations;
 public class StoryService(
     IStoryRepository storyRepository,
     IDraftRepository draftRepository,
-    ISceneRepository sceneRepository) : IStoryService
+    ISceneRepository sceneRepository,
+    ISceneLinkRepository linkRepository) : IStoryService
 {
     public async Task<List<StoryDto>> GetStories(List<ISendMessage> updateSubscribers)
     {
@@ -75,6 +76,7 @@ public class StoryService(
             // The database deleted the story's drafts and scenes with it, so the cached ones are out of date.
             draftRepository.ClearCache();
             sceneRepository.ClearCache();
+            linkRepository.ClearCache();
         }
         catch (Exception ex) when (ex is DbUpdateException or SqliteException)
         {

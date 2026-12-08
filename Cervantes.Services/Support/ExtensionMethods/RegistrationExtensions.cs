@@ -24,6 +24,7 @@ public static class RegistrationExtensions
         services.AddScoped<IStoryService, StoryService>();
         services.AddScoped<IDraftService, DraftService>();
         services.AddScoped<ISceneService, SceneService>();
+        services.AddScoped<ISceneLinkService, SceneLinkService>();
         return services;
     }
 }

@@ -14,6 +14,7 @@ namespace Cervantes.Services.Drafts.Implementations;
 public class DraftService(
     IDraftRepository draftRepository,
     ISceneRepository sceneRepository,
+    ISceneLinkRepository linkRepository,
     INrsDbContextFactory<CervantesContext> contextFactory,
     IDbSettings dbSettings) : IDraftService
 {
@@ -87,8 +88,9 @@ public class DraftService(
         {
             await draftRepository.DeleteById(item.DraftId);
 
-            // The database deleted the draft's scenes with it, so the cached scenes are out of date.
+            // The database deleted the draft's scenes and their arrows with it, so what is cached is out of date.
             sceneRepository.ClearCache();
+            linkRepository.ClearCache();
         }
         catch (Exception ex) when (ex is DbUpdateException or SqliteException)
         {
@@ -113,15 +115,29 @@ public class DraftService(
         await context.SaveChangesAsync();
 
         var scenes = await context.Scenes.Where(x => x.DraftId == sourceDraftId).OrderBy(x => x.SceneId).ToListAsync();
-        foreach (var scene in scenes)
+        var copies = scenes.ToDictionary(x => x.SceneId, x => new Scene
         {
-            context.Scenes.Add(new Scene
+            DraftId = draft.DraftId,
+            Name = x.Name,
+            Description = x.Description,
+            CanvasX = x.CanvasX,
+            CanvasY = x.CanvasY,
+            InsertTimestamp = now
+        });
+        context.Scenes.AddRange(scenes.Select(x => copies[x.SceneId]));
+        await context.SaveChangesAsync();
+
+        // The arrows come too, joining the copies. The copies have their ids now that they are saved.
+        var sourceIds = copies.Keys.ToList();
+        var links = await context.SceneLinks.Where(x => sourceIds.Contains(x.FromSceneId)).OrderBy(x => x.SceneLinkId).ToListAsync();
+        foreach (var link in links)
+        {
+            context.SceneLinks.Add(new SceneLink
             {
-                DraftId = draft.DraftId,
-                Name = scene.Name,
-                Description = scene.Description,
-                CanvasX = scene.CanvasX,
-                CanvasY = scene.CanvasY,
+                FromSceneId = copies[link.FromSceneId].SceneId,
+                FromAnchor = link.FromAnchor,
+                ToSceneId = copies[link.ToSceneId].SceneId,
+                ToAnchor = link.ToAnchor,
                 InsertTimestamp = now
             });
         }
@@ -130,5 +146,6 @@ public class DraftService(
 
         draftRepository.ClearCache();
         sceneRepository.ClearCache();
+        linkRepository.ClearCache();
     }
 }

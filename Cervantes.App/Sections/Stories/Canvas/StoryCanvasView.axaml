@@ -6,8 +6,13 @@
              d:DesignWidth="1000"
              d:DesignHeight="700"
              x:CompileBindings="False"
-             x:Class="Cervantes.App.Sections.Stories.Canvas.StoryCanvasView">
-	<!-- The open story's canvas: its menu at the top, the chosen draft's scenes as cards that can be dragged about. -->
+             xmlns:canvas="clr-namespace:Cervantes.App.Sections.Stories.Canvas"
+             x:Class="Cervantes.App.Sections.Stories.Canvas.StoryCanvasView"
+             Focusable="True"
+             FocusAdorner="{x:Null}"
+             IsTabStop="False">
+	<!-- The open story's canvas: its menu at the top, the chosen draft's scenes as cards that can be dragged about and
+	     joined by arrows. -->
 	<Grid RowDefinitions="Auto,*">
 		<!-- Nothing open: an invitation. -->
 		<StackPanel Grid.RowSpan="2"
@@ -180,63 +185,112 @@
 		           Text="No scenes yet."
 		           IsVisible="{Binding CanvasPanel.IsEmpty, FallbackValue=False}" />
 
+		<!-- The background takes presses, so that clicking beside everything lets go of a picked arrow. -->
 		<ScrollViewer Grid.Row="1"
+		              Background="Transparent"
+		              PointerPressed="OnBackgroundPressed"
 		              HorizontalScrollBarVisibility="Auto"
 		              VerticalScrollBarVisibility="Auto">
-			<!-- Not clipped: the board is only resized once a drag ends, and a card carried past its edge must stay in sight. -->
-			<ItemsControl x:Name="Board"
-			              ClipToBounds="False"
-			              HorizontalAlignment="Left"
-			              VerticalAlignment="Top"
-			              Width="{Binding CanvasPanel.BoardWidth}"
-			              Height="{Binding CanvasPanel.BoardHeight}"
-			              ItemsSource="{Binding CanvasPanel.Scenes}">
-				<ItemsControl.ItemsPanel>
-					<ItemsPanelTemplate>
-						<Canvas />
-					</ItemsPanelTemplate>
-				</ItemsControl.ItemsPanel>
-				<ItemsControl.Styles>
-					<Style Selector="ItemsControl#Board > ContentPresenter">
-						<Setter Property="Canvas.Left" Value="{Binding Left}" />
-						<Setter Property="Canvas.Top" Value="{Binding Top}" />
-					</Style>
-				</ItemsControl.Styles>
-				<ItemsControl.ItemTemplate>
-					<DataTemplate>
-						<!-- Size matches StoryCanvasViewModel.CARD_WIDTH and CARD_HEIGHT. -->
-						<Border Classes="SceneCard"
-						        Width="180"
-						        Height="56"
-						        Focusable="True"
-						        PointerPressed="OnCardPressed"
-						        PointerMoved="OnCardMoved"
-						        PointerReleased="OnCardReleased"
-						        PointerCaptureLost="OnCardCaptureLost"
-						        KeyDown="OnCardKeyDown">
-							<StackPanel Spacing="1" VerticalAlignment="Center">
-								<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-									<TextBlock Classes="CardTitle"
-									           Text="{Binding DisplayName}"
-									           TextTrimming="CharacterEllipsis" />
-									<Panel Grid.Column="1" VerticalAlignment="Center">
-										<Ellipse Classes="StatusDot"
-										         Fill="{StaticResource BrassBrush}"
-										         IsVisible="{Binding HasChanges}" />
-										<Ellipse Classes="StatusDot"
-										         Fill="{StaticResource TerracottaBrush}"
-										         IsVisible="{Binding HasErrors}" />
-									</Panel>
-								</Grid>
-								<TextBlock Classes="Caption"
-								           Text="{Binding Description, Converter={StaticResource OneLineConverter}}"
-								           MaxLines="1"
-								           TextTrimming="CharacterEllipsis" />
-							</StackPanel>
-						</Border>
-					</DataTemplate>
-				</ItemsControl.ItemTemplate>
-			</ItemsControl>
+			<!-- Layers, bottom to top: arrows, cards, the arrow being drawn, the button on a picked arrow. None clips: the
+			     board is only resized once a drag ends, and what is carried past its edge must stay in sight. -->
+			<Panel x:Name="Surface"
+			       HorizontalAlignment="Left"
+			       VerticalAlignment="Top"
+			       Width="{Binding CanvasPanel.BoardWidth}"
+			       Height="{Binding CanvasPanel.BoardHeight}">
+				<ItemsControl ClipToBounds="False" ItemsSource="{Binding CanvasPanel.Arrows}">
+					<ItemsControl.ItemsPanel>
+						<ItemsPanelTemplate>
+							<Canvas />
+						</ItemsPanelTemplate>
+					</ItemsControl.ItemsPanel>
+					<ItemsControl.ItemTemplate>
+						<DataTemplate>
+							<Canvas Classes="Arrow" Classes.selected="{Binding IsSelected}">
+								<Path Classes="ArrowLine" Data="{Binding Shape.Line}" />
+								<Path Classes="ArrowHead" Data="{Binding Shape.Head}" />
+								<!-- Unseen and much wider than the line, so that it can be clicked. -->
+								<Path Classes="ArrowHit"
+								      Data="{Binding Shape.Line}"
+								      PointerPressed="OnArrowPressed" />
+							</Canvas>
+						</DataTemplate>
+					</ItemsControl.ItemTemplate>
+				</ItemsControl>
+
+				<ItemsControl x:Name="Board"
+				              ClipToBounds="False"
+				              ItemsSource="{Binding CanvasPanel.Scenes}">
+					<ItemsControl.ItemsPanel>
+						<ItemsPanelTemplate>
+							<Canvas />
+						</ItemsPanelTemplate>
+					</ItemsControl.ItemsPanel>
+					<ItemsControl.Styles>
+						<Style Selector="ItemsControl#Board > ContentPresenter">
+							<Setter Property="Canvas.Left" Value="{Binding Left}" />
+							<Setter Property="Canvas.Top" Value="{Binding Top}" />
+						</Style>
+					</ItemsControl.Styles>
+					<ItemsControl.ItemTemplate>
+						<DataTemplate>
+							<!-- Size matches StoryCanvasViewModel.CARD_WIDTH and CARD_HEIGHT. -->
+							<Panel Classes="SceneNode" Width="180" Height="56">
+								<Border Classes="SceneCard"
+								        Focusable="True"
+								        PointerPressed="OnCardPressed"
+								        PointerMoved="OnCardMoved"
+								        PointerReleased="OnCardReleased"
+								        PointerCaptureLost="OnCardCaptureLost"
+								        KeyDown="OnCardKeyDown">
+									<StackPanel Spacing="1" VerticalAlignment="Center">
+										<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+											<TextBlock Classes="CardTitle"
+											           Text="{Binding DisplayName}"
+											           TextTrimming="CharacterEllipsis" />
+											<Panel Grid.Column="1" VerticalAlignment="Center">
+												<Ellipse Classes="StatusDot"
+												         Fill="{StaticResource BrassBrush}"
+												         IsVisible="{Binding HasChanges}" />
+												<Ellipse Classes="StatusDot"
+												         Fill="{StaticResource TerracottaBrush}"
+												         IsVisible="{Binding HasErrors}" />
+											</Panel>
+										</Grid>
+										<TextBlock Classes="Caption"
+										           Text="{Binding Description, Converter={StaticResource OneLineConverter}}"
+										           MaxLines="1"
+										           TextTrimming="CharacterEllipsis" />
+									</StackPanel>
+								</Border>
+								<!-- A scene that was never saved cannot be joined to anything yet. -->
+								<canvas:AnchorRing IsVisible="{Binding !IsNew}"
+								                   PointerPressed="OnAnchorPressed"
+								                   PointerMoved="OnAnchorMoved"
+								                   PointerReleased="OnAnchorReleased"
+								                   PointerCaptureLost="OnAnchorCaptureLost" />
+							</Panel>
+						</DataTemplate>
+					</ItemsControl.ItemTemplate>
+				</ItemsControl>
+
+				<Canvas x:Name="Preview" IsHitTestVisible="False" IsVisible="False">
+					<Path x:Name="PreviewLine" Classes="ArrowPreviewLine" />
+					<Path x:Name="PreviewHead" Classes="ArrowPreviewHead" />
+				</Canvas>
+
+				<Canvas>
+					<Button x:Name="RemoveArrowButton"
+					        Classes="ArrowRemove"
+					        Canvas.Left="{Binding CanvasPanel.SelectedArrow.RemoveLeft, FallbackValue=0}"
+					        Canvas.Top="{Binding CanvasPanel.SelectedArrow.RemoveTop, FallbackValue=0}"
+					        IsVisible="{Binding CanvasPanel.SelectedArrow, Converter={x:Static ObjectConverters.IsNotNull}}"
+					        Command="{Binding CanvasPanel.RemoveArrowCommand}"
+					        ToolTip.Tip="Remove this arrow (Delete)">
+						<Path Classes="Icon" Width="9" Height="9" StrokeThickness="2" Data="{StaticResource IconClose}" />
+					</Button>
+				</Canvas>
+			</Panel>
 		</ScrollViewer>
 	</Grid>
 </UserControl>

@@ -25,7 +25,8 @@ public partial class StoriesViewModel(
     IImageService imageService,
     IFileDialogService fileDialogService,
     IDraftService draftService,
-    ISceneService sceneService) : PageViewModel(mainWindow)
+    ISceneService sceneService,
+    ISceneLinkService sceneLinkService) : PageViewModel(mainWindow)
 {
     [ObservableProperty]
     private StoriesCatalogViewModel catalogPanel = null!;
@@ -62,7 +63,7 @@ public partial class StoriesViewModel(
         EditPanel = new(this, notificationManager, storyService, imageService, fileDialogService);
 
         DraftsPanel = new(this, notificationManager, draftService, Unsaved);
-        CanvasPanel = new(this, notificationManager, sceneService, Unsaved);
+        CanvasPanel = new(this, notificationManager, sceneService, sceneLinkService, Unsaved);
         Unsaved.Attach(CatalogPanel, DraftsPanel, CanvasPanel);
 
         await Task.WhenAll(CatalogPanel.Initialize(), EditPanel.Initialize(), DraftsPanel.Initialize(), CanvasPanel.Initialize());

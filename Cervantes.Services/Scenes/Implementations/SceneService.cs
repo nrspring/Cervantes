@@ -9,7 +9,7 @@ using Cervantes.Services.Support;
 
 namespace Cervantes.Services.Scenes.Implementations;
 
-public class SceneService(ISceneRepository sceneRepository) : ISceneService
+public class SceneService(ISceneRepository sceneRepository, ISceneLinkRepository linkRepository) : ISceneService
 {
     public async Task<List<SceneDto>> GetScenes(int draftId, List<ISendMessage> updateSubscribers)
     {
@@ -84,6 +84,9 @@ public class SceneService(ISceneRepository sceneRepository) : ISceneService
         try
         {
             await sceneRepository.DeleteById(item.SceneId);
+
+            // The database deleted the scene's arrows with it.
+            linkRepository.ClearCache();
         }
         catch (Exception ex) when (ex is DbUpdateException or SqliteException)
         {
