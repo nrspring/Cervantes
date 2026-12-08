@@ -57,6 +57,10 @@ public partial class StoryCanvasViewModel
 
     private void OnChapterChanged(object? sender, PropertyChangedEventArgs e)
     {
+        // Writing on a blank card gives the book something to miss.
+        if (e.PropertyName is nameof(ChapterDto.Name) or nameof(ChapterDto.Text))
+            FindOffPath();
+
         if (e.PropertyName == nameof(ChapterDto.Text))
             CountChapters();
         else if (e.PropertyName == nameof(ChapterDto.IsNew) && sender is ChapterDto { IsNew: false } saved)

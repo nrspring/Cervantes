@@ -1,0 +1,41 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:CompileBindings="False"
+             x:Class="Cervantes.App.Sections.Stories.Canvas.OffPathCard">
+	<!-- The chapters a PDF of the draft would leave out. Goes in a ToolTip.Sheet, with the canvas as its data. The
+	     icon is the seal's own, as on a chapter's card. -->
+	<StackPanel Width="280" Spacing="12">
+		<StackPanel Spacing="3">
+			<TextBlock Classes="Overline" Text="NOT IN THE PDF" />
+			<TextBlock Classes="CardTitle" Text="{Binding OffPathCount}" />
+		</StackPanel>
+		<Border Classes="HeadRule" />
+		<ItemsControl x:Name="List" ItemsSource="{Binding OffPathListed}">
+			<ItemsControl.ItemsPanel>
+				<ItemsPanelTemplate>
+					<StackPanel Spacing="8" />
+				</ItemsPanelTemplate>
+			</ItemsControl.ItemsPanel>
+			<ItemsControl.ItemTemplate>
+				<DataTemplate>
+					<Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+						<Border Classes="ChapterSeal">
+							<Path Classes="Bookmark" Data="{StaticResource IconBookmark}" />
+						</Border>
+						<TextBlock Grid.Column="1"
+						           Classes="CardTitle"
+						           FontSize="14"
+						           VerticalAlignment="Center"
+						           Text="{Binding DisplayName}"
+						           TextTrimming="CharacterEllipsis" />
+					</Grid>
+				</DataTemplate>
+			</ItemsControl.ItemTemplate>
+		</ItemsControl>
+		<TextBlock Classes="Caption"
+		           Text="{Binding OffPathMore}"
+		           IsVisible="{Binding OffPathMore, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+		<Border Classes="HeadRule" Opacity="0.4" />
+		<TextBlock Classes="Caption" TextWrapping="Wrap" Text="{Binding OffPathHint}" />
+	</StackPanel>
+</UserControl>

@@ -27,7 +27,7 @@ public static class ChapterPaths
     {
         var same = EqualityComparer<T>.Default;
 
-        if (Leads(arrows, to, from))
+        if (Reached(arrows, to).Contains(from))
             return ChapterPathFault.Loop;
 
         return arrows.Any(x => same.Equals(x.From, from) && !same.Equals(x.To, to))
@@ -35,8 +35,8 @@ public static class ChapterPaths
             : ChapterPathFault.None;
     }
 
-    // Whether following arrows on from the one chapter arrives at the other.
-    private static bool Leads<T>(IReadOnlyCollection<(T From, T To)> arrows, T start, T goal) where T : notnull
+    /// <summary>The chapter <paramref name="start"/> and every one that following the arrows on from it arrives at.</summary>
+    public static IReadOnlySet<T> Reached<T>(IReadOnlyCollection<(T From, T To)> arrows, T start) where T : notnull
     {
         var onwards = arrows.ToLookup(x => x.From, x => x.To);
         var seen = new HashSet<T>();
@@ -44,9 +44,6 @@ public static class ChapterPaths
 
         while (next.TryPop(out var at))
         {
-            if (EqualityComparer<T>.Default.Equals(at, goal))
-                return true;
-
             if (!seen.Add(at))
                 continue;
 
@@ -54,6 +51,6 @@ public static class ChapterPaths
                 next.Push(after);
         }
 
-        return false;
+        return seen;
     }
 }

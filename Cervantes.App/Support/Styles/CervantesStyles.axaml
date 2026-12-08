@@ -14,6 +14,7 @@
 			<conv:StatusBrushConverter x:Key="StatusBrushConverter" />
 			<conv:InitialConverter x:Key="InitialConverter" />
 			<conv:SameObjectConverter x:Key="SameObjectConverter" />
+			<conv:ContainedInConverter x:Key="ContainedInConverter" />
 			<conv:OneLineConverter x:Key="OneLineConverter" />
 			<conv:SectionIconConverter x:Key="SectionIconConverter" />
 
@@ -668,6 +669,19 @@
 	<Style Selector="Panel.ChapterNode:pointerover > Border.ChapterCard, Panel.ChapterNode.target > Border.ChapterCard, Border.ChapterCard:focus">
 		<Setter Property="Background" Value="#FF27222F" />
 		<Setter Property="BorderBrush" Value="{StaticResource ChapterBrush}" />
+	</Style>
+	<!-- Not on the path from Start, so not in the PDF: edged and softly lit in the brass of the notice that says so.
+	     After the style above, so that it stays lit under the pointer. -->
+	<Style Selector="Panel.ChapterNode.offPath > Border.ChapterCard">
+		<Setter Property="BorderBrush" Value="#CCD9A55B" />
+	</Style>
+	<Style Selector="Panel.ChapterNode > Border.Halo">
+		<Setter Property="CornerRadius" Value="6" />
+		<Setter Property="BoxShadow" Value="0 0 14 2 #73D9A55B" />
+		<Setter Property="IsVisible" Value="False" />
+	</Style>
+	<Style Selector="Panel.ChapterNode.offPath > Border.Halo">
+		<Setter Property="IsVisible" Value="True" />
 	</Style>
 	<Style Selector="Border.ChapterSeal">
 		<Setter Property="Width" Value="28" />
@@ -1651,6 +1665,28 @@
 		<Setter Property="BorderThickness" Value="1" />
 		<Setter Property="CornerRadius" Value="14" />
 		<Setter Property="Padding" Value="12,5" />
+	</Style>
+
+	<!-- A gentler notice than Stuck, in brass: nothing is wrong, but something may have been overlooked. -->
+	<Style Selector="Border.Badge.OffPath">
+		<Setter Property="Background" Value="#FF332B1C" />
+		<Setter Property="BorderBrush" Value="#80D9A55B" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="CornerRadius" Value="14" />
+		<Setter Property="Padding" Value="12,5" />
+	</Style>
+	<Style Selector="Border.Badge.OffPath > StackPanel > Path">
+		<Setter Property="Width" Value="13" />
+		<Setter Property="Height" Value="12" />
+		<Setter Property="Stretch" Value="Uniform" />
+		<Setter Property="Stroke" Value="{StaticResource BrassBrush}" />
+		<Setter Property="StrokeThickness" Value="1.5" />
+		<Setter Property="StrokeLineCap" Value="Round" />
+		<Setter Property="StrokeJoin" Value="Round" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+	</Style>
+	<Style Selector="Border.Badge.OffPath > StackPanel > TextBlock">
+		<Setter Property="Foreground" Value="{StaticResource BrassBrush}" />
 	</Style>
 
 	<!-- ───────────── Shared NRS controls, in Cervantes's colours ───────────── -->

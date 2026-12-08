@@ -58,6 +58,13 @@ public sealed class SameObjectConverter : IMultiValueConverter
         values.Count == 2 && values[0] is not null && ReferenceEquals(values[0], values[1]);
 }
 
+/// <summary>True when the first value is one of the things in the second: used to mark the chapters off the path.</summary>
+public sealed class ContainedInConverter : IMultiValueConverter
+{
+    public object? Convert(IList<object?> values, Type targetType, object? parameter, CultureInfo culture) =>
+        values.Count == 2 && values[1] is IEnumerable<object> among && among.Contains(values[0]);
+}
+
 /// <summary>A page name as its menu icon, read from the Icon{name} geometry resources. Unknown pages get a book.</summary>
 public sealed class SectionIconConverter : IValueConverter
 {

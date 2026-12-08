@@ -188,6 +188,14 @@
 						<DataTemplate DataType="chapterDto:ChapterDto">
 							<!-- Size matches StoryCanvasViewModel.CARD_WIDTH and CARD_HEIGHT. -->
 							<Panel Classes="Node ChapterNode" Width="180" Height="56">
+								<Classes.offPath>
+									<MultiBinding Converter="{StaticResource ContainedInConverter}">
+										<Binding Path="." />
+										<Binding Path="$parent[UserControl].DataContext.CanvasPanel.OffPath" />
+									</MultiBinding>
+								</Classes.offPath>
+								<!-- The glow of a chapter off the path. On its own, as a border with uneven edges casts no shadow. -->
+								<Border Classes="Halo" />
 								<Border Classes="CanvasCard ChapterCard"
 								        Focusable="True"
 								        PointerPressed="OnCardPressed"
@@ -314,7 +322,7 @@
 			</StackPanel>
 		</Border>
 
-		<!-- Along the top: the way back at the left, with saving and discarding beside it while anything is unsaved; the
+		<!-- Along the top: the way back at the left, with beside it any warning about chapters or unsaved changes; the
 		     story menu in the middle. -->
 		<canvas:TopBarPanel VerticalAlignment="Top" Margin="16,18,16,0">
 			<StackPanel Orientation="Horizontal"
@@ -328,6 +336,23 @@
 				        Command="{Binding EditPanel.CloseStoryCommand}">
 					<Path Classes="Icon" Width="7" Height="13" Data="{StaticResource IconChevronLeft}" />
 				</Button>
+				<!-- Chapters that a PDF would leave out. Hover the notice to see which. -->
+				<Border x:Name="OffPath"
+				        Classes="Badge OffPath"
+				        IsVisible="{Binding CanvasPanel.HasOffPath, FallbackValue=False}"
+				        ToolTip.Placement="BottomEdgeAlignedLeft"
+				        ToolTip.HorizontalOffset="-12"
+				        ToolTip.VerticalOffset="-4">
+					<ToolTip.Tip>
+						<ToolTip Classes="Sheet chapter">
+							<canvas:OffPathCard DataContext="{Binding CanvasPanel}" />
+						</ToolTip>
+					</ToolTip.Tip>
+					<StackPanel Orientation="Horizontal" Spacing="7">
+						<Path Data="{StaticResource IconWarning}" />
+						<TextBlock Text="{Binding CanvasPanel.OffPathBadge}" VerticalAlignment="Center" />
+					</StackPanel>
+				</Border>
 				<!-- What cannot be saved yet, in this story or another. Hover the notice to see what. -->
 				<StackPanel Orientation="Horizontal"
 				            Spacing="6"

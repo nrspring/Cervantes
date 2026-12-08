@@ -609,6 +609,7 @@ public partial class StoryCanvasViewModel(
     private void Arrange()
     {
         MarkFaults();
+        FindOffPath();
         IsEmpty = ShownBoard is { } shown && shown.Cards.All(x => x is StartCard);
         ShowsTally = ShownBoard is not null;
 
