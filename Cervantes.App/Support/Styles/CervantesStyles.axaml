@@ -2,7 +2,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:nrs="clr-namespace:NRS.Mvvm.Controls;assembly=NRS.Mvvm"
         xmlns:nrsforms="clr-namespace:NRS.Mvvm.Controls.FormControls;assembly=NRS.Mvvm"
-        xmlns:conv="using:Cervantes.App.Support.Converters">
+        xmlns:conv="using:Cervantes.App.Support.Converters"
+        xmlns:spelling="using:Cervantes.App.Support.Spelling">
 	<!--
 		Cervantes's look: a lamplit study. Warm ink-dark surfaces, parchment text, one brass accent,
 		serif type for titles and for the writing itself, and story covers treated like books.
@@ -459,6 +460,12 @@
 	<Style Selector="Button.MenuRow:disabled">
 		<Setter Property="Foreground" Value="{StaticResource FaintTextBrush}" />
 	</Style>
+	<!-- A spelling offered for a misspelled word, set as it would be written. -->
+	<Style Selector="Button.MenuRow.Spelling">
+		<Setter Property="FontFamily" Value="{StaticResource WritingFont}" />
+		<Setter Property="FontSize" Value="15" />
+		<Setter Property="Foreground" Value="{StaticResource StrongTextBrush}" />
+	</Style>
 	<Style Selector="Button.MenuRow.selected">
 		<Setter Property="Background" Value="{StaticResource BrassTintBrush}" />
 		<Setter Property="Foreground" Value="{StaticResource BrassBrush}" />
@@ -840,6 +847,7 @@
 		<Setter Property="CornerRadius" Value="12" />
 		<Setter Property="Padding" Value="28,22" />
 		<Setter Property="AcceptsReturn" Value="True" />
+		<Setter Property="spelling:SpellCheck.IsEnabled" Value="True" />
 		<Setter Property="TextWrapping" Value="Wrap" />
 		<Setter Property="VerticalContentAlignment" Value="Top" />
 	</Style>
@@ -851,6 +859,11 @@
 		<Setter Property="Background" Value="{StaticResource PaperBrush}" />
 		<Setter Property="BorderBrush" Value="#80D9A55B" />
 		<Setter Property="BorderThickness" Value="1" />
+	</Style>
+
+	<!-- Under a misspelled word, in the boxes that are written in. -->
+	<Style Selector="spelling|SquiggleLayer">
+		<Setter Property="Stroke" Value="{StaticResource TerracottaBrush}" />
 	</Style>
 
 	<!-- ───────────── The library: stories as books ───────────── -->
@@ -1096,6 +1109,7 @@
 	</Style>
 	<!-- The writing on the lines. -->
 	<Style Selector="TextBox.OnRules">
+		<Setter Property="spelling:SpellCheck.IsEnabled" Value="True" />
 		<Setter Property="FontFamily" Value="{StaticResource WritingFont}" />
 		<Setter Property="FontSize" Value="16" />
 		<Setter Property="LineHeight" Value="28" />
