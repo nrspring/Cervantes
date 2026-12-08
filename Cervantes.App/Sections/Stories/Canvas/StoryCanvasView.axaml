@@ -243,25 +243,31 @@
 								        PointerReleased="OnCardReleased"
 								        PointerCaptureLost="OnCardCaptureLost"
 								        KeyDown="OnCardKeyDown">
-									<StackPanel Spacing="1" VerticalAlignment="Center">
-										<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-											<TextBlock Classes="CardTitle"
-											           Text="{Binding DisplayName}"
-											           TextTrimming="CharacterEllipsis" />
-											<Panel Grid.Column="1" VerticalAlignment="Center">
-												<Ellipse Classes="StatusDot"
-												         Fill="{StaticResource BrassBrush}"
-												         IsVisible="{Binding HasChanges}" />
-												<Ellipse Classes="StatusDot"
-												         Fill="{StaticResource TerracottaBrush}"
-												         IsVisible="{Binding HasErrors}" />
-											</Panel>
-										</Grid>
-										<TextBlock Classes="Caption"
-										           Text="{Binding Description, Converter={StaticResource OneLineConverter}}"
-										           MaxLines="1"
-										           TextTrimming="CharacterEllipsis" />
-									</StackPanel>
+									<Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
+										<Border Classes="SceneSeal">
+											<Path Classes="Feather" Data="{StaticResource IconFeather}" />
+										</Border>
+										<StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+											<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+												<TextBlock Classes="CardTitle"
+												           Text="{Binding DisplayName}"
+												           TextTrimming="CharacterEllipsis" />
+												<Panel Grid.Column="1" VerticalAlignment="Center">
+													<Ellipse Classes="StatusDot"
+													         Fill="{StaticResource BrassBrush}"
+													         IsVisible="{Binding HasChanges}" />
+													<Ellipse Classes="StatusDot"
+													         Fill="{StaticResource TerracottaBrush}"
+													         IsVisible="{Binding HasErrors}" />
+												</Panel>
+											</Grid>
+											<TextBlock Classes="Caption"
+											           Text="{Binding Description, Converter={StaticResource OneLineConverter}}"
+											           MaxLines="1"
+											           TextTrimming="CharacterEllipsis"
+											           IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+										</StackPanel>
+									</Grid>
 								</Border>
 								<!-- A scene that was never saved cannot be joined to anything yet. -->
 								<canvas:AnchorRing IsVisible="{Binding !IsNew}"

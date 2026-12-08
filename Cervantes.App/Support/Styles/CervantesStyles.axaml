@@ -64,6 +64,8 @@
 			<!-- Line icons on a 24 by 24 grid, drawn with Path.Icon. Menu icons are named Icon{page name}. -->
 			<StreamGeometry x:Key="IconStories">M12 6.8C10 5.4 7 4.8 3 4.8V18.6C7 18.6 10 19.2 12 20.6C14 19.2 17 18.6 21 18.6V4.8C17 4.8 14 5.4 12 6.8Z M12 6.8V20.6</StreamGeometry>
 			<StreamGeometry x:Key="IconQuill">M20.5 3.5C13.5 3.5 7.8 8.6 6.6 15.6L4 20.5 M6.6 15.6C11.2 15.6 16.4 12.6 18.4 7.4 M9.6 12.6L14.8 7.4</StreamGeometry>
+			<!-- Filled, not stroked: the two halves of the vane either side of its spine, and the bare shaft down to the nib. -->
+			<StreamGeometry x:Key="IconFeather">M21 3C13.5 3.2 7.6 7.6 6.8 15.4C9.6 10.6 14 6.4 21 3Z M21 3C20.6 8 18.4 11.6 15.2 13.2L17.4 13.4C15.4 15.8 12 17 8 16.6C10.8 11.6 15 7 21 3Z M3 21.4C4.2 19 5.6 17.2 7.4 15.4L8.4 16.4C6.6 18 4.8 19.6 3 21.4Z</StreamGeometry>
 			<StreamGeometry x:Key="IconPlus">M12 5V19 M5 12H19</StreamGeometry>
 			<StreamGeometry x:Key="IconRefresh">M19.5 12A7.5 7.5 0 1 1 17.3 6.7 M19.5 4V8.5H15</StreamGeometry>
 			<StreamGeometry x:Key="IconImage">M4 5H20V19H4Z M4 15.5L9 10.5L13.5 15 M12 13.5L15 10.5L20 15.5 M15.5 7.6A0.9 0.9 0 1 1 15.49 7.6</StreamGeometry>
@@ -381,7 +383,7 @@
 		<Setter Property="BorderBrush" Value="{StaticResource StrongHairlineBrush}" />
 		<Setter Property="BorderThickness" Value="1,3,1,1" />
 		<Setter Property="CornerRadius" Value="8" />
-		<Setter Property="Padding" Value="11,4" />
+		<Setter Property="Padding" Value="9,4" />
 		<Setter Property="BoxShadow" Value="0 4 12 0 #66000000" />
 		<Setter Property="Cursor" Value="Hand" />
 	</Style>
@@ -395,6 +397,32 @@
 	<Style Selector="Panel.SceneNode:pointerover > Border.SceneCard, Panel.SceneNode.target > Border.SceneCard, Border.SceneCard:focus">
 		<Setter Property="Background" Value="{StaticResource RaisedBrush}" />
 		<Setter Property="BorderBrush" Value="{StaticResource BrassBrush}" />
+	</Style>
+
+	<!-- The feather at the card's left: brass in a fine ring at rest, struck on a gold seal under the pointer. -->
+	<Style Selector="Border.SceneSeal">
+		<Setter Property="Width" Value="28" />
+		<Setter Property="Height" Value="28" />
+		<Setter Property="CornerRadius" Value="14" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+		<Setter Property="Background" Value="{StaticResource BrassTintBrush}" />
+		<Setter Property="BorderBrush" Value="#73D9A55B" />
+		<Setter Property="BorderThickness" Value="1" />
+	</Style>
+	<Style Selector="Border.SceneSeal > Path.Feather">
+		<Setter Property="Width" Value="16" />
+		<Setter Property="Height" Value="16" />
+		<Setter Property="Stretch" Value="Uniform" />
+		<Setter Property="HorizontalAlignment" Value="Center" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+		<Setter Property="Fill" Value="{StaticResource BrassBrush}" />
+	</Style>
+	<Style Selector="Panel.SceneNode:pointerover Border.SceneSeal, Panel.SceneNode.target Border.SceneSeal, Border.SceneCard:focus Border.SceneSeal">
+		<Setter Property="Background" Value="{StaticResource SealBrush}" />
+		<Setter Property="BorderBrush" Value="{StaticResource BrassHoverBrush}" />
+	</Style>
+	<Style Selector="Panel.SceneNode:pointerover Border.SceneSeal > Path.Feather, Panel.SceneNode.target Border.SceneSeal > Path.Feather, Border.SceneCard:focus Border.SceneSeal > Path.Feather">
+		<Setter Property="Fill" Value="{StaticResource OnBrassBrush}" />
 	</Style>
 
 	<!-- ───────────── Anchors and arrows on the canvas ───────────── -->
