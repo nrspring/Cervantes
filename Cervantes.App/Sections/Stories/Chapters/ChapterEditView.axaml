@@ -202,6 +202,59 @@
 					</StackPanel>
 				</ScrollViewer>
 			</Border>
+
+			<!-- Turning to the chapter before or after, by the canvas's arrows. Each sits half over an edge of the sheet,
+			     clear of the writing. -->
+			<Button x:Name="PreviousButton"
+			        Classes="Pill Round PageTurn"
+			        HorizontalAlignment="Left"
+			        VerticalAlignment="Center"
+			        Margin="-23,0,0,0"
+			        AutomationProperties.Name="Previous chapter"
+			        ToolTip.Placement="Right"
+			        ToolTip.VerticalOffset="0"
+			        Command="{Binding OpenChapterCommand}"
+			        CommandParameter="{Binding PreviousChapter}"
+			        Click="OnTurn"
+			        IsVisible="{Binding PreviousChapter, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
+				<ToolTip.Tip>
+					<ToolTip Classes="Sheet chapter">
+						<StackPanel MaxWidth="260" Spacing="3">
+							<TextBlock Classes="Overline" Text="PREVIOUS CHAPTER" />
+							<TextBlock Classes="CardTitle" TextWrapping="Wrap" Text="{Binding PreviousChapter.DisplayName}" />
+						</StackPanel>
+					</ToolTip>
+				</ToolTip.Tip>
+				<Panel>
+					<Ellipse Classes="PageTurnRing" />
+					<Path Classes="Icon" Width="7" Height="13" StrokeThickness="2" Data="{StaticResource IconChevronLeft}" />
+				</Panel>
+			</Button>
+			<Button x:Name="NextButton"
+			        Classes="Pill Round PageTurn"
+			        HorizontalAlignment="Right"
+			        VerticalAlignment="Center"
+			        Margin="0,0,-23,0"
+			        AutomationProperties.Name="Next chapter"
+			        ToolTip.Placement="Left"
+			        ToolTip.VerticalOffset="0"
+			        Command="{Binding OpenChapterCommand}"
+			        CommandParameter="{Binding NextChapter}"
+			        Click="OnTurn"
+			        IsVisible="{Binding NextChapter, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
+				<ToolTip.Tip>
+					<ToolTip Classes="Sheet chapter">
+						<StackPanel MaxWidth="260" Spacing="3">
+							<TextBlock Classes="Overline" Text="NEXT CHAPTER" />
+							<TextBlock Classes="CardTitle" TextWrapping="Wrap" Text="{Binding NextChapter.DisplayName}" />
+						</StackPanel>
+					</ToolTip>
+				</ToolTip.Tip>
+				<Panel>
+					<Ellipse Classes="PageTurnRing" />
+					<Path Classes="Icon" Width="7" Height="13" StrokeThickness="2" Data="{StaticResource IconChevronRight}" />
+				</Panel>
+			</Button>
 		</Grid>
 
 		<Border Grid.Row="2" Classes="ModalFooter">

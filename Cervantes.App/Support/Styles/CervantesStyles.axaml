@@ -375,6 +375,34 @@
 		<Setter Property="CornerRadius" Value="20" />
 	</Style>
 
+	<!-- Turning to the chapter before or after: a medallion ringed in violet, struck on the chapter's seal under the
+	     pointer. -->
+	<Style Selector="Button.Pill.Round.PageTurn">
+		<Setter Property="Width" Value="46" />
+		<Setter Property="Height" Value="46" />
+		<Setter Property="CornerRadius" Value="23" />
+		<Setter Property="Background" Value="{StaticResource RaisedBrush}" />
+		<Setter Property="BorderBrush" Value="{StaticResource ChapterArrowBrush}" />
+		<Setter Property="Foreground" Value="{StaticResource ChapterBrush}" />
+	</Style>
+	<Style Selector="Button.Pill.Round.PageTurn:pointerover">
+		<Setter Property="Background" Value="{StaticResource ChapterSealBrush}" />
+		<Setter Property="BorderBrush" Value="{StaticResource ChapterHoverBrush}" />
+		<Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+	</Style>
+	<Style Selector="Button.Pill.Round.PageTurn:pressed">
+		<Setter Property="Background" Value="{StaticResource ChapterBrush}" />
+	</Style>
+	<Style Selector="Ellipse.PageTurnRing">
+		<Setter Property="Width" Value="36" />
+		<Setter Property="Height" Value="36" />
+		<Setter Property="Stroke" Value="#40B5A3DB" />
+		<Setter Property="StrokeThickness" Value="1" />
+	</Style>
+	<Style Selector="Button.PageTurn:pointerover Ellipse.PageTurnRing">
+		<Setter Property="Stroke" Value="#73100E0B" />
+	</Style>
+
 	<!-- The small pills for saving or discarding everything. Used with Primary or Ghost. -->
 	<Style Selector="Button.SavePill">
 		<Setter Property="CornerRadius" Value="14" />
@@ -455,11 +483,17 @@
 	<Style Selector="ToolTip.Sheet.character">
 		<Setter Property="BorderBrush" Value="#808FBBA9" />
 	</Style>
+	<Style Selector="ToolTip.Sheet.chapter">
+		<Setter Property="BorderBrush" Value="#80B5A3DB" />
+	</Style>
 	<Style Selector="ToolTip.Sheet TextBlock.Overline">
 		<Setter Property="Foreground" Value="{StaticResource BrassBrush}" />
 	</Style>
 	<Style Selector="ToolTip.Sheet.character TextBlock.Overline">
 		<Setter Property="Foreground" Value="{StaticResource CharacterBrush}" />
+	</Style>
+	<Style Selector="ToolTip.Sheet.chapter TextBlock.Overline">
+		<Setter Property="Foreground" Value="{StaticResource ChapterBrush}" />
 	</Style>
 	<Style Selector="ToolTip.Sheet TextBlock.Writing">
 		<Setter Property="FontFamily" Value="{StaticResource WritingFont}" />

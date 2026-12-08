@@ -1,4 +1,7 @@
 using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 
 namespace Cervantes.App.Sections.Stories.Chapters;
 
@@ -11,10 +14,18 @@ public partial class ChapterEditView : UserControl
     {
         // The sheet is one control for every chapter: open it at the top, not where the last one was left.
         if (this.FindControl<TextBox>("TextEditor") is { } editor)
-            editor.CaretIndex = 0;
+        {
+            editor.CaretIndex = editor.SelectionStart = editor.SelectionEnd = 0;
+            if (editor.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault() is { } sheet)
+                sheet.Offset = default;
+        }
         if (this.FindControl<ScrollViewer>("Attached") is { } attached)
             attached.Offset = default;
 
         this.FindControl<TextBox>("NameBox")?.Focus();
     }
+
+    // Turning to another chapter is like opening it. Posted: the button's command has yet to run.
+    private void OnTurn(object? sender, RoutedEventArgs e) =>
+        Dispatcher.UIThread.Post(FocusName, DispatcherPriority.Background);
 }

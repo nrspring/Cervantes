@@ -11,6 +11,7 @@ using Cervantes.Services.Chapters.Dto;
 using Cervantes.Services.Chapters.Interfaces;
 using Cervantes.Services.Characters.Dto;
 using Cervantes.Services.Scenes.Dto;
+using Cervantes.Services.Support;
 
 namespace Cervantes.App.Sections.Stories.Chapters;
 
@@ -36,6 +37,14 @@ public partial class ChaptersViewModel(
     [ObservableProperty]
     private IReadOnlyList<ChapterCharacter> attachedCharacters = [];
 
+    /// <summary>The chapter with an arrow to this one, if any.</summary>
+    [ObservableProperty]
+    private ChapterDto? previousChapter;
+
+    /// <summary>The chapter this one has an arrow to, if any.</summary>
+    [ObservableProperty]
+    private ChapterDto? nextChapter;
+
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
@@ -46,13 +55,16 @@ public partial class ChaptersViewModel(
             IsConfirmingDelete = false;
             if (CurrentItem is not null)
                 canvas.SelectedArrow = null;
-            ReadAttached();
+            ReadArrows();
         }
     }
 
-    // Read as the window opens: arrows cannot be drawn or removed behind it.
-    private void ReadAttached()
+    // Read as the window opens or turns to another chapter: arrows cannot be drawn or removed behind it.
+    private void ReadArrows()
     {
+        PreviousChapter = FirstChapter(canvas.Arrows.Where(x => x.To == CurrentItem).Select(x => x.From));
+        NextChapter = FirstChapter(canvas.Arrows.Where(x => x.From == CurrentItem).Select(x => x.To));
+
         var scenes = canvas.Arrows
             .Where(x => x.To == CurrentItem)
             .Select(x => x.From)
@@ -69,6 +81,10 @@ public partial class ChaptersViewModel(
             .OrderBy(x => x.Character.DisplayName, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
     }
+
+    // Arrows can fork or join: of several, the one that comes first on the canvas, top to bottom.
+    private static ChapterDto? FirstChapter(IEnumerable<ICanvasCard> cards) =>
+        cards.OfType<ChapterDto>().OrderBy(x => x.Top).ThenBy(x => x.Left).FirstOrDefault();
 
     public override async Task SendMessage(object parent, string message, object? data = null)
     {
