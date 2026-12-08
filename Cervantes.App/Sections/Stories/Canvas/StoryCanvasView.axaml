@@ -541,6 +541,16 @@
 						<TextBlock Text="PDF" VerticalAlignment="Center" />
 					</StackPanel>
 				</Button>
+				<Button x:Name="ExportText"
+				        Classes="Pill"
+				        Command="{Binding ExportPanel.SaveTextCommand}"
+				        IsEnabled="{Binding DraftsPanel.SelectedDraft, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}"
+				        ToolTip.Tip="Save every draft as text files, in a zip">
+					<StackPanel Orientation="Horizontal" Spacing="8">
+						<Path Classes="Icon" Width="15" Height="15" Data="{StaticResource IconArchive}" />
+						<TextBlock Text="Text" VerticalAlignment="Center" />
+					</StackPanel>
+				</Button>
 			</StackPanel>
 		</canvas:TopBarPanel>
 	</Panel>

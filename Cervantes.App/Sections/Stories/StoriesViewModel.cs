@@ -42,7 +42,8 @@ public partial class StoriesViewModel(
     ISceneChapterLinkService sceneChapterLinkService,
     IStartNodeService startNodeService,
     IBookService bookService,
-    ISettingsService settingsService) : PageViewModel(mainWindow)
+    ISettingsService settingsService,
+    ITextExportService textExportService) : PageViewModel(mainWindow)
 {
     /// <summary>A story is open: its canvas has the whole window.</summary>
     [ObservableProperty]
@@ -108,7 +109,7 @@ public partial class StoriesViewModel(
         CharactersPanel = new(this, notificationManager, characterService, CanvasPanel);
         ChaptersPanel = new(this, notificationManager, chapterService, CanvasPanel);
         Unsaved.Attach(CatalogPanel, DraftsPanel, CanvasPanel, CharactersPanel, ChaptersPanel);
-        ExportPanel = new(this, notificationManager, bookService, settingsService, fileDialogService);
+        ExportPanel = new(this, notificationManager, bookService, settingsService, fileDialogService, textExportService);
 
         await Task.WhenAll(
             CatalogPanel.Initialize(), EditPanel.Initialize(), DraftsPanel.Initialize(), CanvasPanel.Initialize(),

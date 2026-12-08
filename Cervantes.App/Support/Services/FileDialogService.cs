@@ -29,18 +29,24 @@ public class FileDialogService : IFileDialogService
         return buffer.ToArray();
     }
 
-    public async Task<string?> PickPdfToSave(string suggestedName)
+    public Task<string?> PickPdfToSave(string suggestedName) =>
+        PickWhereToSave("Save the PDF", suggestedName, "pdf", "PDF document");
+
+    public Task<string?> PickZipToSave(string suggestedName) =>
+        PickWhereToSave("Save the text files", suggestedName, "zip", "Zip archive");
+
+    private static async Task<string?> PickWhereToSave(string title, string suggestedName, string extension, string kind)
     {
         if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime { MainWindow: { } window })
             return null;
 
         var file = await window.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "Save the PDF",
+            Title = title,
             SuggestedFileName = suggestedName,
-            DefaultExtension = "pdf",
+            DefaultExtension = extension,
             ShowOverwritePrompt = true,
-            FileTypeChoices = [new FilePickerFileType("PDF document") { Patterns = ["*.pdf"] }]
+            FileTypeChoices = [new FilePickerFileType(kind) { Patterns = [$"*.{extension}"] }]
         });
 
         return file?.TryGetLocalPath();

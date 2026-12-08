@@ -31,7 +31,8 @@ public class CervantesPageFactory(
     ISceneChapterLinkService sceneChapterLinkService,
     IStartNodeService startNodeService,
     IBookService bookService,
-    ISettingsService settingsService) : PageFactory
+    ISettingsService settingsService,
+    ITextExportService textExportService) : PageFactory
 {
     public override Task PopulatePageViewModelFactories(ISendMessage mainWindow)
     {
@@ -44,7 +45,7 @@ public class CervantesPageFactory(
             FactoryFunction = () => new PageFactoryItem
             {
                 Name = SectionConstants.STORIES,
-                PageViewModel = new StoriesViewModel(mainWindow, notificationManager, storyService, imageService, fileDialogService, draftService, sceneService, sceneLinkService, characterService, characterLinkService, chapterService, chapterLinkService, sceneChapterLinkService, startNodeService, bookService, settingsService),
+                PageViewModel = new StoriesViewModel(mainWindow, notificationManager, storyService, imageService, fileDialogService, draftService, sceneService, sceneLinkService, characterService, characterLinkService, chapterService, chapterLinkService, sceneChapterLinkService, startNodeService, bookService, settingsService, textExportService),
                 Control = new StoriesView()
             }
         });

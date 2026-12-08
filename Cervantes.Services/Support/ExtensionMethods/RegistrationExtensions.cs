@@ -40,6 +40,7 @@ public static class RegistrationExtensions
         services.AddScoped<IChapterLinkService, ChapterLinkService>();
         services.AddScoped<ISceneChapterLinkService, SceneChapterLinkService>();
         services.AddScoped<IStartNodeService, StartNodeService>();
+        services.AddScoped<ITextExportService, TextExportService>();
         return services;
     }
 }

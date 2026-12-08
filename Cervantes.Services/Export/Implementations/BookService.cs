@@ -93,7 +93,7 @@ public class BookService : IBookService
     /// canvas down, each as far as it goes; a chapter several lead to waits for all of them; and a loop is not gone
     /// round again.
     /// </summary>
-    private static List<ChapterDto> Walk(ChapterDto first, List<(ICanvasCard From, ICanvasCard To)> joins, List<string> notes)
+    internal static List<ChapterDto> Walk(ChapterDto first, List<(ICanvasCard From, ICanvasCard To)> joins, List<string> notes)
     {
         var next = joins.Where(x => x is (ChapterDto, ChapterDto))
             .ToLookup(x => (ChapterDto)x.From, x => (ChapterDto)x.To);

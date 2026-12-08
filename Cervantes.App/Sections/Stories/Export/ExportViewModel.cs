@@ -23,7 +23,8 @@ public partial class ExportViewModel(
     INotificationManager notificationManager,
     IBookService bookService,
     ISettingsService settingsService,
-    IFileDialogService fileDialogService) : ObservableObject
+    IFileDialogService fileDialogService,
+    ITextExportService textExportService) : ObservableObject
 {
     // Twice the width it is shown at or so, to stay sharp.
     private const int PREVIEW_PIXELS = 900;
@@ -329,12 +330,12 @@ public partial class ExportViewModel(
     }
 
     // Written beside the file and then put in its place, so that a failure leaves what was there.
-    private static void Write(string path, byte[] pdf)
+    private static void Write(string path, byte[] content)
     {
         var partial = path + ".partial";
         try
         {
-            File.WriteAllBytes(partial, pdf);
+            File.WriteAllBytes(partial, content);
             File.Move(partial, path, true);
         }
         finally
