@@ -1,11 +1,24 @@
 using Avalonia;
+using Avalonia.Layout;
 using Avalonia.Media;
 using Cervantes.Data.Support.Constants;
 
 namespace Cervantes.App.Sections.Stories.Canvas;
 
-/// <summary>An arrow ready to draw: its curve, its head, its half way point and the area it can reach.</summary>
-public record ArrowShape(Geometry Line, Geometry Head, Point Middle, Rect Extent);
+/// <summary>
+/// An arrow ready to draw: its curve, its head, its half way point and the area it can reach. A steep one runs more
+/// up and down than across.
+/// </summary>
+public record ArrowShape(Geometry Line, Geometry Head, Point Middle, Rect Extent, bool Steep)
+{
+    /// <summary>The room a warning beside an arrow is given; it takes as much of it as it needs.</summary>
+    public const double WARNING_WIDTH = 260;
+
+    // Beside a steep arrow and above a flat one: clear of the line, and of the button on a picked arrow.
+    public double WarningLeft => Steep ? Middle.X + 16 : Middle.X - WARNING_WIDTH / 2;
+    public double WarningTop => Steep ? Middle.Y - 13 : Middle.Y - 42;
+    public HorizontalAlignment WarningAlignment => Steep ? HorizontalAlignment.Left : HorizontalAlignment.Center;
+}
 
 /// <summary>Where the anchors are on a card, and the curve from one point to another. All in board coordinates.</summary>
 public static class ArrowGeometry
@@ -87,7 +100,7 @@ public static class ArrowGeometry
         // The curve stays within the points that shape it.
         var extent = new Rect(from, to).Union(new Rect(firstPull, secondPull));
 
-        return new ArrowShape(line, head, middle, extent);
+        return new ArrowShape(line, head, middle, extent, Math.Abs(to.Y - from.Y) > Math.Abs(to.X - from.X));
     }
 
     public static double Length(Point vector) => Math.Sqrt(vector.X * vector.X + vector.Y * vector.Y);

@@ -47,6 +47,13 @@ public partial class ArrowViewModel : ObservableObject
     [ObservableProperty]
     private bool isSelected;
 
+    /// <summary>What is wrong with it, for an arrow between chapters that breaks the rules; null for every other.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasWarning))]
+    private string? warning;
+
+    public bool HasWarning => Warning is not null;
+
     public double RemoveLeft => Shape.Middle.X - BUTTON_HALF;
     public double RemoveTop => Shape.Middle.Y - BUTTON_HALF;
 

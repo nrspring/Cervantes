@@ -106,6 +106,7 @@
 			<StreamGeometry x:Key="IconCheck">M5 12.5L10 17.5L19 7</StreamGeometry>
 			<StreamGeometry x:Key="IconAlert">M12 5V13.5 M12 18.4V18.6</StreamGeometry>
 			<StreamGeometry x:Key="IconClose">M6 6L18 18 M18 6L6 18</StreamGeometry>
+			<StreamGeometry x:Key="IconWarning">M12 4L21.5 20H2.5Z M12 10V14 M12 17V17.1</StreamGeometry>
 			<StreamGeometry x:Key="IconDetails">M12 3A9 9 0 1 1 11.99 3 M12 11V16.5 M12 7.6V7.7</StreamGeometry>
 			<StreamGeometry x:Key="IconFolder">M3.5 6.5H9.5L11.5 8.5H20.5V18.5H3.5Z</StreamGeometry>
 		</ResourceDictionary>
@@ -800,6 +801,47 @@
 	</Style>
 	<Style Selector="Canvas.chapter > Path.ArrowPreviewHead">
 		<Setter Property="Fill" Value="{StaticResource ChapterBrush}" />
+	</Style>
+
+	<!-- An arrow between chapters that cannot be: red whether being drawn or already there. After the colours above,
+	     so that it wins over them. -->
+	<Style Selector="Canvas.Arrow.faulty > Path.ArrowLine, Canvas.Arrow.faulty:pointerover > Path.ArrowLine, Canvas.Arrow.faulty.selected > Path.ArrowLine">
+		<Setter Property="Stroke" Value="{StaticResource TerracottaBrush}" />
+	</Style>
+	<Style Selector="Canvas.Arrow.faulty > Path.ArrowHead, Canvas.Arrow.faulty:pointerover > Path.ArrowHead, Canvas.Arrow.faulty.selected > Path.ArrowHead">
+		<Setter Property="Fill" Value="{StaticResource TerracottaBrush}" />
+	</Style>
+	<Style Selector="Canvas.refused > Path.ArrowPreviewLine">
+		<Setter Property="Stroke" Value="{StaticResource TerracottaBrush}" />
+	</Style>
+	<Style Selector="Canvas.refused > Path.ArrowPreviewHead">
+		<Setter Property="Fill" Value="{StaticResource TerracottaBrush}" />
+	</Style>
+
+	<!-- The few words beside it. -->
+	<Style Selector="Border.PathWarning">
+		<Setter Property="Background" Value="{StaticResource InkBrush}" />
+		<Setter Property="BorderBrush" Value="{StaticResource TerracottaBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="CornerRadius" Value="8" />
+		<Setter Property="Padding" Value="9,5,11,5" />
+		<Setter Property="BoxShadow" Value="0 4 14 0 #99000000" />
+	</Style>
+	<Style Selector="Border.PathWarning Path">
+		<Setter Property="Width" Value="13" />
+		<Setter Property="Height" Value="12" />
+		<Setter Property="Stretch" Value="Uniform" />
+		<Setter Property="Stroke" Value="{StaticResource TerracottaBrush}" />
+		<Setter Property="StrokeThickness" Value="1.5" />
+		<Setter Property="StrokeLineCap" Value="Round" />
+		<Setter Property="StrokeJoin" Value="Round" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+	</Style>
+	<Style Selector="Border.PathWarning TextBlock">
+		<Setter Property="FontSize" Value="11.5" />
+		<Setter Property="FontWeight" Value="SemiBold" />
+		<Setter Property="TextWrapping" Value="Wrap" />
+		<Setter Property="Foreground" Value="{StaticResource TerracottaBrush}" />
 	</Style>
 
 	<!-- Sits on the picked arrow, half way along. -->

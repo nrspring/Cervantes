@@ -32,7 +32,7 @@
 		              PointerPressed="OnBackgroundPressed"
 		              HorizontalScrollBarVisibility="Auto"
 		              VerticalScrollBarVisibility="Auto">
-			<!-- Layers, bottom to top: arrows, cards, the arrow being drawn, the button on a picked arrow. None clips: the
+			<!-- Layers, bottom to top: arrows, cards, warnings, the arrow being drawn, the button on a picked arrow. None clips: the
 			     board is only resized once a drag ends, and what is carried past its edge must stay in sight. -->
 			<!-- The margin keeps the board's top clear of the bar until it is scrolled under it, and leaves room for
 			     arrows that bow past the board's top or left edge (ArrowGeometry). At the bottom it lets the last card be
@@ -54,7 +54,8 @@
 							<Canvas Classes="Arrow"
 							        Classes.selected="{Binding IsSelected}"
 							        Classes.character="{Binding IsFromCharacter}"
-							        Classes.chapter="{Binding IsToChapter}">
+							        Classes.chapter="{Binding IsToChapter}"
+							        Classes.faulty="{Binding HasWarning}">
 								<Path Classes="ArrowLine" Data="{Binding Shape.Line}" />
 								<Path Classes="ArrowHead" Data="{Binding Shape.Head}" />
 								<!-- Unseen and much wider than the line, so that it can be clicked. -->
@@ -228,9 +229,48 @@
 					</ItemsControl.DataTemplates>
 				</ItemsControl>
 
+				<!-- Beside each arrow that breaks the rules of the chapters, what is wrong with it. -->
+				<ItemsControl x:Name="Warnings"
+				              ClipToBounds="False"
+				              IsHitTestVisible="False"
+				              ItemsSource="{Binding CanvasPanel.Arrows}">
+					<ItemsControl.ItemsPanel>
+						<ItemsPanelTemplate>
+							<Canvas />
+						</ItemsPanelTemplate>
+					</ItemsControl.ItemsPanel>
+					<ItemsControl.Styles>
+						<Style Selector="ItemsControl#Warnings > ContentPresenter">
+							<Setter Property="Canvas.Left" Value="{Binding Shape.WarningLeft}" />
+							<Setter Property="Canvas.Top" Value="{Binding Shape.WarningTop}" />
+						</Style>
+					</ItemsControl.Styles>
+					<ItemsControl.ItemTemplate>
+						<DataTemplate>
+							<Panel Width="260" IsVisible="{Binding HasWarning}">
+								<Border Classes="PathWarning" HorizontalAlignment="{Binding Shape.WarningAlignment}">
+									<Grid ColumnDefinitions="Auto,*" ColumnSpacing="7">
+										<Path Data="{StaticResource IconWarning}" />
+										<TextBlock Grid.Column="1" Text="{Binding Warning}" />
+									</Grid>
+								</Border>
+							</Panel>
+						</DataTemplate>
+					</ItemsControl.ItemTemplate>
+				</ItemsControl>
+
 				<Canvas x:Name="Preview" IsHitTestVisible="False" IsVisible="False">
 					<Path x:Name="PreviewLine" Classes="ArrowPreviewLine" />
 					<Path x:Name="PreviewHead" Classes="ArrowPreviewHead" />
+					<!-- Why the arrow cannot be drawn where it is. -->
+					<Panel x:Name="PreviewWarning" Width="260" IsVisible="False">
+						<Border x:Name="PreviewWarningBadge" Classes="PathWarning">
+							<Grid ColumnDefinitions="Auto,*" ColumnSpacing="7">
+								<Path Data="{StaticResource IconWarning}" />
+								<TextBlock x:Name="PreviewWarningText" Grid.Column="1" />
+							</Grid>
+						</Border>
+					</Panel>
 				</Canvas>
 
 				<Canvas>

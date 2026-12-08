@@ -12,6 +12,7 @@ using Cervantes.App.Sections.Stories.Unsaved;
 using Cervantes.App.Support.Constants;
 using Cervantes.App.Support.ExtensionMethods;
 using Cervantes.Data.Entities;
+using Cervantes.Services.Chapters;
 using Cervantes.Services.Chapters.Dto;
 using Cervantes.Services.Chapters.Interfaces;
 using Cervantes.Services.Characters.Dto;
@@ -412,10 +413,53 @@ public partial class StoryCanvasViewModel(
     /// <summary>
     /// Whether an arrow can be drawn that way. It goes from a scene to the scene that follows it, from a character to
     /// a scene the character is in, from a scene to a chapter the scene is in, from a chapter to the chapter that
-    /// follows it, or from the Start card to the first chapter.
+    /// follows it, or from the Start card to the first chapter. Between chapters there is more to it: see
+    /// <see cref="WhyNot"/>.
     /// </summary>
     public static bool CanJoin(ICanvasCard from, ICanvasCard to) => from != to && (from, to) is
         (SceneDto or CharacterDto, SceneDto) or (SceneDto or ChapterDto or StartCard, ChapterDto);
+
+    /// <summary>
+    /// Why an arrow cannot be drawn that way, though the two kinds of card can be joined: a few words to show beside
+    /// it. Null if it can.
+    /// </summary>
+    public string? WhyNot(ICanvasCard from, ICanvasCard to)
+    {
+        if (from is not ChapterDto chapter || to is not ChapterDto)
+            return null;
+
+        // Drawn again between the same two, it is only moved.
+        var arrows = ChapterArrows().Select(x => (x.From, x.To)).ToList();
+        if (arrows.Contains((from, to)))
+            return null;
+
+        return ChapterPaths.Check(arrows, from, to) switch
+        {
+            ChapterPathFault.Loop => "That would make an endless loop",
+            ChapterPathFault.SecondWayOn =>
+                $"“{chapter.DisplayName}” already leads to “{((ChapterDto)arrows.First(x => x.From == from).To).DisplayName}”",
+            _ => null
+        };
+    }
+
+    private IEnumerable<ArrowViewModel> ChapterArrows() => Arrows.Where(x => x is { From: ChapterDto, To: ChapterDto });
+
+    // Arrows that break the rules cannot be drawn any more, but a draft from before them may hold some.
+    private void MarkFaults()
+    {
+        var chain = ChapterArrows().ToList();
+        var arrows = chain.Select(x => (x.From, x.To)).ToList();
+
+        foreach (var arrow in chain)
+        {
+            arrow.Warning = ChapterPaths.Check(arrows, arrow.From, arrow.To) switch
+            {
+                ChapterPathFault.Loop => "Part of an endless loop",
+                ChapterPathFault.SecondWayOn => "A chapter can lead to only one other",
+                _ => null
+            };
+        }
+    }
 
     /// <summary>
     /// Draws an arrow from one card to another, or moves the one already joining them that way. Arrows are stored at
@@ -564,6 +608,7 @@ public partial class StoryCanvasViewModel(
 
     private void Arrange()
     {
+        MarkFaults();
         IsEmpty = ShownBoard is { } shown && shown.Cards.All(x => x is StartCard);
         ShowsTally = ShownBoard is not null;
 

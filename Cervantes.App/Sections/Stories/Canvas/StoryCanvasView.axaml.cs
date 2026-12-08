@@ -26,12 +26,22 @@ public partial class StoryCanvasView : UserControl
     private bool _isDragging;
     private int _topmost;
 
+    // An arrow that was refused stays in sight this long, so that the reason can be read.
+    private static readonly TimeSpan REFUSAL_SHOWN = TimeSpan.FromSeconds(4);
+    private DispatcherTimer? _refusal;
+
     // The arrow being drawn: where it starts, and where it would land if let go.
     private Control? _ring;
     private (ICanvasCard Card, int Anchor)? _from;
     private (ICanvasCard Card, int Anchor)? _to;
 
-    public StoryCanvasView() => InitializeComponent();
+    public StoryCanvasView()
+    {
+        InitializeComponent();
+
+        // Pressing anywhere is going on to something else.
+        AddHandler(PointerPressedEvent, (_, _) => ClearRefusal(), RoutingStrategies.Tunnel);
+    }
 
     private StoriesViewModel? Page => DataContext as StoriesViewModel;
 
@@ -176,7 +186,35 @@ public partial class StoryCanvasView : UserControl
         // In the chapters' colour once it is on its way to or from one.
         var preview = this.FindControl<Avalonia.Controls.Canvas>("Preview")!;
         preview.Classes.Set("chapter", from.Card is ChapterDto or StartCard || target?.Card is ChapterDto);
+        Warn(target is { } over ? ViewModel?.WhyNot(from.Card, over.Card) : null, shape);
         preview.IsVisible = true;
+    }
+
+    // Turns the arrow being drawn red and says why beside it, or puts it back as it was.
+    private void Warn(string? reason, ArrowShape? shape)
+    {
+        this.FindControl<Avalonia.Controls.Canvas>("Preview")!.Classes.Set("refused", reason is not null);
+
+        var warning = this.FindControl<Panel>("PreviewWarning")!;
+        warning.IsVisible = reason is not null;
+        if (reason is null || shape is null)
+            return;
+
+        Avalonia.Controls.Canvas.SetLeft(warning, shape.WarningLeft);
+        Avalonia.Controls.Canvas.SetTop(warning, shape.WarningTop);
+        this.FindControl<Border>("PreviewWarningBadge")!.HorizontalAlignment = shape.WarningAlignment;
+        this.FindControl<TextBlock>("PreviewWarningText")!.Text = reason;
+    }
+
+    private void ClearRefusal()
+    {
+        if (_refusal is null)
+            return;
+
+        _refusal.Stop();
+        _refusal = null;
+        Warn(null, null);
+        this.FindControl<Avalonia.Controls.Canvas>("Preview")!.IsVisible = false;
     }
 
     private async void OnAnchorReleased(object? sender, PointerReleasedEventArgs e)
@@ -185,11 +223,21 @@ public partial class StoryCanvasView : UserControl
             return;
 
         var to = _to;
+        var refused = to is { } over && ViewModel?.WhyNot(from.Card, over.Card) is not null;
         StopDrawing();
         e.Pointer.Capture(null);
 
-        if (to is { } target && ViewModel is { } viewModel)
+        if (refused)
+        {
+            // Left where it was let go, red, for a moment. Nothing is stored.
+            this.FindControl<Avalonia.Controls.Canvas>("Preview")!.IsVisible = true;
+            _refusal = new DispatcherTimer(REFUSAL_SHOWN, DispatcherPriority.Normal, (_, _) => ClearRefusal());
+            _refusal.Start();
+        }
+        else if (to is { } target && ViewModel is { } viewModel)
+        {
             await viewModel.Connect(from.Card, from.Anchor, target.Card, target.Anchor);
+        }
     }
 
     // The pointer was taken away: no arrow.
@@ -293,6 +341,11 @@ public partial class StoryCanvasView : UserControl
                 StopDrawing();
                 e.Handled = true;
             }
+        }
+        else if (_refusal is not null && e.Key == Key.Escape)
+        {
+            ClearRefusal();
+            e.Handled = true;
         }
         else if (ViewModel is { SelectedArrow: not null } viewModel)
         {

@@ -35,8 +35,22 @@ public class ChapterLinkService(IChapterRepository chapterRepository, IChapterLi
         if (from.DraftId != to.DraftId)
             return (OperationResult.Refused("An arrow joins two chapters of the same draft."), null);
 
-        var stored = (await linkRepository.GetAllItems())
-            .FirstOrDefault(x => x.FromChapterId == fromChapterId && x.ToChapterId == toChapterId);
+        var links = await linkRepository.GetAllItems();
+        var stored = links.FirstOrDefault(x => x.FromChapterId == fromChapterId && x.ToChapterId == toChapterId);
+
+        // A new arrow must keep to the rules. One already there may be moved to other anchors whatever it is part of.
+        if (stored is null)
+        {
+            var arrows = links.Select(x => (x.FromChapterId, x.ToChapterId)).ToList();
+            var refusal = ChapterPaths.Check(arrows, fromChapterId, toChapterId) switch
+            {
+                ChapterPathFault.Loop => "That arrow would make an endless loop of chapters.",
+                ChapterPathFault.SecondWayOn => "A chapter can lead to only one other. Remove its arrow first.",
+                _ => null
+            };
+            if (refusal is not null)
+                return (OperationResult.Refused(refusal), null);
+        }
 
         // A new object, so the cached row is not changed if the database refuses.
         var link = new ChapterLink
