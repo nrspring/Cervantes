@@ -1,3 +1,4 @@
+using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using NRS.Mvvm.DTO;
 using NRS.Mvvm.Interfaces;
@@ -51,6 +52,62 @@ public partial class ChapterDto(List<ISendMessage> updateSubscribers)
                 start = start[..EXCERPT_LENGTH];
 
             return string.Join(' ', start.ToString().Split(['\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries));
+        }
+    }
+
+    // Counted once for each text: the draft's totals are added up again at every key.
+    private string? _countedText;
+    private int _wordCount;
+    private int _characterCount;
+
+    /// <summary>
+    /// The words in the text. A word is anything between spaces with a letter or a digit in it, so a dash standing
+    /// alone or a row of asterisks is not one.
+    /// </summary>
+    public int WordCount
+    {
+        get
+        {
+            CountText();
+            return _wordCount;
+        }
+    }
+
+    /// <summary>The characters in the text, spaces among them but not line breaks.</summary>
+    public int CharacterCount
+    {
+        get
+        {
+            CountText();
+            return _characterCount;
+        }
+    }
+
+    private void CountText()
+    {
+        if (ReferenceEquals(_countedText, Text))
+            return;
+
+        _countedText = Text;
+        _wordCount = 0;
+        _characterCount = 0;
+
+        // Whether the run of characters being read has been counted as a word yet.
+        var counted = false;
+        foreach (var rune in (Text ?? string.Empty).EnumerateRunes())
+        {
+            if (rune.Value is not ('\r' or '\n'))
+                _characterCount++;
+
+            if (Rune.IsWhiteSpace(rune))
+            {
+                counted = false;
+            }
+            else if (!counted && Rune.IsLetterOrDigit(rune))
+            {
+                counted = true;
+                _wordCount++;
+            }
         }
     }
 

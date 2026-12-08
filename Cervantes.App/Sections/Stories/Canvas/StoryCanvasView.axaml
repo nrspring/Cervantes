@@ -35,9 +35,10 @@
 			<!-- Layers, bottom to top: arrows, cards, the arrow being drawn, the button on a picked arrow. None clips: the
 			     board is only resized once a drag ends, and what is carried past its edge must stay in sight. -->
 			<!-- The margin keeps the board's top clear of the bar until it is scrolled under it, and leaves room for
-			     arrows that bow past the board's top or left edge (ArrowGeometry). -->
+			     arrows that bow past the board's top or left edge (ArrowGeometry). At the bottom it lets the last card be
+			     scrolled clear of the counts. -->
 			<Panel x:Name="Surface"
-			       Margin="10,78,0,0"
+			       Margin="10,78,0,64"
 			       HorizontalAlignment="Left"
 			       VerticalAlignment="Top"
 			       Width="{Binding CanvasPanel.BoardWidth}"
@@ -224,6 +225,33 @@
 				</Canvas>
 			</Panel>
 		</ScrollViewer>
+
+		<!-- At the bottom: how much is written in this draft's chapters. -->
+		<Border x:Name="Tally"
+		        Classes="Tally"
+		        HorizontalAlignment="Center"
+		        VerticalAlignment="Bottom"
+		        Margin="16,0,16,18"
+		        ToolTip.Placement="Top"
+		        ToolTip.VerticalOffset="-6"
+		        ToolTip.Tip="Written in this draft's chapters. Characters include spaces."
+		        IsVisible="{Binding CanvasPanel.ShowsTally, FallbackValue=False}">
+			<StackPanel Orientation="Horizontal" Spacing="14">
+				<StackPanel Orientation="Horizontal" Spacing="5">
+					<TextBlock x:Name="WordCount"
+					           Classes="Figure"
+					           Text="{Binding CanvasPanel.WordCount, StringFormat='{}{0:N0}'}" />
+					<TextBlock Text="{Binding CanvasPanel.WordsLabel}" />
+				</StackPanel>
+				<Border Width="1" Margin="0,2" Background="{StaticResource StrongHairlineBrush}" />
+				<StackPanel Orientation="Horizontal" Spacing="5">
+					<TextBlock x:Name="CharacterCount"
+					           Classes="Figure"
+					           Text="{Binding CanvasPanel.CharacterCount, StringFormat='{}{0:N0}'}" />
+					<TextBlock Text="{Binding CanvasPanel.CharactersLabel}" />
+				</StackPanel>
+			</StackPanel>
+		</Border>
 
 		<!-- Along the top: the way back at the left, with saving and discarding beside it while anything is unsaved; the
 		     story menu in the middle. -->

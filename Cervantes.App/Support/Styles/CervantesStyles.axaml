@@ -368,6 +368,24 @@
 		<Setter Property="Foreground" Value="{StaticResource FaintTextBrush}" />
 	</Style>
 
+	<!-- The canvas's counts: shaped like the pills above them, but only to be read. -->
+	<Style Selector="Border.Tally">
+		<Setter Property="CornerRadius" Value="18" />
+		<Setter Property="Padding" Value="18,9" />
+		<Setter Property="Background" Value="{StaticResource PaperBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="BorderBrush" Value="{StaticResource StrongHairlineBrush}" />
+		<Setter Property="BoxShadow" Value="0 8 22 0 #73000000" />
+	</Style>
+	<Style Selector="Border.Tally TextBlock">
+		<Setter Property="FontSize" Value="12" />
+		<Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+	</Style>
+	<Style Selector="Border.Tally TextBlock.Figure">
+		<Setter Property="FontWeight" Value="SemiBold" />
+		<Setter Property="Foreground" Value="{StaticResource BodyTextBrush}" />
+	</Style>
+
 	<!-- A round pill holding just an icon. -->
 	<Style Selector="Button.Pill.Round">
 		<Setter Property="Width" Value="40" />

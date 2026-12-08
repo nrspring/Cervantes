@@ -554,6 +554,7 @@ public partial class StoryCanvasViewModel(
     private void Arrange()
     {
         IsEmpty = ShownBoard is { Cards.Count: 0 };
+        ShowsTally = ShownBoard is not null;
 
         // Room for every card, and for the arrows that bow out beyond them.
         var right = Arrows.Select(x => x.Shape.Extent.Right).DefaultIfEmpty().Max();
