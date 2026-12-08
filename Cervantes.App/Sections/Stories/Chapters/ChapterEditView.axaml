@@ -96,26 +96,53 @@
 						           TextWrapping="Wrap"
 						           Text="None yet. On the canvas, draw an arrow from a scene to this chapter."
 						           IsVisible="{Binding !AttachedScenes.Count}" />
-						<ItemsControl x:Name="AttachedScenes" ItemsSource="{Binding AttachedScenes}">
+						<ItemsControl x:Name="AttachedScenes" Margin="-8,-6,-6,0" ItemsSource="{Binding AttachedScenes}">
 							<ItemsControl.ItemTemplate>
 								<DataTemplate>
-									<Grid ColumnDefinitions="Auto,*" ColumnSpacing="9" Margin="0,0,0,10">
-										<Border Classes="SceneSeal" VerticalAlignment="Top">
-											<Path Classes="Feather" Data="{StaticResource IconFeather}" />
-										</Border>
-										<StackPanel Grid.Column="1" VerticalAlignment="Center">
-											<TextBlock Classes="CardTitle"
-											           FontSize="14"
-											           TextWrapping="Wrap"
-											           Text="{Binding DisplayName}" />
-											<TextBlock Classes="Caption"
-											           Text="{Binding Description, Converter={StaticResource OneLineConverter}}"
-											           TextWrapping="Wrap"
-											           MaxLines="2"
-											           TextTrimming="CharacterEllipsis"
-											           IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-										</StackPanel>
-									</Grid>
+									<Border Classes="HoverRow"
+									        ToolTip.Placement="LeftEdgeAlignedTop"
+									        ToolTip.VerticalOffset="-12">
+										<!-- The whole of it, beside the list, for the pointer resting anywhere on the row. -->
+										<ToolTip.Tip>
+											<ToolTip Classes="Sheet scene">
+												<StackPanel Width="300" Spacing="12">
+													<Grid ColumnDefinitions="Auto,*" ColumnSpacing="11">
+														<Border Classes="SceneSeal">
+															<Path Classes="Feather" Data="{StaticResource IconFeather}" />
+														</Border>
+														<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+															<TextBlock Classes="Overline" Text="SCENE" />
+															<TextBlock Classes="CardTitle" TextWrapping="Wrap" Text="{Binding DisplayName}" />
+														</StackPanel>
+													</Grid>
+													<Border Classes="HeadRule" />
+													<TextBlock Classes="Writing"
+													           Text="{Binding Description}"
+													           IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+													<TextBlock Classes="Writing blank"
+													           Text="No description yet."
+													           IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNullOrEmpty}}" />
+												</StackPanel>
+											</ToolTip>
+										</ToolTip.Tip>
+										<Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
+											<Border Classes="SceneSeal" VerticalAlignment="Top">
+												<Path Classes="Feather" Data="{StaticResource IconFeather}" />
+											</Border>
+											<StackPanel Grid.Column="1" VerticalAlignment="Center">
+												<TextBlock Classes="CardTitle"
+												           FontSize="14"
+												           TextWrapping="Wrap"
+												           Text="{Binding DisplayName}" />
+												<TextBlock Classes="Caption"
+												           Text="{Binding Description, Converter={StaticResource OneLineConverter}}"
+												           TextWrapping="Wrap"
+												           MaxLines="2"
+												           TextTrimming="CharacterEllipsis"
+												           IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+											</StackPanel>
+										</Grid>
+									</Border>
 								</DataTemplate>
 							</ItemsControl.ItemTemplate>
 						</ItemsControl>
@@ -125,23 +152,50 @@
 						           TextWrapping="Wrap"
 						           Text="None yet. A character shows here once they have an arrow to one of these scenes."
 						           IsVisible="{Binding !AttachedCharacters.Count}" />
-						<ItemsControl x:Name="AttachedCharacters" ItemsSource="{Binding AttachedCharacters}">
+						<ItemsControl x:Name="AttachedCharacters" Margin="-8,-6,-6,0" ItemsSource="{Binding AttachedCharacters}">
 							<ItemsControl.ItemTemplate>
 								<DataTemplate>
-									<Grid ColumnDefinitions="Auto,*" ColumnSpacing="9" Margin="0,0,0,10">
-										<Border Classes="CharacterSeal" VerticalAlignment="Top">
-											<Path Classes="Mask" Data="{StaticResource IconMask}" />
-										</Border>
-										<StackPanel Grid.Column="1" VerticalAlignment="Center">
-											<TextBlock Classes="CardTitle"
-											           FontSize="14"
-											           TextWrapping="Wrap"
-											           Text="{Binding Character.DisplayName}" />
-											<TextBlock Classes="Caption"
-											           TextWrapping="Wrap"
-											           Text="{Binding SceneNames, StringFormat='in {0}'}" />
-										</StackPanel>
-									</Grid>
+									<Border Classes="HoverRow"
+									        ToolTip.Placement="LeftEdgeAlignedTop"
+									        ToolTip.VerticalOffset="-12">
+										<!-- The whole of it, beside the list, for the pointer resting anywhere on the row. -->
+										<ToolTip.Tip>
+											<ToolTip Classes="Sheet character">
+												<StackPanel Width="300" Spacing="12">
+													<Grid ColumnDefinitions="Auto,*" ColumnSpacing="11">
+														<Border Classes="CharacterSeal">
+															<Path Classes="Mask" Data="{StaticResource IconMask}" />
+														</Border>
+														<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+															<TextBlock Classes="Overline" Text="CHARACTER" />
+															<TextBlock Classes="CardTitle" TextWrapping="Wrap" Text="{Binding Character.DisplayName}" />
+														</StackPanel>
+													</Grid>
+													<Border Classes="HeadRule" />
+													<TextBlock Classes="Writing"
+													           Text="{Binding Character.PhysicalDescription}"
+													           IsVisible="{Binding Character.PhysicalDescription, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+													<TextBlock Classes="Writing blank"
+													           Text="No description yet."
+													           IsVisible="{Binding Character.PhysicalDescription, Converter={x:Static StringConverters.IsNullOrEmpty}}" />
+												</StackPanel>
+											</ToolTip>
+										</ToolTip.Tip>
+										<Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
+											<Border Classes="CharacterSeal" VerticalAlignment="Top">
+												<Path Classes="Mask" Data="{StaticResource IconMask}" />
+											</Border>
+											<StackPanel Grid.Column="1" VerticalAlignment="Center">
+												<TextBlock Classes="CardTitle"
+												           FontSize="14"
+												           TextWrapping="Wrap"
+												           Text="{Binding Character.DisplayName}" />
+												<TextBlock Classes="Caption"
+												           TextWrapping="Wrap"
+												           Text="{Binding SceneNames, StringFormat='in {0}'}" />
+											</StackPanel>
+										</Grid>
+									</Border>
 								</DataTemplate>
 							</ItemsControl.ItemTemplate>
 						</ItemsControl>

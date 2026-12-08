@@ -417,6 +417,64 @@
 		<Setter Property="Foreground" Value="{StaticResource BrassBrush}" />
 	</Style>
 
+	<!-- ───────────── Hover cards ───────────── -->
+
+	<!-- A row that tells more about itself under the pointer: lit while it does. -->
+	<Style Selector="Border.HoverRow">
+		<Setter Property="Background" Value="Transparent" />
+		<Setter Property="CornerRadius" Value="10" />
+		<Setter Property="Padding" Value="8,6" />
+	</Style>
+	<Style Selector="Border.HoverRow:pointerover">
+		<Setter Property="Background" Value="{StaticResource RaisedBrush}" />
+	</Style>
+
+	<!-- What it tells, on an index card of its own: ToolTip.Sheet, edged in the colour of its kind. The margin is room
+	     for the shadow. -->
+	<Style Selector="ToolTip.Sheet">
+		<Setter Property="Background" Value="{StaticResource RaisedBrush}" />
+		<Setter Property="BorderBrush" Value="#80D9A55B" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="CornerRadius" Value="14" />
+		<Setter Property="Padding" Value="18,16" />
+		<Setter Property="MaxWidth" Value="420" />
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Border Margin="12"
+				        Background="{TemplateBinding Background}"
+				        BorderBrush="{TemplateBinding BorderBrush}"
+				        BorderThickness="{TemplateBinding BorderThickness}"
+				        CornerRadius="{TemplateBinding CornerRadius}"
+				        Padding="{TemplateBinding Padding}"
+				        BoxShadow="0 6 12 0 #99000000">
+					<ContentPresenter Content="{TemplateBinding Content}" />
+				</Border>
+			</ControlTemplate>
+		</Setter>
+	</Style>
+	<Style Selector="ToolTip.Sheet.character">
+		<Setter Property="BorderBrush" Value="#808FBBA9" />
+	</Style>
+	<Style Selector="ToolTip.Sheet TextBlock.Overline">
+		<Setter Property="Foreground" Value="{StaticResource BrassBrush}" />
+	</Style>
+	<Style Selector="ToolTip.Sheet.character TextBlock.Overline">
+		<Setter Property="Foreground" Value="{StaticResource CharacterBrush}" />
+	</Style>
+	<Style Selector="ToolTip.Sheet TextBlock.Writing">
+		<Setter Property="FontFamily" Value="{StaticResource WritingFont}" />
+		<Setter Property="FontSize" Value="15" />
+		<Setter Property="LineHeight" Value="23" />
+		<Setter Property="Foreground" Value="{StaticResource BodyTextBrush}" />
+		<Setter Property="TextWrapping" Value="Wrap" />
+		<Setter Property="MaxLines" Value="14" />
+		<Setter Property="TextTrimming" Value="CharacterEllipsis" />
+	</Style>
+	<Style Selector="ToolTip.Sheet TextBlock.Writing.blank">
+		<Setter Property="FontStyle" Value="Italic" />
+		<Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+	</Style>
+
 	<!-- ───────────── Cards on the canvas ───────────── -->
 
 	<!-- An index card with a heavier top edge, lit under the pointer. Drag to move it, click to open it. A character's
