@@ -9,8 +9,9 @@
              xmlns:nrs="clr-namespace:NRS.Mvvm.Controls;assembly=NRS.Mvvm"
              xmlns:nrsforms="clr-namespace:NRS.Mvvm.Controls.FormControls;assembly=NRS.Mvvm"
              x:Class="Cervantes.App.Sections.Stories.Chapters.ChapterEditView">
-	<!-- A chapter, in a large window over the canvas: header, its name, the sheet it is written on, actions. The sheet
-	     takes all the height there is and scrolls by itself. -->
+	<!-- A chapter, in a large window over the canvas: header, its name and the sheet it is written on with what is
+	     attached to it alongside, actions. The sheet takes all the height there is and scrolls by itself, as does the
+	     list beside it. -->
 	<Grid RowDefinitions="Auto,*,Auto">
 		<nrs:FormSpinnerControl Grid.RowSpan="3" IsVisible="{Binding IsSpinning}" ZIndex="10" />
 
@@ -67,22 +68,86 @@
 			</Button>
 		</Grid>
 
-		<Grid Grid.Row="1" RowDefinitions="Auto,Auto,Auto,*" Margin="28,0,28,22">
-			<TextBox x:Name="NameBox"
-			         Classes="TitleInput ChapterName"
-			         Text="{Binding CurrentItem.Name}"
-			         PlaceholderText="Name the chapter" />
-			<TextBlock Grid.Row="1"
-			           Classes="Error"
-			           Margin="0,6,0,0"
-			           Text="{Binding CurrentItem.Validations, Converter={StaticResource ValidationConverter}, ConverterParameter='Name'}"
-			           IsVisible="{Binding $self.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-			<Border Grid.Row="2" Classes="HeadRule" Margin="0,12,0,16" />
-			<TextBox x:Name="TextEditor"
-			         Grid.Row="3"
-			         Classes="Manuscript"
-			         Text="{Binding CurrentItem.Text}"
-			         PlaceholderText="Write the chapter." />
+		<Grid Grid.Row="1" ColumnDefinitions="*,260" ColumnSpacing="22" Margin="28,0,28,22">
+			<Grid RowDefinitions="Auto,Auto,Auto,*">
+				<TextBox x:Name="NameBox"
+				         Classes="TitleInput ChapterName"
+				         Text="{Binding CurrentItem.Name}"
+				         PlaceholderText="Name the chapter" />
+				<TextBlock Grid.Row="1"
+				           Classes="Error"
+				           Margin="0,6,0,0"
+				           Text="{Binding CurrentItem.Validations, Converter={StaticResource ValidationConverter}, ConverterParameter='Name'}"
+				           IsVisible="{Binding $self.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+				<Border Grid.Row="2" Classes="HeadRule" Margin="0,12,0,16" />
+				<TextBox x:Name="TextEditor"
+				         Grid.Row="3"
+				         Classes="Manuscript"
+				         Text="{Binding CurrentItem.Text}"
+				         PlaceholderText="Write the chapter." />
+			</Grid>
+
+			<!-- What the canvas's arrows put in this chapter: its scenes, and the characters in them. -->
+			<Border Grid.Column="1" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1,0,0,0">
+				<ScrollViewer x:Name="Attached" HorizontalScrollBarVisibility="Disabled">
+					<StackPanel Margin="20,4,6,0" Spacing="12">
+						<TextBlock Classes="Overline" Text="SCENES" />
+						<TextBlock Classes="Caption"
+						           TextWrapping="Wrap"
+						           Text="None yet. On the canvas, draw an arrow from a scene to this chapter."
+						           IsVisible="{Binding !AttachedScenes.Count}" />
+						<ItemsControl x:Name="AttachedScenes" ItemsSource="{Binding AttachedScenes}">
+							<ItemsControl.ItemTemplate>
+								<DataTemplate>
+									<Grid ColumnDefinitions="Auto,*" ColumnSpacing="9" Margin="0,0,0,10">
+										<Border Classes="SceneSeal" VerticalAlignment="Top">
+											<Path Classes="Feather" Data="{StaticResource IconFeather}" />
+										</Border>
+										<StackPanel Grid.Column="1" VerticalAlignment="Center">
+											<TextBlock Classes="CardTitle"
+											           FontSize="14"
+											           TextWrapping="Wrap"
+											           Text="{Binding DisplayName}" />
+											<TextBlock Classes="Caption"
+											           Text="{Binding Description, Converter={StaticResource OneLineConverter}}"
+											           TextWrapping="Wrap"
+											           MaxLines="2"
+											           TextTrimming="CharacterEllipsis"
+											           IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+										</StackPanel>
+									</Grid>
+								</DataTemplate>
+							</ItemsControl.ItemTemplate>
+						</ItemsControl>
+
+						<TextBlock Classes="Overline" Text="CHARACTERS" Margin="0,8,0,0" />
+						<TextBlock Classes="Caption"
+						           TextWrapping="Wrap"
+						           Text="None yet. A character shows here once they have an arrow to one of these scenes."
+						           IsVisible="{Binding !AttachedCharacters.Count}" />
+						<ItemsControl x:Name="AttachedCharacters" ItemsSource="{Binding AttachedCharacters}">
+							<ItemsControl.ItemTemplate>
+								<DataTemplate>
+									<Grid ColumnDefinitions="Auto,*" ColumnSpacing="9" Margin="0,0,0,10">
+										<Border Classes="CharacterSeal" VerticalAlignment="Top">
+											<Path Classes="Mask" Data="{StaticResource IconMask}" />
+										</Border>
+										<StackPanel Grid.Column="1" VerticalAlignment="Center">
+											<TextBlock Classes="CardTitle"
+											           FontSize="14"
+											           TextWrapping="Wrap"
+											           Text="{Binding Character.DisplayName}" />
+											<TextBlock Classes="Caption"
+											           TextWrapping="Wrap"
+											           Text="{Binding SceneNames, StringFormat='in {0}'}" />
+										</StackPanel>
+									</Grid>
+								</DataTemplate>
+							</ItemsControl.ItemTemplate>
+						</ItemsControl>
+					</StackPanel>
+				</ScrollViewer>
+			</Border>
 		</Grid>
 
 		<Border Grid.Row="2" Classes="ModalFooter">

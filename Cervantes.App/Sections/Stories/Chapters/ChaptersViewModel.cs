@@ -9,6 +9,8 @@ using Cervantes.App.Support.ExtensionMethods;
 using Cervantes.Data.Entities;
 using Cervantes.Services.Chapters.Dto;
 using Cervantes.Services.Chapters.Interfaces;
+using Cervantes.Services.Characters.Dto;
+using Cervantes.Services.Scenes.Dto;
 
 namespace Cervantes.App.Sections.Stories.Chapters;
 
@@ -26,6 +28,14 @@ public partial class ChaptersViewModel(
     [ObservableProperty]
     private bool isConfirmingDelete;
 
+    /// <summary>The scenes with an arrow to the chapter, in the order they lie on the canvas.</summary>
+    [ObservableProperty]
+    private IReadOnlyList<SceneDto> attachedScenes = [];
+
+    /// <summary>The characters with an arrow to any of those scenes, by name.</summary>
+    [ObservableProperty]
+    private IReadOnlyList<ChapterCharacter> attachedCharacters = [];
+
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
@@ -36,7 +46,28 @@ public partial class ChaptersViewModel(
             IsConfirmingDelete = false;
             if (CurrentItem is not null)
                 canvas.SelectedArrow = null;
+            ReadAttached();
         }
+    }
+
+    // Read as the window opens: arrows cannot be drawn or removed behind it.
+    private void ReadAttached()
+    {
+        var scenes = canvas.Arrows
+            .Where(x => x.To == CurrentItem)
+            .Select(x => x.From)
+            .OfType<SceneDto>()
+            .OrderBy(x => x.Top)
+            .ThenBy(x => x.Left)
+            .ToList();
+
+        AttachedScenes = scenes;
+        AttachedCharacters = canvas.Arrows
+            .Where(x => x.From is CharacterDto && x.To is SceneDto scene && scenes.Contains(scene))
+            .GroupBy(x => (CharacterDto)x.From, x => (SceneDto)x.To)
+            .Select(x => new ChapterCharacter(x.Key, string.Join(", ", scenes.Intersect(x).Select(s => s.DisplayName))))
+            .OrderBy(x => x.Character.DisplayName, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
     }
 
     public override async Task SendMessage(object parent, string message, object? data = null)
