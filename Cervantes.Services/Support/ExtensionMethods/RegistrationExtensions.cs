@@ -1,4 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
+using Cervantes.Services.Chapters.Implementations;
+using Cervantes.Services.Chapters.Interfaces;
 using Cervantes.Services.Characters.Implementations;
 using Cervantes.Services.Characters.Interfaces;
 using Cervantes.Services.Database.Implementations;
@@ -29,6 +31,9 @@ public static class RegistrationExtensions
         services.AddScoped<ISceneLinkService, SceneLinkService>();
         services.AddScoped<ICharacterService, CharacterService>();
         services.AddScoped<ICharacterLinkService, CharacterLinkService>();
+        services.AddScoped<IChapterService, ChapterService>();
+        services.AddScoped<IChapterLinkService, ChapterLinkService>();
+        services.AddScoped<ISceneChapterLinkService, SceneChapterLinkService>();
         return services;
     }
 }

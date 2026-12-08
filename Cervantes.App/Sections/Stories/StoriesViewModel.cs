@@ -5,12 +5,14 @@ using NRS.Mvvm.Support.Constants;
 using NRS.Mvvm.ViewModels;
 using Cervantes.App.Sections.Stories.Canvas;
 using Cervantes.App.Sections.Stories.Catalog;
+using Cervantes.App.Sections.Stories.Chapters;
 using Cervantes.App.Sections.Stories.Characters;
 using Cervantes.App.Sections.Stories.Drafts;
 using Cervantes.App.Sections.Stories.Edit;
 using Cervantes.App.Sections.Stories.Unsaved;
 using Cervantes.App.Support.Constants;
 using Cervantes.App.Support.Services;
+using Cervantes.Services.Chapters.Interfaces;
 using Cervantes.Services.Characters.Interfaces;
 using Cervantes.Services.Drafts.Interfaces;
 using Cervantes.Services.Images.Interfaces;
@@ -30,7 +32,10 @@ public partial class StoriesViewModel(
     ISceneService sceneService,
     ISceneLinkService sceneLinkService,
     ICharacterService characterService,
-    ICharacterLinkService characterLinkService) : PageViewModel(mainWindow)
+    ICharacterLinkService characterLinkService,
+    IChapterService chapterService,
+    IChapterLinkService chapterLinkService,
+    ISceneChapterLinkService sceneChapterLinkService) : PageViewModel(mainWindow)
 {
     /// <summary>A story is open: its canvas has the whole window.</summary>
     [ObservableProperty]
@@ -56,6 +61,9 @@ public partial class StoriesViewModel(
     private CharactersViewModel charactersPanel = null!;
 
     [ObservableProperty]
+    private ChaptersViewModel chaptersPanel = null!;
+
+    [ObservableProperty]
     private UnsavedViewModel unsaved = null!;
 
     public override async Task SendMessage(object parent, string message, object? data = null)
@@ -65,7 +73,8 @@ public partial class StoriesViewModel(
             EditPanel?.SendMessage(parent, message, data) ?? Task.CompletedTask,
             DraftsPanel?.SendMessage(parent, message, data) ?? Task.CompletedTask,
             CanvasPanel?.SendMessage(parent, message, data) ?? Task.CompletedTask,
-            CharactersPanel?.SendMessage(parent, message, data) ?? Task.CompletedTask);
+            CharactersPanel?.SendMessage(parent, message, data) ?? Task.CompletedTask,
+            ChaptersPanel?.SendMessage(parent, message, data) ?? Task.CompletedTask);
 
         // Deleting and reloading take unsaved things with them.
         if (message is MessageConstants.ITEM_DELETED or MessageConstants.CATALOG_REFRESHED or AppMessageConstants.DRAFT_DELETED)
@@ -74,7 +83,7 @@ public partial class StoriesViewModel(
 
     public override async Task Initialize()
     {
-        Unsaved = new(this, notificationManager, storyService, draftService, sceneService, characterService);
+        Unsaved = new(this, notificationManager, storyService, draftService, sceneService, characterService, chapterService);
         CatalogPanel = new(this, notificationManager, storyService, Unsaved);
         EditPanel = new(this, notificationManager, storyService, imageService, fileDialogService);
         EditPanel.PropertyChanged += (_, e) =>
@@ -84,12 +93,14 @@ public partial class StoriesViewModel(
         };
 
         DraftsPanel = new(this, notificationManager, draftService, Unsaved);
-        CanvasPanel = new(this, notificationManager, sceneService, sceneLinkService, characterService, characterLinkService, Unsaved);
+        CanvasPanel = new(this, notificationManager, sceneService, sceneLinkService, characterService, characterLinkService,
+            chapterService, chapterLinkService, sceneChapterLinkService, Unsaved);
         CharactersPanel = new(this, notificationManager, characterService, CanvasPanel);
-        Unsaved.Attach(CatalogPanel, DraftsPanel, CanvasPanel, CharactersPanel);
+        ChaptersPanel = new(this, notificationManager, chapterService, CanvasPanel);
+        Unsaved.Attach(CatalogPanel, DraftsPanel, CanvasPanel, CharactersPanel, ChaptersPanel);
 
         await Task.WhenAll(
             CatalogPanel.Initialize(), EditPanel.Initialize(), DraftsPanel.Initialize(), CanvasPanel.Initialize(),
-            CharactersPanel.Initialize());
+            CharactersPanel.Initialize(), ChaptersPanel.Initialize());
     }
 }

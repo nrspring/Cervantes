@@ -50,6 +50,17 @@
 				<GradientStop Offset="0" Color="#FFB9DDCE" />
 				<GradientStop Offset="1" Color="#FF5E8C7B" />
 			</LinearGradientBrush>
+
+			<!-- Chapters, likewise, by a dusky violet. -->
+			<SolidColorBrush x:Key="ChapterBrush" Color="#FFB5A3DB" />
+			<SolidColorBrush x:Key="ChapterHoverBrush" Color="#FFD5C9F2" />
+			<SolidColorBrush x:Key="ChapterTintBrush" Color="#26B5A3DB" />
+			<SolidColorBrush x:Key="ChapterArrowBrush" Color="#FF8B7BAF" />
+			<LinearGradientBrush x:Key="ChapterSealBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+				<GradientStop Offset="0" Color="#FFD8CCF4" />
+				<GradientStop Offset="1" Color="#FF7C6BA6" />
+			</LinearGradientBrush>
+
 			<SolidColorBrush x:Key="OnBrassBrush" Color="#FF1A140D" />
 			<LinearGradientBrush x:Key="SealBrush" StartPoint="0%,0%" EndPoint="100%,100%">
 				<GradientStop Offset="0" Color="#FFEBC27F" />
@@ -78,6 +89,8 @@
 			<StreamGeometry x:Key="IconFeather">M21 3C13.5 3.2 7.6 7.6 6.8 15.4C9.6 10.6 14 6.4 21 3Z M21 3C20.6 8 18.4 11.6 15.2 13.2L17.4 13.4C15.4 15.8 12 17 8 16.6C10.8 11.6 15 7 21 3Z M3 21.4C4.2 19 5.6 17.2 7.4 15.4L8.4 16.4C6.6 18 4.8 19.6 3 21.4Z</StreamGeometry>
 			<!-- A theatre mask: the eyes and the mouth are holes (F0, even-odd). -->
 			<StreamGeometry x:Key="IconMask">F0 M3.5 4.5C6 3.4 9 3 12 3S18 3.4 20.5 4.5C20.8 12.5 17.5 19.8 12 21C6.5 19.8 3.2 12.5 3.5 4.5Z M6.4 9.6C7.6 7.9 9.8 7.9 11 9.6C9.6 10.7 7.8 10.7 6.4 9.6Z M13 9.6C14.2 7.9 16.4 7.9 17.6 9.6C16.2 10.7 14.4 10.7 13 9.6Z M7.8 14C10.4 15.3 13.6 15.3 16.2 14C15.4 18.4 8.6 18.4 7.8 14Z</StreamGeometry>
+			<!-- A ribbon bookmark, filled: a chapter's mark. -->
+			<StreamGeometry x:Key="IconBookmark">M6 3H18V21L12 16.5L6 21Z</StreamGeometry>
 			<StreamGeometry x:Key="IconPlus">M12 5V19 M5 12H19</StreamGeometry>
 			<StreamGeometry x:Key="IconRefresh">M19.5 12A7.5 7.5 0 1 1 17.3 6.7 M19.5 4V8.5H15</StreamGeometry>
 			<StreamGeometry x:Key="IconImage">M4 5H20V19H4Z M4 15.5L9 10.5L13.5 15 M12 13.5L15 10.5L20 15.5 M15.5 7.6A0.9 0.9 0 1 1 15.49 7.6</StreamGeometry>
@@ -404,10 +417,10 @@
 		<Setter Property="Foreground" Value="{StaticResource BrassBrush}" />
 	</Style>
 
-	<!-- ───────────── Scene cards on the canvas ───────────── -->
+	<!-- ───────────── Cards on the canvas ───────────── -->
 
 	<!-- An index card with a heavier top edge, lit under the pointer. Drag to move it, click to open it. A character's
-	     card is rounder and edged in verdigris. -->
+	     card is rounder and edged in verdigris; a chapter's has a violet spine down its left, like a bound volume. -->
 	<Style Selector="Border.CanvasCard">
 		<Setter Property="Background" Value="{StaticResource PaperBrush}" />
 		<Setter Property="BorderBrush" Value="{StaticResource StrongHairlineBrush}" />
@@ -491,10 +504,46 @@
 		<Setter Property="Fill" Value="{StaticResource InkBrush}" />
 	</Style>
 
+	<!-- A chapter's card and its bookmark. -->
+	<Style Selector="Border.ChapterCard">
+		<Setter Property="Background" Value="#FF1D1A22" />
+		<Setter Property="BorderBrush" Value="#FF4A4160" />
+		<Setter Property="BorderThickness" Value="5,1,1,1" />
+		<Setter Property="CornerRadius" Value="3,8,8,3" />
+	</Style>
+	<Style Selector="Panel.ChapterNode:pointerover > Border.ChapterCard, Panel.ChapterNode.target > Border.ChapterCard, Border.ChapterCard:focus">
+		<Setter Property="Background" Value="#FF27222F" />
+		<Setter Property="BorderBrush" Value="{StaticResource ChapterBrush}" />
+	</Style>
+	<Style Selector="Border.ChapterSeal">
+		<Setter Property="Width" Value="28" />
+		<Setter Property="Height" Value="28" />
+		<Setter Property="CornerRadius" Value="14" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+		<Setter Property="Background" Value="{StaticResource ChapterTintBrush}" />
+		<Setter Property="BorderBrush" Value="#73B5A3DB" />
+		<Setter Property="BorderThickness" Value="1" />
+	</Style>
+	<Style Selector="Path.Bookmark">
+		<Setter Property="Width" Value="14" />
+		<Setter Property="Height" Value="14" />
+		<Setter Property="Stretch" Value="Uniform" />
+		<Setter Property="HorizontalAlignment" Value="Center" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+		<Setter Property="Fill" Value="{StaticResource ChapterBrush}" />
+	</Style>
+	<Style Selector="Panel.ChapterNode:pointerover Border.ChapterSeal, Panel.ChapterNode.target Border.ChapterSeal, Border.ChapterCard:focus Border.ChapterSeal">
+		<Setter Property="Background" Value="{StaticResource ChapterSealBrush}" />
+		<Setter Property="BorderBrush" Value="{StaticResource ChapterHoverBrush}" />
+	</Style>
+	<Style Selector="Panel.ChapterNode:pointerover Path.Bookmark, Panel.ChapterNode.target Path.Bookmark, Border.ChapterCard:focus Path.Bookmark">
+		<Setter Property="Fill" Value="{StaticResource InkBrush}" />
+	</Style>
+
 	<!-- ───────────── Anchors and arrows on the canvas ───────────── -->
 
-	<!-- Quiet pinholes at rest; ringed in brass on the card under the pointer, and on every card while an arrow is being
-	     drawn; filled where an arrow would start or land. -->
+	<!-- Quiet pinholes at rest; ringed in brass on the card under the pointer, and while an arrow is being drawn on every
+	     card it could go to; filled where an arrow would start or land. -->
 	<Style Selector="Border.AnchorDot > Ellipse">
 		<Setter Property="Width" Value="6" />
 		<Setter Property="Height" Value="6" />
@@ -502,7 +551,7 @@
 		<Setter Property="Stroke" Value="{StaticResource FaintTextBrush}" />
 		<Setter Property="StrokeThickness" Value="1" />
 	</Style>
-	<Style Selector="Panel.Node:pointerover Border.AnchorDot > Ellipse, Panel.drawing Panel.SceneNode Border.AnchorDot > Ellipse">
+	<Style Selector="Panel.Node:pointerover Border.AnchorDot > Ellipse, Panel.toScenes Panel.SceneNode Border.AnchorDot > Ellipse, Panel.toChapters Panel.ChapterNode Border.AnchorDot > Ellipse">
 		<Setter Property="Width" Value="8" />
 		<Setter Property="Height" Value="8" />
 		<Setter Property="Stroke" Value="{StaticResource BrassBrush}" />
@@ -520,6 +569,14 @@
 	<Style Selector="Panel.CharacterNode Border.AnchorDot:pointerover > Ellipse, Panel.CharacterNode Border.AnchorDot.target > Ellipse">
 		<Setter Property="Fill" Value="{StaticResource CharacterBrush}" />
 		<Setter Property="Stroke" Value="{StaticResource CharacterHoverBrush}" />
+	</Style>
+
+	<Style Selector="Panel.ChapterNode:pointerover Border.AnchorDot > Ellipse, Panel.toChapters Panel.ChapterNode Border.AnchorDot > Ellipse">
+		<Setter Property="Stroke" Value="{StaticResource ChapterBrush}" />
+	</Style>
+	<Style Selector="Panel.ChapterNode Border.AnchorDot:pointerover > Ellipse, Panel.ChapterNode Border.AnchorDot.target > Ellipse">
+		<Setter Property="Fill" Value="{StaticResource ChapterBrush}" />
+		<Setter Property="Stroke" Value="{StaticResource ChapterHoverBrush}" />
 	</Style>
 
 	<Style Selector="Path.ArrowLine">
@@ -556,6 +613,19 @@
 		<Setter Property="Fill" Value="{StaticResource CharacterHoverBrush}" />
 	</Style>
 
+	<Style Selector="Canvas.Arrow.chapter > Path.ArrowLine">
+		<Setter Property="Stroke" Value="{StaticResource ChapterArrowBrush}" />
+	</Style>
+	<Style Selector="Canvas.Arrow.chapter > Path.ArrowHead">
+		<Setter Property="Fill" Value="{StaticResource ChapterArrowBrush}" />
+	</Style>
+	<Style Selector="Canvas.Arrow.chapter:pointerover > Path.ArrowLine, Canvas.Arrow.chapter.selected > Path.ArrowLine">
+		<Setter Property="Stroke" Value="{StaticResource ChapterHoverBrush}" />
+	</Style>
+	<Style Selector="Canvas.Arrow.chapter:pointerover > Path.ArrowHead, Canvas.Arrow.chapter.selected > Path.ArrowHead">
+		<Setter Property="Fill" Value="{StaticResource ChapterHoverBrush}" />
+	</Style>
+
 	<Style Selector="Path.ArrowPreviewLine">
 		<Setter Property="Stroke" Value="{StaticResource BrassBrush}" />
 		<Setter Property="StrokeThickness" Value="2" />
@@ -570,6 +640,13 @@
 	</Style>
 	<Style Selector="Canvas.character > Path.ArrowPreviewHead">
 		<Setter Property="Fill" Value="{StaticResource CharacterBrush}" />
+	</Style>
+
+	<Style Selector="Canvas.chapter > Path.ArrowPreviewLine">
+		<Setter Property="Stroke" Value="{StaticResource ChapterBrush}" />
+	</Style>
+	<Style Selector="Canvas.chapter > Path.ArrowPreviewHead">
+		<Setter Property="Fill" Value="{StaticResource ChapterBrush}" />
 	</Style>
 
 	<!-- Sits on the picked arrow, half way along. -->
@@ -801,6 +878,15 @@
 		<Setter Property="Height" Value="24" />
 		<Setter Property="Fill" Value="{StaticResource OnBrassBrush}" />
 	</Style>
+	<Style Selector="Border.Emblem.chapter">
+		<Setter Property="Background" Value="{StaticResource ChapterSealBrush}" />
+		<Setter Property="BoxShadow" Value="0 8 22 0 #597C6BA6, inset 0 1 0 0 #66EFE8FF" />
+	</Style>
+	<Style Selector="Border.Emblem > Path.Bookmark">
+		<Setter Property="Width" Value="21" />
+		<Setter Property="Height" Value="21" />
+		<Setter Property="Fill" Value="{StaticResource OnBrassBrush}" />
+	</Style>
 	<!-- Where the window's subject lives: "The Lantern Keeper · Draft 2". -->
 	<Style Selector="TextBlock.Breadcrumb">
 		<Setter Property="FontSize" Value="11.5" />
@@ -884,6 +970,10 @@
 	<Style Selector="TextBox.TitleInput.OnCard">
 		<Setter Property="FontSize" Value="30" />
 		<Setter Property="Margin" Value="24,18,24,12" />
+	</Style>
+	<!-- A chapter's name, at the head of its sheet. -->
+	<Style Selector="TextBox.TitleInput.ChapterName">
+		<Setter Property="FontSize" Value="30" />
 	</Style>
 	<!-- What a card is for, written small above its lines. -->
 	<Style Selector="TextBlock.CardLabel">

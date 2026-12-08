@@ -13,9 +13,10 @@
              xmlns:drafts="using:Cervantes.App.Sections.Stories.Drafts"
              xmlns:scenes="using:Cervantes.App.Sections.Stories.Scenes"
              xmlns:characters="using:Cervantes.App.Sections.Stories.Characters"
+             xmlns:chapters="using:Cervantes.App.Sections.Stories.Chapters"
              x:Class="Cervantes.App.Sections.Stories.StoriesView">
-	<!-- The library, or the open story's canvas, each with the whole page; a story's details, a draft, a scene or a
-	     character in a window over it. -->
+	<!-- The library, or the open story's canvas, each with the whole page; a story's details, a draft, a scene, a
+	     character or a chapter in a window over it. -->
 	<Grid>
 		<Panel IsVisible="{Binding !IsStoryOpen}">
 			<catalog:StoriesCatalogView DataContext="{Binding CatalogPanel}" />
@@ -112,6 +113,26 @@
 					<Panel>
 						<Border Classes="ModalGlow" />
 						<characters:CharacterEditView x:Name="Character" DataContext="{Binding CharactersPanel}" />
+					</Panel>
+				</Border>
+			</Border>
+		</Border>
+
+		<Border x:Name="ChapterBackdrop"
+		        ZIndex="5"
+		        Classes="Backdrop"
+		        IsEnabled="{Binding !Unsaved.IsAsking, FallbackValue=True}"
+		        IsVisible="{Binding ChaptersPanel.CurrentItem, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
+			<!-- Larger than the other windows, and as tall as the page: a chapter is long. Tab stays inside the window
+			     while it is up (Border.Modal). -->
+			<Border Classes="Modal" MaxWidth="1040" VerticalAlignment="Stretch">
+				<Border.RenderTransform>
+					<TranslateTransform />
+				</Border.RenderTransform>
+				<Border Classes="ModalSurface">
+					<Panel>
+						<Border Classes="ModalGlow" />
+						<chapters:ChapterEditView x:Name="Chapter" DataContext="{Binding ChaptersPanel}" />
 					</Panel>
 				</Border>
 			</Border>

@@ -10,6 +10,8 @@ using Cervantes.App.Sections.Stories.Unsaved;
 using Cervantes.App.Support.Constants;
 using Cervantes.App.Support.ExtensionMethods;
 using Cervantes.Data.Entities;
+using Cervantes.Services.Chapters.Dto;
+using Cervantes.Services.Chapters.Interfaces;
 using Cervantes.Services.Characters.Dto;
 using Cervantes.Services.Characters.Interfaces;
 using Cervantes.Services.Drafts.Dto;
@@ -20,9 +22,8 @@ using Cervantes.Services.Support;
 namespace Cervantes.App.Sections.Stories.Canvas;
 
 /// <summary>
-/// The canvas: the chosen draft's scene and character cards, the arrows between them, and the one scene
-/// (<c>CurrentItem</c>) whose window is up. An arrow goes from a scene to the scene that follows it, or from a
-/// character to a scene the character is in; never from a scene to a character.
+/// The canvas: the chosen draft's scene, character and chapter cards, the arrows between them, and the one scene
+/// (<c>CurrentItem</c>) whose window is up. Which cards an arrow can join, and which way, is <see cref="CanJoin"/>.
 /// </summary>
 public partial class StoryCanvasViewModel(
     PageViewModel parent,
@@ -31,6 +32,9 @@ public partial class StoryCanvasViewModel(
     ISceneLinkService sceneLinkService,
     ICharacterService characterService,
     ICharacterLinkService characterLinkService,
+    IChapterService chapterService,
+    IChapterLinkService chapterLinkService,
+    ISceneChapterLinkService sceneChapterLinkService,
     UnsavedViewModel unsaved)
     : EditPanelViewModelBase<SceneDto, Scene>(parent, notificationManager)
 {
@@ -46,12 +50,14 @@ public partial class StoryCanvasViewModel(
         {
             Mirror(Scenes);
             Mirror(Characters);
+            Mirror(Chapters);
         }
 
         public ObservableCollection<SceneDto> Scenes { get; } = [];
         public ObservableCollection<CharacterDto> Characters { get; } = [];
+        public ObservableCollection<ChapterDto> Chapters { get; } = [];
 
-        /// <summary>The scenes and the characters together, which is what is drawn.</summary>
+        /// <summary>The scenes, characters and chapters together, which is what is drawn.</summary>
         public ObservableCollection<ICanvasCard> Cards { get; } = [];
 
         public ObservableCollection<ArrowViewModel> Arrows { get; } = [];
@@ -77,6 +83,9 @@ public partial class StoryCanvasViewModel(
 
     [ObservableProperty]
     private ObservableCollection<CharacterDto> characters = [];
+
+    [ObservableProperty]
+    private ObservableCollection<ChapterDto> chapters = [];
 
     [ObservableProperty]
     private ObservableCollection<ICanvasCard> cards = [];
@@ -163,6 +172,7 @@ public partial class StoryCanvasViewModel(
                 _boards[draft] = board = loaded;
                 unsaved.Watch(board.Scenes);
                 unsaved.Watch(board.Characters);
+                unsaved.Watch(board.Chapters);
             }
         }
 
@@ -183,9 +193,13 @@ public partial class StoryCanvasViewModel(
             board.Scenes.Add(scene);
         foreach (var character in cast)
             board.Characters.Add(character);
+        var book = await chapterService.GetChapters(draft.DraftId, []);
+        foreach (var chapter in book)
+            board.Chapters.Add(chapter);
 
         var sceneById = scenes.ToDictionary(x => x.SceneId);
         var characterById = cast.ToDictionary(x => x.CharacterId);
+        var chapterById = book.ToDictionary(x => x.ChapterId);
 
         foreach (var x in await sceneLinkService.GetLinks(draft.DraftId))
         {
@@ -199,6 +213,18 @@ public partial class StoryCanvasViewModel(
                 x.CharacterLinkId, characterById[x.CharacterId], x.FromAnchor, sceneById[x.SceneId], x.ToAnchor));
         }
 
+        foreach (var x in await sceneChapterLinkService.GetLinks(draft.DraftId))
+        {
+            board.Arrows.Add(new ArrowViewModel(
+                x.SceneChapterLinkId, sceneById[x.SceneId], x.FromAnchor, chapterById[x.ChapterId], x.ToAnchor));
+        }
+
+        foreach (var x in await chapterLinkService.GetLinks(draft.DraftId))
+        {
+            board.Arrows.Add(new ArrowViewModel(
+                x.ChapterLinkId, chapterById[x.FromChapterId], x.FromAnchor, chapterById[x.ToChapterId], x.ToAnchor));
+        }
+
         return board;
     }
 
@@ -208,6 +234,7 @@ public partial class StoryCanvasViewModel(
         Arrows = board.Arrows;
         Scenes = board.Scenes;
         Characters = board.Characters;
+        Chapters = board.Chapters;
         Cards = board.Cards;
         Arrange();
     }
@@ -223,6 +250,10 @@ public partial class StoryCanvasViewModel(
     /// <summary>The draft's characters, likewise.</summary>
     public IEnumerable<CharacterDto> CharactersOf(DraftDto draft) =>
         _boards.TryGetValue(draft, out var board) ? board.Characters : [];
+
+    /// <summary>The draft's chapters, likewise.</summary>
+    public IEnumerable<ChapterDto> ChaptersOf(DraftDto draft) =>
+        _boards.TryGetValue(draft, out var board) ? board.Chapters : [];
 
     /// <summary>Takes away a card, on whichever draft it is, with the arrows that touch it.</summary>
     public void Forget(ICanvasCard card)
@@ -240,6 +271,8 @@ public partial class StoryCanvasViewModel(
                 board.Scenes.Remove(scene);
             else if (card is CharacterDto character)
                 board.Characters.Remove(character);
+            else if (card is ChapterDto chapter)
+                board.Chapters.Remove(chapter);
         }
 
         Arrange();
@@ -283,6 +316,22 @@ public partial class StoryCanvasViewModel(
         return _draft == draft ? character : null;
     }
 
+    /// <summary>A blank chapter's card, likewise.</summary>
+    public async Task<ChapterDto?> AddChapterCard()
+    {
+        var draft = _draft;
+        var board = ShownBoard;
+        if (draft is null || board is null)
+            return null;
+
+        var chapter = await chapterService.CreateNew(draft.DraftId, []);
+        (chapter.Left, chapter.Top) = FreePlace(board.Cards);
+        board.Chapters.Add(chapter);
+        Arrange();
+
+        return _draft == draft ? chapter : null;
+    }
+
     [RelayCommand]
     private void OpenScene(SceneDto scene) => CurrentItem = scene;
 
@@ -310,6 +359,7 @@ public partial class StoryCanvasViewModel(
         {
             SceneDto scene => await sceneService.SavePosition(scene),
             CharacterDto character => await characterService.SavePosition(character),
+            ChapterDto chapter => await chapterService.SavePosition(chapter),
             _ => OperationResult.Success()
         };
         if (!result.Succeeded)
@@ -317,12 +367,20 @@ public partial class StoryCanvasViewModel(
     }
 
     /// <summary>
-    /// Draws an arrow from a scene or a character to a scene, or moves the one already joining them that way. Arrows
-    /// are stored at once, like a card's place. Only saved cards can have them, and none ends on a character.
+    /// Whether an arrow can be drawn that way. It goes from a scene to the scene that follows it, from a character to
+    /// a scene the character is in, from a scene to a chapter the scene is in, or from a chapter to the chapter that
+    /// follows it.
+    /// </summary>
+    public static bool CanJoin(ICanvasCard from, ICanvasCard to) => from != to && (from, to) is
+        (SceneDto or CharacterDto, SceneDto) or (SceneDto or ChapterDto, ChapterDto);
+
+    /// <summary>
+    /// Draws an arrow from one card to another, or moves the one already joining them that way. Arrows are stored at
+    /// once, like a card's place. Only saved cards can have them.
     /// </summary>
     public async Task Connect(ICanvasCard from, int fromAnchor, ICanvasCard to, int toAnchor)
     {
-        if (to is not SceneDto target || from == to || from.IsNew || to.IsNew)
+        if (!CanJoin(from, to) || from.IsNew || to.IsNew)
             return;
 
         // Another draft may be chosen while this is being stored.
@@ -330,15 +388,23 @@ public partial class StoryCanvasViewModel(
 
         OperationResult result;
         int? linkId;
-        switch (from)
+        switch (from, to)
         {
-            case SceneDto scene:
-                var (sceneResult, sceneLink) = await sceneLinkService.Connect(scene.SceneId, fromAnchor, target.SceneId, toAnchor);
+            case (SceneDto scene, SceneDto next):
+                var (sceneResult, sceneLink) = await sceneLinkService.Connect(scene.SceneId, fromAnchor, next.SceneId, toAnchor);
                 (result, linkId) = (sceneResult, sceneLink?.SceneLinkId);
                 break;
-            case CharacterDto character:
-                var (castResult, castLink) = await characterLinkService.Connect(character.CharacterId, fromAnchor, target.SceneId, toAnchor);
+            case (CharacterDto character, SceneDto scene):
+                var (castResult, castLink) = await characterLinkService.Connect(character.CharacterId, fromAnchor, scene.SceneId, toAnchor);
                 (result, linkId) = (castResult, castLink?.CharacterLinkId);
+                break;
+            case (SceneDto scene, ChapterDto chapter):
+                var (placeResult, placeLink) = await sceneChapterLinkService.Connect(scene.SceneId, fromAnchor, chapter.ChapterId, toAnchor);
+                (result, linkId) = (placeResult, placeLink?.SceneChapterLinkId);
+                break;
+            case (ChapterDto chapter, ChapterDto next):
+                var (chapterResult, chapterLink) = await chapterLinkService.Connect(chapter.ChapterId, fromAnchor, next.ChapterId, toAnchor);
+                (result, linkId) = (chapterResult, chapterLink?.ChapterLinkId);
                 break;
             default:
                 return;
@@ -367,9 +433,13 @@ public partial class StoryCanvasViewModel(
         var list = Arrows;
         SelectedArrow = null;
 
-        var result = arrow.IsFromCharacter
-            ? await characterLinkService.Delete(arrow.LinkId)
-            : await sceneLinkService.Delete(arrow.LinkId);
+        var result = (arrow.From, arrow.To) switch
+        {
+            (CharacterDto, _) => await characterLinkService.Delete(arrow.LinkId),
+            (SceneDto, ChapterDto) => await sceneChapterLinkService.Delete(arrow.LinkId),
+            (ChapterDto, _) => await chapterLinkService.Delete(arrow.LinkId),
+            _ => await sceneLinkService.Delete(arrow.LinkId)
+        };
         if (!result.Succeeded)
         {
             Warn("Cannot remove arrow", result.Reason ?? "The arrow could not be removed.");

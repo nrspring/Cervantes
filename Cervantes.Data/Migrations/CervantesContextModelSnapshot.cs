@@ -17,6 +17,89 @@ namespace Cervantes.Data.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.10");
 
+            modelBuilder.Entity("Cervantes.Data.Entities.Chapter", b =>
+                {
+                    b.Property<int>("ChapterId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double>("CanvasX")
+                        .HasColumnType("REAL");
+
+                    b.Property<double>("CanvasY")
+                        .HasColumnType("REAL");
+
+                    b.Property<int>("DraftId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("InsertTimestamp")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Text")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("UpdateTimestamp")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("ChapterId");
+
+                    b.HasIndex("DraftId");
+
+                    b.ToTable("Chapters", t =>
+                        {
+                            t.HasCheckConstraint("CK_Chapters_Name", "typeof(\"Name\") = 'text' AND length(trim(\"Name\", ' ' || char(9) || char(10) || char(13))) > 0 AND \"Name\" = trim(\"Name\") AND instr(\"Name\", char(9)) = 0 AND instr(\"Name\", char(10)) = 0 AND instr(\"Name\", char(13)) = 0");
+
+                            t.HasCheckConstraint("CK_Chapters_Position", "\"CanvasX\" >= 0 AND \"CanvasY\" >= 0");
+
+                            t.HasCheckConstraint("CK_Chapters_Text", "\"Text\" IS NULL OR (typeof(\"Text\") = 'text' AND length(trim(\"Text\", ' ' || char(9) || char(10) || char(13))) > 0)");
+                        });
+                });
+
+            modelBuilder.Entity("Cervantes.Data.Entities.ChapterLink", b =>
+                {
+                    b.Property<int>("ChapterLinkId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("FromAnchor")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("FromChapterId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("InsertTimestamp")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ToAnchor")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ToChapterId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("UpdateTimestamp")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("ChapterLinkId");
+
+                    b.HasIndex("ToChapterId");
+
+                    b.HasIndex("FromChapterId", "ToChapterId")
+                        .IsUnique();
+
+                    b.ToTable("ChapterLinks", t =>
+                        {
+                            t.HasCheckConstraint("CK_ChapterLinks_Ends", "\"FromChapterId\" <> \"ToChapterId\"");
+
+                            t.HasCheckConstraint("CK_ChapterLinks_FromAnchor", "\"FromAnchor\" >= 0 AND \"FromAnchor\" < 12");
+
+                            t.HasCheckConstraint("CK_ChapterLinks_ToAnchor", "\"ToAnchor\" >= 0 AND \"ToAnchor\" < 12");
+                        });
+                });
+
             modelBuilder.Entity("Cervantes.Data.Entities.Character", b =>
                 {
                     b.Property<int>("CharacterId")
@@ -194,6 +277,45 @@ namespace Cervantes.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Cervantes.Data.Entities.SceneChapterLink", b =>
+                {
+                    b.Property<int>("SceneChapterLinkId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ChapterId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("FromAnchor")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("InsertTimestamp")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SceneId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ToAnchor")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("UpdateTimestamp")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("SceneChapterLinkId");
+
+                    b.HasIndex("ChapterId");
+
+                    b.HasIndex("SceneId", "ChapterId")
+                        .IsUnique();
+
+                    b.ToTable("SceneChapterLinks", t =>
+                        {
+                            t.HasCheckConstraint("CK_SceneChapterLinks_FromAnchor", "\"FromAnchor\" >= 0 AND \"FromAnchor\" < 12");
+
+                            t.HasCheckConstraint("CK_SceneChapterLinks_ToAnchor", "\"ToAnchor\" >= 0 AND \"ToAnchor\" < 12");
+                        });
+                });
+
             modelBuilder.Entity("Cervantes.Data.Entities.SceneLink", b =>
                 {
                     b.Property<int>("SceneLinkId")
@@ -275,6 +397,30 @@ namespace Cervantes.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Cervantes.Data.Entities.Chapter", b =>
+                {
+                    b.HasOne("Cervantes.Data.Entities.Draft", null)
+                        .WithMany()
+                        .HasForeignKey("DraftId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Cervantes.Data.Entities.ChapterLink", b =>
+                {
+                    b.HasOne("Cervantes.Data.Entities.Chapter", null)
+                        .WithMany()
+                        .HasForeignKey("FromChapterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Cervantes.Data.Entities.Chapter", null)
+                        .WithMany()
+                        .HasForeignKey("ToChapterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Cervantes.Data.Entities.Character", b =>
                 {
                     b.HasOne("Cervantes.Data.Entities.Draft", null)
@@ -313,6 +459,21 @@ namespace Cervantes.Data.Migrations
                     b.HasOne("Cervantes.Data.Entities.Draft", null)
                         .WithMany()
                         .HasForeignKey("DraftId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Cervantes.Data.Entities.SceneChapterLink", b =>
+                {
+                    b.HasOne("Cervantes.Data.Entities.Chapter", null)
+                        .WithMany()
+                        .HasForeignKey("ChapterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Cervantes.Data.Entities.Scene", null)
+                        .WithMany()
+                        .HasForeignKey("SceneId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

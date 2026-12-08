@@ -8,10 +8,13 @@ using NRS.Mvvm.Support.Constants;
 using NRS.Mvvm.ViewModels;
 using Cervantes.App.Sections.Stories.Canvas;
 using Cervantes.App.Sections.Stories.Catalog;
+using Cervantes.App.Sections.Stories.Chapters;
 using Cervantes.App.Sections.Stories.Characters;
 using Cervantes.App.Sections.Stories.Drafts;
 using Cervantes.App.Support.Constants;
 using Cervantes.App.Support.ExtensionMethods;
+using Cervantes.Services.Chapters.Dto;
+using Cervantes.Services.Chapters.Interfaces;
 using Cervantes.Services.Characters.Dto;
 using Cervantes.Services.Characters.Interfaces;
 using Cervantes.Services.Drafts.Dto;
@@ -34,7 +37,8 @@ public partial class UnsavedViewModel(
     IStoryService storyService,
     IDraftService draftService,
     ISceneService sceneService,
-    ICharacterService characterService) : ObservableObject
+    ICharacterService characterService,
+    IChapterService chapterService) : ObservableObject
 {
     private enum Answer { Cancel, Skip, Save }
 
@@ -49,6 +53,7 @@ public partial class UnsavedViewModel(
     private DraftsViewModel? _drafts;
     private StoryCanvasViewModel? _canvas;
     private CharactersViewModel? _characters;
+    private ChaptersViewModel? _chapters;
     private TaskCompletionSource<Answer>? _answer;
     private bool _recountQueued;
 
@@ -85,16 +90,18 @@ public partial class UnsavedViewModel(
     private bool skipLoses;
 
     public void Attach(
-        StoriesCatalogViewModel catalog, DraftsViewModel drafts, StoryCanvasViewModel canvas, CharactersViewModel characters)
+        StoriesCatalogViewModel catalog, DraftsViewModel drafts, StoryCanvasViewModel canvas, CharactersViewModel characters,
+        ChaptersViewModel chapters)
     {
         _catalog = catalog;
         _drafts = drafts;
         _canvas = canvas;
         _characters = characters;
+        _chapters = chapters;
         Watch(catalog.Catalog);
     }
 
-    /// <summary>Keeps the button up to date with a list of stories, drafts, scenes or characters.</summary>
+    /// <summary>Keeps the button up to date with a list of stories, drafts, scenes, characters or chapters.</summary>
     public void Watch<T>(ObservableCollection<T> items) where T : INotifyPropertyChanged
     {
         items.CollectionChanged += (_, e) =>
@@ -160,7 +167,10 @@ public partial class UnsavedViewModel(
                 .Select(scene => PendingScene(scene, $"{NameOf(x.Story)}, {x.Draft.DisplayName}"))),
             .. drafts.SelectMany(x => _canvas.CharactersOf(x.Draft)
                 .Where(character => character.HasChanges)
-                .Select(character => PendingCharacter(character, $"{NameOf(x.Story)}, {x.Draft.DisplayName}")))
+                .Select(character => PendingCharacter(character, $"{NameOf(x.Story)}, {x.Draft.DisplayName}"))),
+            .. drafts.SelectMany(x => _canvas.ChaptersOf(x.Draft)
+                .Where(chapter => chapter.HasChanges)
+                .Select(chapter => PendingChapter(chapter, $"{NameOf(x.Story)}, {x.Draft.DisplayName}")))
         ];
     }
 
@@ -203,6 +213,16 @@ public partial class UnsavedViewModel(
                 return character.RollBackChaneges();
 
             _characters?.Forget(character);
+            return Task.CompletedTask;
+        });
+
+    private Pending PendingChapter(ChapterDto chapter, string place) =>
+        new("Chapter", chapter.DisplayName, place, chapter.HasErrors, () => chapterService.SaveItem(chapter), () =>
+        {
+            if (!chapter.IsNew)
+                return chapter.RollBackChaneges();
+
+            _chapters?.Forget(chapter);
             return Task.CompletedTask;
         });
 

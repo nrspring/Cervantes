@@ -1,7 +1,7 @@
 namespace Cervantes.Data.Support.Constants;
 
 /// <summary>
-/// The points on a scene card where an arrow can start or end: three along each edge. An anchor is stored as
+/// The points on a canvas card where an arrow can start or end: three along each edge. An anchor is stored as
 /// <c>side * PER_SIDE + position</c>, the sides being top, right, bottom and left, and the position counting from the
 /// left or the top.
 /// </summary>

@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Cervantes.Services.Chapters.Dto;
 using Cervantes.Services.Characters.Dto;
 using Cervantes.Services.Support;
 
@@ -27,7 +28,7 @@ public partial class ArrowViewModel : ObservableObject
         To.PropertyChanged += OnEndChanged;
     }
 
-    /// <summary>The stored row's id: of a character link if the arrow comes from a character, else of a scene link.</summary>
+    /// <summary>The stored row's id. Which table it is in follows from the kinds of card at the two ends.</summary>
     public int LinkId { get; }
 
     public ICanvasCard From { get; }
@@ -35,6 +36,9 @@ public partial class ArrowViewModel : ObservableObject
 
     /// <summary>It shows who is in a scene, not which scene follows which, and is drawn in the characters' colour.</summary>
     public bool IsFromCharacter => From is CharacterDto;
+
+    /// <summary>It shows which chapter a scene is in, or which chapter follows which, and takes the chapters' colour.</summary>
+    public bool IsToChapter => To is ChapterDto;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(RemoveLeft), nameof(RemoveTop))]

@@ -1,0 +1,117 @@
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using NRS.Mvvm.Interfaces;
+using Cervantes.Data.Entities;
+using Cervantes.Data.Interfaces;
+using Cervantes.Services.Chapters.Dto;
+using Cervantes.Services.Chapters.Interfaces;
+using Cervantes.Services.Support;
+
+namespace Cervantes.Services.Chapters.Implementations;
+
+public class ChapterService(
+    IChapterRepository chapterRepository,
+    IChapterLinkRepository linkRepository,
+    ISceneChapterLinkRepository sceneLinkRepository) : IChapterService
+{
+    public async Task<List<ChapterDto>> GetChapters(int draftId, List<ISendMessage> updateSubscribers)
+    {
+        var dtos = new List<ChapterDto>();
+        foreach (var chapter in (await chapterRepository.GetAllItems()).Where(x => x.DraftId == draftId).OrderBy(x => x.ChapterId))
+        {
+            var dto = new ChapterDto(updateSubscribers) { Left = chapter.CanvasX, Top = chapter.CanvasY };
+            await dto.InitializeFromEntity(chapter, false);
+            dtos.Add(dto);
+        }
+        return dtos;
+    }
+
+    public async Task<ChapterDto> CreateNew(int draftId, List<ISendMessage> updateSubscribers)
+    {
+        var dto = new ChapterDto(updateSubscribers);
+        await dto.InitializeFromEntity(new Chapter { DraftId = draftId, Name = string.Empty }, true);
+        return dto;
+    }
+
+    public async Task<OperationResult> SaveItem(ChapterDto item)
+    {
+        // Normalize before mapping so the entity, the change baseline and the fields the user is
+        // looking at all hold the same values. Blank text is stored as "none". Only the end of the text
+        // is trimmed: an indent on the first line is part of the writing.
+        item.Name = item.Name?.Trim();
+        item.Text = string.IsNullOrWhiteSpace(item.Text) ? null : item.Text.TrimEnd();
+
+        var entity = item.ToEntity();
+        entity.CanvasX = item.Left;
+        entity.CanvasY = item.Top;
+
+        var result = await Store(entity);
+        if (!result.Succeeded)
+            return result;
+
+        item.ChapterId = entity.ChapterId;
+        item.InsertTimestamp = entity.InsertTimestamp;
+        item.UpdateTimestamp = entity.UpdateTimestamp;
+        item.IsNew = false;
+        await item.SetOriginalEntity();
+        return result;
+    }
+
+    public async Task<OperationResult> SavePosition(ChapterDto item)
+    {
+        // A chapter that has never been saved takes its place with it when it is.
+        if (item.IsNew)
+            return OperationResult.Success();
+
+        var stored = await chapterRepository.GetItem(item.ChapterId);
+        if (stored is null)
+            return OperationResult.Refused("The chapter is no longer in the database.");
+
+        // A copy, so the cached row is not changed if the database refuses.
+        return await Store(new Chapter
+        {
+            ChapterId = stored.ChapterId,
+            DraftId = stored.DraftId,
+            Name = stored.Name,
+            Text = stored.Text,
+            CanvasX = item.Left,
+            CanvasY = item.Top,
+            InsertTimestamp = stored.InsertTimestamp
+        });
+    }
+
+    public async Task<OperationResult> DeleteChapter(ChapterDto item)
+    {
+        if (item.IsNew)
+            return OperationResult.Success();
+
+        try
+        {
+            await chapterRepository.DeleteById(item.ChapterId);
+
+            // The database deleted the chapter's arrows with it, the ones from scenes too.
+            linkRepository.ClearCache();
+            sceneLinkRepository.ClearCache();
+        }
+        catch (Exception ex) when (ex is DbUpdateException or SqliteException)
+        {
+            return OperationResult.Refused($"The chapter couldn't be deleted: {(ex.InnerException ?? ex).Message}");
+        }
+
+        return OperationResult.Success();
+    }
+
+    private async Task<OperationResult> Store(Chapter entity)
+    {
+        try
+        {
+            await chapterRepository.InsertOrUpdate(entity);
+        }
+        catch (Exception ex) when (ex is DbUpdateException or SqliteException)
+        {
+            return OperationResult.Refused($"The database refused the chapter: {(ex.InnerException ?? ex).Message}");
+        }
+
+        return OperationResult.Success();
+    }
+}

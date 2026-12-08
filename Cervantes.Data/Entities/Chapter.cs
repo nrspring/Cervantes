@@ -1,0 +1,35 @@
+using System.ComponentModel.DataAnnotations;
+using NRS.Data.Sqlite.Attributes;
+using NRS.Data.Sqlite.Interfaces;
+using NRS.Mvvm.Attributes;
+
+namespace Cervantes.Data.Entities;
+
+/// <summary>
+/// A chapter of one draft of a story: its name and its text, with its own card on the canvas. Deleting the draft
+/// deletes its chapters.
+/// </summary>
+[EntityRepository("CervantesContext")]
+[EntityDto]
+public class Chapter : ITimestamp, IHasId
+{
+    [Key]
+    public int ChapterId { get; set; }
+
+    public int DraftId { get; set; }
+
+    [Required]
+    public string Name { get; set; } = string.Empty;
+
+    /// <summary>The chapter as written. Any length.</summary>
+    public string? Text { get; set; }
+
+    /// <summary>Where the chapter's card sits on the draft's canvas, from its top left corner. Never negative.</summary>
+    public double CanvasX { get; set; }
+    public double CanvasY { get; set; }
+
+    public DateTime InsertTimestamp { get; set; }
+    public DateTime? UpdateTimestamp { get; set; }
+
+    public int StandardizedId => ChapterId;
+}

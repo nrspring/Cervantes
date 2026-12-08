@@ -17,6 +17,9 @@ public class DraftService(
     ISceneLinkRepository linkRepository,
     ICharacterRepository characterRepository,
     ICharacterLinkRepository characterLinkRepository,
+    IChapterRepository chapterRepository,
+    IChapterLinkRepository chapterLinkRepository,
+    ISceneChapterLinkRepository sceneChapterLinkRepository,
     INrsDbContextFactory<CervantesContext> contextFactory,
     IDbSettings dbSettings) : IDraftService
 {
@@ -173,6 +176,46 @@ public class DraftService(
                 InsertTimestamp = now
             });
         }
+
+        var chapters = await context.Chapters.Where(x => x.DraftId == sourceDraftId).OrderBy(x => x.ChapterId).ToListAsync();
+        var book = chapters.ToDictionary(x => x.ChapterId, x => new Chapter
+        {
+            DraftId = draft.DraftId,
+            Name = x.Name,
+            Text = x.Text,
+            CanvasX = x.CanvasX,
+            CanvasY = x.CanvasY,
+            InsertTimestamp = now
+        });
+        context.Chapters.AddRange(chapters.Select(x => book[x.ChapterId]));
+        await context.SaveChangesAsync();
+
+        var chapterIds = book.Keys.ToList();
+        var chapterLinks = await context.ChapterLinks.Where(x => chapterIds.Contains(x.FromChapterId)).OrderBy(x => x.ChapterLinkId).ToListAsync();
+        foreach (var link in chapterLinks)
+        {
+            context.ChapterLinks.Add(new ChapterLink
+            {
+                FromChapterId = book[link.FromChapterId].ChapterId,
+                FromAnchor = link.FromAnchor,
+                ToChapterId = book[link.ToChapterId].ChapterId,
+                ToAnchor = link.ToAnchor,
+                InsertTimestamp = now
+            });
+        }
+
+        var sceneChapterLinks = await context.SceneChapterLinks.Where(x => sourceIds.Contains(x.SceneId)).OrderBy(x => x.SceneChapterLinkId).ToListAsync();
+        foreach (var link in sceneChapterLinks)
+        {
+            context.SceneChapterLinks.Add(new SceneChapterLink
+            {
+                SceneId = copies[link.SceneId].SceneId,
+                FromAnchor = link.FromAnchor,
+                ChapterId = book[link.ChapterId].ChapterId,
+                ToAnchor = link.ToAnchor,
+                InsertTimestamp = now
+            });
+        }
         await context.SaveChangesAsync();
         await transaction.CommitAsync();
 
@@ -186,5 +229,8 @@ public class DraftService(
         linkRepository.ClearCache();
         characterRepository.ClearCache();
         characterLinkRepository.ClearCache();
+        chapterRepository.ClearCache();
+        chapterLinkRepository.ClearCache();
+        sceneChapterLinkRepository.ClearCache();
     }
 }

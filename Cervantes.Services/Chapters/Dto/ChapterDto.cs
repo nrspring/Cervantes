@@ -1,0 +1,71 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using NRS.Mvvm.DTO;
+using NRS.Mvvm.Interfaces;
+using NRS.Mvvm.Validation;
+using Cervantes.Data.Entities;
+using Cervantes.Services.Support;
+
+namespace Cervantes.Services.Chapters.Dto;
+
+public partial class ChapterDto(List<ISendMessage> updateSubscribers)
+    : DtoBase<ChapterDto, Chapter>(updateSubscribers), ICanvasCard
+{
+    // Enough to fill a card's one line.
+    private const int EXCERPT_LENGTH = 100;
+
+    [ObservableProperty]
+    private int chapterId;
+    [ObservableProperty]
+    private int draftId;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DisplayName))]
+    private string? name;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Excerpt))]
+    private string? text;
+    [ObservableProperty]
+    private DateTime insertTimestamp;
+    [ObservableProperty]
+    private DateTime? updateTimestamp;
+
+    // The card's place on the canvas. Deliberately not named after Chapter.CanvasX/CanvasY, as for SceneDto: moving
+    // a card is stored at once, so it is not an unsaved change and Discard must not move the card back.
+    [ObservableProperty]
+    private double left;
+    [ObservableProperty]
+    private double top;
+
+    /// <summary>What the card shows.</summary>
+    public string DisplayName => string.IsNullOrWhiteSpace(Name) ? "(new chapter)" : Name;
+
+    /// <summary>
+    /// How the text begins, on one line, for the card. A chapter can be very long, and laying all of it out on one
+    /// line to show the start would be slow.
+    /// </summary>
+    public string Excerpt
+    {
+        get
+        {
+            var start = Text.AsSpan().TrimStart();
+            if (start.Length > EXCERPT_LENGTH)
+                start = start[..EXCERPT_LENGTH];
+
+            return string.Join(' ', start.ToString().Split(['\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries));
+        }
+    }
+
+    /// <summary>Nothing has been typed into it.</summary>
+    public bool IsBlank => string.IsNullOrWhiteSpace(Name) && string.IsNullOrWhiteSpace(Text);
+
+    protected override Task<List<ValidationItemViewModel>> ImplementValidate()
+    {
+        var errors = new List<ValidationItemViewModel>();
+
+        if (string.IsNullOrWhiteSpace(Name))
+            errors.Add(new(nameof(Name), "Name is required."));
+        else if (Name.IndexOfAny(['\t', '\r', '\n']) >= 0)
+            errors.Add(new(nameof(Name), "Name cannot contain tabs or line breaks."));
+
+        return Task.FromResult(errors);
+    }
+}

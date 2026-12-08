@@ -13,6 +13,9 @@ public class CervantesContext(DbContextOptions<CervantesContext> options) : DbCo
     public DbSet<SceneLink> SceneLinks { get; set; }
     public DbSet<Character> Characters { get; set; }
     public DbSet<CharacterLink> CharacterLinks { get; set; }
+    public DbSet<Chapter> Chapters { get; set; }
+    public DbSet<ChapterLink> ChapterLinks { get; set; }
+    public DbSet<SceneChapterLink> SceneChapterLinks { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
@@ -110,6 +113,50 @@ public class CervantesContext(DbContextOptions<CervantesContext> options) : DbCo
             {
                 t.HasCheckConstraint("CK_CharacterLinks_FromAnchor", Anchor("FromAnchor"));
                 t.HasCheckConstraint("CK_CharacterLinks_ToAnchor", Anchor("ToAnchor"));
+            });
+        });
+
+        modelBuilder.Entity<Chapter>(entity =>
+        {
+            entity.Property(x => x.Name).IsRequired();
+            entity.HasOne<Draft>().WithMany().HasForeignKey(x => x.DraftId).OnDelete(DeleteBehavior.Cascade);
+
+            entity.ToTable(t =>
+            {
+                t.HasCheckConstraint("CK_Chapters_Name", CervantesSqlRules.Trimmed("Name"));
+                t.HasCheckConstraint("CK_Chapters_Text", CervantesSqlRules.NullOrNotBlank("Text"));
+                t.HasCheckConstraint("CK_Chapters_Position", "\"CanvasX\" >= 0 AND \"CanvasY\" >= 0");
+            });
+        });
+
+        modelBuilder.Entity<ChapterLink>(entity =>
+        {
+            entity.HasOne<Chapter>().WithMany().HasForeignKey(x => x.FromChapterId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<Chapter>().WithMany().HasForeignKey(x => x.ToChapterId).OnDelete(DeleteBehavior.Cascade);
+
+            // One arrow each way between two chapters, at most.
+            entity.HasIndex(x => new { x.FromChapterId, x.ToChapterId }).IsUnique();
+
+            entity.ToTable(t =>
+            {
+                t.HasCheckConstraint("CK_ChapterLinks_Ends", "\"FromChapterId\" <> \"ToChapterId\"");
+                t.HasCheckConstraint("CK_ChapterLinks_FromAnchor", Anchor("FromAnchor"));
+                t.HasCheckConstraint("CK_ChapterLinks_ToAnchor", Anchor("ToAnchor"));
+            });
+        });
+
+        modelBuilder.Entity<SceneChapterLink>(entity =>
+        {
+            entity.HasOne<Scene>().WithMany().HasForeignKey(x => x.SceneId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<Chapter>().WithMany().HasForeignKey(x => x.ChapterId).OnDelete(DeleteBehavior.Cascade);
+
+            // A scene is joined to a chapter once, at most.
+            entity.HasIndex(x => new { x.SceneId, x.ChapterId }).IsUnique();
+
+            entity.ToTable(t =>
+            {
+                t.HasCheckConstraint("CK_SceneChapterLinks_FromAnchor", Anchor("FromAnchor"));
+                t.HasCheckConstraint("CK_SceneChapterLinks_ToAnchor", Anchor("ToAnchor"));
             });
         });
     }

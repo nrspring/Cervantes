@@ -5,6 +5,7 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Cervantes.Data.Support.Constants;
+using Cervantes.Services.Chapters.Dto;
 using Cervantes.Services.Characters.Dto;
 using Cervantes.Services.Scenes.Dto;
 using Cervantes.Services.Support;
@@ -16,7 +17,7 @@ public partial class StoryCanvasView : UserControl
     // Further than this and a press is a drag; nearer and it is a click, which opens the card.
     private const double DRAG_THRESHOLD = 4;
 
-    // An arrow dropped this close to a scene's card, or anywhere on it, takes that card's nearest anchor.
+    // An arrow dropped this close to a card it can go to, or anywhere on it, takes that card's nearest anchor.
     private const double SNAP_DISTANCE = 14;
 
     private Control? _card;
@@ -100,6 +101,8 @@ public partial class StoryCanvasView : UserControl
             ViewModel?.OpenSceneCommand.Execute(scene);
         else if (item is CharacterDto character)
             Page?.CharactersPanel.OpenCharacterCommand.Execute(character);
+        else if (item is ChapterDto chapter)
+            Page?.ChaptersPanel.OpenChapterCommand.Execute(chapter);
     }
 
     // The pointer was taken away mid-drag (another window came up): keep the card where it got to.
@@ -137,7 +140,10 @@ public partial class StoryCanvasView : UserControl
 
         // So that Escape can call it off.
         Focus();
-        this.FindControl<Panel>("Surface")!.Classes.Add("drawing");
+        // The cards the arrow could go to show their anchors.
+        var surface = this.FindControl<Panel>("Surface")!;
+        surface.Classes.Set("toScenes", item is SceneDto or CharacterDto);
+        surface.Classes.Set("toChapters", item is SceneDto or ChapterDto);
         this.FindControl<Avalonia.Controls.Canvas>("Preview")!.Classes.Set("character", item is CharacterDto);
         Mark(_from, true);
 
@@ -167,7 +173,10 @@ public partial class StoryCanvasView : UserControl
 
         this.FindControl<Avalonia.Controls.Shapes.Path>("PreviewLine")!.Data = shape.Line;
         this.FindControl<Avalonia.Controls.Shapes.Path>("PreviewHead")!.Data = shape.Head;
-        this.FindControl<Avalonia.Controls.Canvas>("Preview")!.IsVisible = true;
+        // In the chapters' colour once it is on its way to or from one.
+        var preview = this.FindControl<Avalonia.Controls.Canvas>("Preview")!;
+        preview.Classes.Set("chapter", from.Card is ChapterDto || target?.Card is ChapterDto);
+        preview.IsVisible = true;
     }
 
     private async void OnAnchorReleased(object? sender, PointerReleasedEventArgs e)
@@ -198,13 +207,15 @@ public partial class StoryCanvasView : UserControl
         _from = null;
         _to = null;
 
-        this.FindControl<Panel>("Surface")!.Classes.Remove("drawing");
+        var surface = this.FindControl<Panel>("Surface")!;
+        surface.Classes.Remove("toScenes");
+        surface.Classes.Remove("toChapters");
         this.FindControl<Avalonia.Controls.Canvas>("Preview")!.IsVisible = false;
     }
 
     /// <summary>
-    /// The anchor an arrow from <paramref name="source"/> would land on with the pointer there, if any. Arrows only
-    /// ever end on scenes.
+    /// The anchor an arrow from <paramref name="source"/> would land on with the pointer there, if any. Only cards the
+    /// arrow can go to are considered.
     /// </summary>
     private (ICanvasCard Card, int Anchor)? TargetAt(Point pointer, ICanvasCard source)
     {
@@ -213,7 +224,8 @@ public partial class StoryCanvasView : UserControl
 
         // The card under the pointer, or the nearest within reach; of two on top of each other, the upper one.
         var card = viewModel.Cards
-            .Where(x => (x is SceneDto || x == source) && !x.IsNew && Distance(pointer, x) <= (x == source ? 0 : SNAP_DISTANCE))
+            .Where(x => (x == source || StoryCanvasViewModel.CanJoin(source, x)) && !x.IsNew
+                && Distance(pointer, x) <= (x == source ? 0 : SNAP_DISTANCE))
             .OrderBy(x => Distance(pointer, x))
             .ThenByDescending(x => CardBoard.ContainerFromItem(x)?.ZIndex ?? 0)
             .ThenByDescending(x => viewModel.Cards.IndexOf(x))

@@ -16,7 +16,10 @@ public class StoryService(
     ISceneRepository sceneRepository,
     ISceneLinkRepository linkRepository,
     ICharacterRepository characterRepository,
-    ICharacterLinkRepository characterLinkRepository) : IStoryService
+    ICharacterLinkRepository characterLinkRepository,
+    IChapterRepository chapterRepository,
+    IChapterLinkRepository chapterLinkRepository,
+    ISceneChapterLinkRepository sceneChapterLinkRepository) : IStoryService
 {
     public async Task<List<StoryDto>> GetStories(List<ISendMessage> updateSubscribers)
     {
@@ -81,6 +84,9 @@ public class StoryService(
             linkRepository.ClearCache();
             characterRepository.ClearCache();
             characterLinkRepository.ClearCache();
+            chapterRepository.ClearCache();
+            chapterLinkRepository.ClearCache();
+            sceneChapterLinkRepository.ClearCache();
         }
         catch (Exception ex) when (ex is DbUpdateException or SqliteException)
         {
