@@ -59,6 +59,8 @@ public partial class StoryCanvasViewModel
     {
         if (e.PropertyName == nameof(ChapterDto.Text))
             CountChapters();
+        else if (e.PropertyName == nameof(ChapterDto.IsNew) && sender is ChapterDto { IsNew: false } saved)
+            _ = ShowStartArrow(saved);
     }
 
     private void CountChapters()

@@ -19,6 +19,7 @@ using Cervantes.Services.Characters.Interfaces;
 using Cervantes.Services.Drafts.Dto;
 using Cervantes.Services.Scenes.Dto;
 using Cervantes.Services.Scenes.Interfaces;
+using Cervantes.Services.StartNodes.Interfaces;
 using Cervantes.Services.Support;
 
 namespace Cervantes.App.Sections.Stories.Canvas;
@@ -37,6 +38,7 @@ public partial class StoryCanvasViewModel(
     IChapterService chapterService,
     IChapterLinkService chapterLinkService,
     ISceneChapterLinkService sceneChapterLinkService,
+    IStartNodeService startNodeService,
     DraftsViewModel drafts,
     UnsavedViewModel unsaved)
     : EditPanelViewModelBase<SceneDto, Scene>(parent, notificationManager)
@@ -60,7 +62,7 @@ public partial class StoryCanvasViewModel(
         public ObservableCollection<CharacterDto> Characters { get; } = [];
         public ObservableCollection<ChapterDto> Chapters { get; } = [];
 
-        /// <summary>The scenes, characters and chapters together, which is what is drawn.</summary>
+        /// <summary>The scenes, characters and chapters together with the Start card, which is what is drawn.</summary>
         public ObservableCollection<ICanvasCard> Cards { get; } = [];
 
         public ObservableCollection<ArrowViewModel> Arrows { get; } = [];
@@ -204,6 +206,7 @@ public partial class StoryCanvasViewModel(
         if (!_boards.TryGetValue(draft, out var board))
         {
             var loaded = await Load(draft);
+            await AddStart(loaded, draft.DraftId);
 
             // Another load of the same draft may have finished first.
             if (!_boards.TryGetValue(draft, out board))
@@ -396,6 +399,7 @@ public partial class StoryCanvasViewModel(
 
         var result = card switch
         {
+            StartCard start => await startNodeService.SavePosition(start.DraftId, start.Left, start.Top),
             SceneDto scene => await sceneService.SavePosition(scene),
             CharacterDto character => await characterService.SavePosition(character),
             ChapterDto chapter => await chapterService.SavePosition(chapter),
@@ -407,11 +411,11 @@ public partial class StoryCanvasViewModel(
 
     /// <summary>
     /// Whether an arrow can be drawn that way. It goes from a scene to the scene that follows it, from a character to
-    /// a scene the character is in, from a scene to a chapter the scene is in, or from a chapter to the chapter that
-    /// follows it.
+    /// a scene the character is in, from a scene to a chapter the scene is in, from a chapter to the chapter that
+    /// follows it, or from the Start card to the first chapter.
     /// </summary>
     public static bool CanJoin(ICanvasCard from, ICanvasCard to) => from != to && (from, to) is
-        (SceneDto or CharacterDto, SceneDto) or (SceneDto or ChapterDto, ChapterDto);
+        (SceneDto or CharacterDto, SceneDto) or (SceneDto or ChapterDto or StartCard, ChapterDto);
 
     /// <summary>
     /// Draws an arrow from one card to another, or moves the one already joining them that way. Arrows are stored at
@@ -429,6 +433,11 @@ public partial class StoryCanvasViewModel(
         int? linkId;
         switch (from, to)
         {
+            case (StartCard start, ChapterDto first):
+                // Its arrow goes by the draft it begins.
+                result = await startNodeService.Connect(start.DraftId, fromAnchor, first.ChapterId, toAnchor);
+                linkId = start.DraftId;
+                break;
             case (SceneDto scene, SceneDto next):
                 var (sceneResult, sceneLink) = await sceneLinkService.Connect(scene.SceneId, fromAnchor, next.SceneId, toAnchor);
                 (result, linkId) = (sceneResult, sceneLink?.SceneLinkId);
@@ -455,7 +464,8 @@ public partial class StoryCanvasViewModel(
             return;
         }
 
-        if (list.FirstOrDefault(x => x.From == from && x.To == to) is { } replaced)
+        // The story begins in one place, so a new arrow from Start takes the old one's.
+        if (list.FirstOrDefault(x => x.From == from && (x.To == to || from is StartCard)) is { } replaced)
             Drop(list, replaced);
 
         list.Add(new ArrowViewModel(linkId.Value, from, fromAnchor, to, toAnchor));
@@ -474,6 +484,7 @@ public partial class StoryCanvasViewModel(
 
         var result = (arrow.From, arrow.To) switch
         {
+            (StartCard, _) => await startNodeService.Disconnect(arrow.LinkId),
             (CharacterDto, _) => await characterLinkService.Delete(arrow.LinkId),
             (SceneDto, ChapterDto) => await sceneChapterLinkService.Delete(arrow.LinkId),
             (ChapterDto, _) => await chapterLinkService.Delete(arrow.LinkId),
@@ -553,7 +564,7 @@ public partial class StoryCanvasViewModel(
 
     private void Arrange()
     {
-        IsEmpty = ShownBoard is { Cards.Count: 0 };
+        IsEmpty = ShownBoard is { } shown && shown.Cards.All(x => x is StartCard);
         ShowsTally = ShownBoard is not null;
 
         // Room for every card, and for the arrows that bow out beyond them.

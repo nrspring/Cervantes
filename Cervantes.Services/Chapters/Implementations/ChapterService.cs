@@ -7,6 +7,7 @@ using Cervantes.Data.Implementations;
 using Cervantes.Data.Interfaces;
 using Cervantes.Services.Chapters.Dto;
 using Cervantes.Services.Chapters.Interfaces;
+using Cervantes.Services.StartNodes.Interfaces;
 using Cervantes.Services.Support;
 
 namespace Cervantes.Services.Chapters.Implementations;
@@ -15,6 +16,8 @@ public class ChapterService(
     IChapterRepository chapterRepository,
     IChapterLinkRepository linkRepository,
     ISceneChapterLinkRepository sceneLinkRepository,
+    IStartNodeRepository startNodeRepository,
+    IStartNodeService startNodeService,
     INrsDbContextFactory<CervantesContext> contextFactory,
     IDbSettings dbSettings) : IChapterService
 {
@@ -51,9 +54,14 @@ public class ChapterService(
         entity.CanvasX = item.Left;
         entity.CanvasY = item.Top;
 
+        var isFirstSave = item.IsNew;
         var result = await Store(entity);
         if (!result.Succeeded)
             return result;
+
+        // Before the card is told it is saved: the canvas then looks for the arrow.
+        if (isFirstSave)
+            await startNodeService.ConnectFirstChapter(entity.DraftId, entity.ChapterId, entity.CanvasX, entity.CanvasY);
 
         item.ChapterId = entity.ChapterId;
         item.InsertTimestamp = entity.InsertTimestamp;
@@ -99,6 +107,7 @@ public class ChapterService(
             // The database deleted the chapter's arrows with it, the ones from scenes too.
             linkRepository.ClearCache();
             sceneLinkRepository.ClearCache();
+            startNodeRepository.ClearCache();
         }
         catch (Exception ex) when (ex is DbUpdateException or SqliteException)
         {

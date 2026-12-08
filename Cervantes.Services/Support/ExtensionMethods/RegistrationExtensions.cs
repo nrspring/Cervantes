@@ -13,6 +13,8 @@ using Cervantes.Services.Scenes.Implementations;
 using Cervantes.Services.Scenes.Interfaces;
 using Cervantes.Services.Settings.Implementations;
 using Cervantes.Services.Settings.Interfaces;
+using Cervantes.Services.StartNodes.Implementations;
+using Cervantes.Services.StartNodes.Interfaces;
 using Cervantes.Services.Stories.Implementations;
 using Cervantes.Services.Stories.Interfaces;
 
@@ -34,6 +36,7 @@ public static class RegistrationExtensions
         services.AddScoped<IChapterService, ChapterService>();
         services.AddScoped<IChapterLinkService, ChapterLinkService>();
         services.AddScoped<ISceneChapterLinkService, SceneChapterLinkService>();
+        services.AddScoped<IStartNodeService, StartNodeService>();
         return services;
     }
 }

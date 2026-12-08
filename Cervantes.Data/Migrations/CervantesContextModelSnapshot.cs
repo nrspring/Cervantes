@@ -375,6 +375,53 @@ namespace Cervantes.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Cervantes.Data.Entities.StartNode", b =>
+                {
+                    b.Property<int>("StartNodeId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double>("CanvasX")
+                        .HasColumnType("REAL");
+
+                    b.Property<double>("CanvasY")
+                        .HasColumnType("REAL");
+
+                    b.Property<int?>("ChapterId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("DraftId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("FromAnchor")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("InsertTimestamp")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ToAnchor")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("UpdateTimestamp")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("StartNodeId");
+
+                    b.HasIndex("ChapterId");
+
+                    b.HasIndex("DraftId")
+                        .IsUnique();
+
+                    b.ToTable("StartNodes", t =>
+                        {
+                            t.HasCheckConstraint("CK_StartNodes_FromAnchor", "\"FromAnchor\" >= 0 AND \"FromAnchor\" < 12");
+
+                            t.HasCheckConstraint("CK_StartNodes_Position", "\"CanvasX\" >= 0 AND \"CanvasY\" >= 0");
+
+                            t.HasCheckConstraint("CK_StartNodes_ToAnchor", "\"ToAnchor\" >= 0 AND \"ToAnchor\" < 12");
+                        });
+                });
+
             modelBuilder.Entity("Cervantes.Data.Entities.Story", b =>
                 {
                     b.Property<int>("StoryId")
@@ -525,6 +572,20 @@ namespace Cervantes.Data.Migrations
                     b.HasOne("Cervantes.Data.Entities.Scene", null)
                         .WithMany()
                         .HasForeignKey("ToSceneId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Cervantes.Data.Entities.StartNode", b =>
+                {
+                    b.HasOne("Cervantes.Data.Entities.Chapter", null)
+                        .WithMany()
+                        .HasForeignKey("ChapterId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Cervantes.Data.Entities.Draft", null)
+                        .WithMany()
+                        .HasForeignKey("DraftId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

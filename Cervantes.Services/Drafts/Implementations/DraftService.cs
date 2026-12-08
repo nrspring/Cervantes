@@ -20,6 +20,7 @@ public class DraftService(
     IChapterRepository chapterRepository,
     IChapterLinkRepository chapterLinkRepository,
     ISceneChapterLinkRepository sceneChapterLinkRepository,
+    IStartNodeRepository startNodeRepository,
     INrsDbContextFactory<CervantesContext> contextFactory,
     IDbSettings dbSettings) : IDraftService
 {
@@ -240,6 +241,20 @@ public class DraftService(
                 InsertTimestamp = now
             });
         }
+        // The Start card comes too, its arrow going to the copy of the chapter.
+        if (await context.StartNodes.FirstOrDefaultAsync(x => x.DraftId == sourceDraftId) is { } start)
+        {
+            context.StartNodes.Add(new StartNode
+            {
+                DraftId = draft.DraftId,
+                CanvasX = start.CanvasX,
+                CanvasY = start.CanvasY,
+                ChapterId = start.ChapterId is { } first ? book[first].ChapterId : null,
+                FromAnchor = start.FromAnchor,
+                ToAnchor = start.ToAnchor,
+                InsertTimestamp = now
+            });
+        }
         await context.SaveChangesAsync();
         await transaction.CommitAsync();
 
@@ -272,5 +287,6 @@ public class DraftService(
         chapterRepository.ClearCache();
         chapterLinkRepository.ClearCache();
         sceneChapterLinkRepository.ClearCache();
+        startNodeRepository.ClearCache();
     }
 }

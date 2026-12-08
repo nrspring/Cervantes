@@ -81,6 +81,27 @@
 						</Style>
 					</ItemsControl.Styles>
 					<ItemsControl.DataTemplates>
+						<DataTemplate DataType="canvas:StartCard">
+							<!-- Size matches StoryCanvasViewModel.CARD_WIDTH and CARD_HEIGHT. -->
+							<Panel Classes="Node StartNode" Width="180" Height="56">
+								<Border Classes="CanvasCard StartCard"
+								        PointerPressed="OnCardPressed"
+								        PointerMoved="OnCardMoved"
+								        PointerReleased="OnCardReleased"
+								        PointerCaptureLost="OnCardCaptureLost">
+									<StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center">
+										<Border Classes="StartSeal">
+											<Path Classes="Play" Data="{StaticResource IconStart}" />
+										</Border>
+										<TextBlock Classes="CardTitle" Text="Start" VerticalAlignment="Center" />
+									</StackPanel>
+								</Border>
+								<canvas:AnchorRing PointerPressed="OnAnchorPressed"
+								                   PointerMoved="OnAnchorMoved"
+								                   PointerReleased="OnAnchorReleased"
+								                   PointerCaptureLost="OnAnchorCaptureLost" />
+							</Panel>
+						</DataTemplate>
 						<DataTemplate DataType="sceneDto:SceneDto">
 							<!-- Size matches StoryCanvasViewModel.CARD_WIDTH and CARD_HEIGHT. -->
 							<Panel Classes="Node SceneNode" Width="180" Height="56">

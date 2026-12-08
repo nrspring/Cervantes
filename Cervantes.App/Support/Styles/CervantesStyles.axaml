@@ -90,6 +90,7 @@
 			<StreamGeometry x:Key="IconFeather">M21 3C13.5 3.2 7.6 7.6 6.8 15.4C9.6 10.6 14 6.4 21 3Z M21 3C20.6 8 18.4 11.6 15.2 13.2L17.4 13.4C15.4 15.8 12 17 8 16.6C10.8 11.6 15 7 21 3Z M3 21.4C4.2 19 5.6 17.2 7.4 15.4L8.4 16.4C6.6 18 4.8 19.6 3 21.4Z</StreamGeometry>
 			<!-- A theatre mask: the eyes and the mouth are holes (F0, even-odd). -->
 			<StreamGeometry x:Key="IconMask">F0 M3.5 4.5C6 3.4 9 3 12 3S18 3.4 20.5 4.5C20.8 12.5 17.5 19.8 12 21C6.5 19.8 3.2 12.5 3.5 4.5Z M6.4 9.6C7.6 7.9 9.8 7.9 11 9.6C9.6 10.7 7.8 10.7 6.4 9.6Z M13 9.6C14.2 7.9 16.4 7.9 17.6 9.6C16.2 10.7 14.4 10.7 13 9.6Z M7.8 14C10.4 15.3 13.6 15.3 16.2 14C15.4 18.4 8.6 18.4 7.8 14Z</StreamGeometry>
+			<StreamGeometry x:Key="IconStart">M8 5L19 12L8 19Z</StreamGeometry>
 			<!-- A ribbon bookmark, filled: a chapter's mark. -->
 			<StreamGeometry x:Key="IconBookmark">M6 3H18V21L12 16.5L6 21Z</StreamGeometry>
 			<StreamGeometry x:Key="IconPlus">M12 5V19 M5 12H19</StreamGeometry>
@@ -620,6 +621,40 @@
 	</Style>
 	<Style Selector="Panel.CharacterNode:pointerover Path.Mask, Panel.CharacterNode.target Path.Mask, Border.CharacterCard:focus Path.Mask">
 		<Setter Property="Fill" Value="{StaticResource InkBrush}" />
+	</Style>
+
+	<!-- Where the story begins: a capsule edged and lettered in brass, with its mark in a brass seal. -->
+	<Style Selector="Border.StartCard">
+		<Setter Property="Background" Value="#FF251E14" />
+		<Setter Property="BorderBrush" Value="#99D9A55B" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="CornerRadius" Value="28" />
+	</Style>
+	<Style Selector="Panel.StartNode:pointerover > Border.StartCard, Panel.StartNode.target > Border.StartCard">
+		<Setter Property="Background" Value="{StaticResource RaisedBrush}" />
+		<Setter Property="BorderBrush" Value="{StaticResource BrassBrush}" />
+	</Style>
+	<Style Selector="Border.StartCard TextBlock.CardTitle">
+		<Setter Property="Foreground" Value="{StaticResource BrassBrush}" />
+		<Setter Property="FontSize" Value="16" />
+	</Style>
+	<Style Selector="Border.StartSeal">
+		<Setter Property="Width" Value="28" />
+		<Setter Property="Height" Value="28" />
+		<Setter Property="CornerRadius" Value="14" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+		<Setter Property="Background" Value="{StaticResource SealBrush}" />
+		<Setter Property="BorderBrush" Value="{StaticResource BrassHoverBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
+	</Style>
+	<Style Selector="Path.Play">
+		<Setter Property="Width" Value="9" />
+		<Setter Property="Height" Value="11" />
+		<Setter Property="Stretch" Value="Uniform" />
+		<Setter Property="Margin" Value="2,0,0,0" />
+		<Setter Property="HorizontalAlignment" Value="Center" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+		<Setter Property="Fill" Value="{StaticResource OnBrassBrush}" />
 	</Style>
 
 	<!-- A chapter's card and its bookmark. -->

@@ -17,6 +17,7 @@ using Cervantes.Services.Characters.Interfaces;
 using Cervantes.Services.Drafts.Interfaces;
 using Cervantes.Services.Images.Interfaces;
 using Cervantes.Services.Scenes.Interfaces;
+using Cervantes.Services.StartNodes.Interfaces;
 using Cervantes.Services.Stories.Interfaces;
 
 namespace Cervantes.App.Sections.Stories;
@@ -35,7 +36,8 @@ public partial class StoriesViewModel(
     ICharacterLinkService characterLinkService,
     IChapterService chapterService,
     IChapterLinkService chapterLinkService,
-    ISceneChapterLinkService sceneChapterLinkService) : PageViewModel(mainWindow)
+    ISceneChapterLinkService sceneChapterLinkService,
+    IStartNodeService startNodeService) : PageViewModel(mainWindow)
 {
     /// <summary>A story is open: its canvas has the whole window.</summary>
     [ObservableProperty]
@@ -94,7 +96,7 @@ public partial class StoriesViewModel(
 
         DraftsPanel = new(this, notificationManager, draftService, Unsaved);
         CanvasPanel = new(this, notificationManager, sceneService, sceneLinkService, characterService, characterLinkService,
-            chapterService, chapterLinkService, sceneChapterLinkService, DraftsPanel, Unsaved);
+            chapterService, chapterLinkService, sceneChapterLinkService, startNodeService, DraftsPanel, Unsaved);
         CharactersPanel = new(this, notificationManager, characterService, CanvasPanel);
         ChaptersPanel = new(this, notificationManager, chapterService, CanvasPanel);
         Unsaved.Attach(CatalogPanel, DraftsPanel, CanvasPanel, CharactersPanel, ChaptersPanel);

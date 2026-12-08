@@ -143,7 +143,7 @@ public partial class StoryCanvasView : UserControl
         // The cards the arrow could go to show their anchors.
         var surface = this.FindControl<Panel>("Surface")!;
         surface.Classes.Set("toScenes", item is SceneDto or CharacterDto);
-        surface.Classes.Set("toChapters", item is SceneDto or ChapterDto);
+        surface.Classes.Set("toChapters", item is SceneDto or ChapterDto or StartCard);
         this.FindControl<Avalonia.Controls.Canvas>("Preview")!.Classes.Set("character", item is CharacterDto);
         Mark(_from, true);
 
@@ -175,7 +175,7 @@ public partial class StoryCanvasView : UserControl
         this.FindControl<Avalonia.Controls.Shapes.Path>("PreviewHead")!.Data = shape.Head;
         // In the chapters' colour once it is on its way to or from one.
         var preview = this.FindControl<Avalonia.Controls.Canvas>("Preview")!;
-        preview.Classes.Set("chapter", from.Card is ChapterDto || target?.Card is ChapterDto);
+        preview.Classes.Set("chapter", from.Card is ChapterDto or StartCard || target?.Card is ChapterDto);
         preview.IsVisible = true;
     }
 

@@ -19,6 +19,7 @@ public class CervantesContext(DbContextOptions<CervantesContext> options) : DbCo
     public DbSet<Chapter> Chapters { get; set; }
     public DbSet<ChapterLink> ChapterLinks { get; set; }
     public DbSet<SceneChapterLink> SceneChapterLinks { get; set; }
+    public DbSet<StartNode> StartNodes { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
@@ -163,6 +164,22 @@ public class CervantesContext(DbContextOptions<CervantesContext> options) : DbCo
             {
                 t.HasCheckConstraint("CK_SceneChapterLinks_FromAnchor", Anchor("FromAnchor"));
                 t.HasCheckConstraint("CK_SceneChapterLinks_ToAnchor", Anchor("ToAnchor"));
+            });
+        });
+
+        modelBuilder.Entity<StartNode>(entity =>
+        {
+            entity.HasOne<Draft>().WithMany().HasForeignKey(x => x.DraftId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<Chapter>().WithMany().HasForeignKey(x => x.ChapterId).OnDelete(DeleteBehavior.SetNull);
+
+            // A draft begins in one place.
+            entity.HasIndex(x => x.DraftId).IsUnique();
+
+            entity.ToTable(t =>
+            {
+                t.HasCheckConstraint("CK_StartNodes_Position", "\"CanvasX\" >= 0 AND \"CanvasY\" >= 0");
+                t.HasCheckConstraint("CK_StartNodes_FromAnchor", Anchor("FromAnchor"));
+                t.HasCheckConstraint("CK_StartNodes_ToAnchor", Anchor("ToAnchor"));
             });
         });
     }
