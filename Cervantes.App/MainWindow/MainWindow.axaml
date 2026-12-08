@@ -11,7 +11,8 @@
 		Icon="/Assets/avalonia-logo.ico"
 		Title="Cervantes.App"
 		Background="{StaticResource CanvasBrush}"
-		WindowState="Maximized">
+		WindowState="Maximized"
+		MinWidth="1100">
 	<Grid ColumnDefinitions="Auto,*">
 		<!-- The menu rail. -->
 		<Border Grid.Column="0"

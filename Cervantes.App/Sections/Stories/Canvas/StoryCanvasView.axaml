@@ -46,13 +46,38 @@
 			</Button>
 		</StackPanel>
 
-		<!-- The story menu. -->
-		<Border Grid.Row="0"
-		        Classes="PillMenu"
-		        HorizontalAlignment="Center"
-		        Margin="0,22,0,10"
-		        IsVisible="{Binding EditPanel.CurrentItem, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
-			<StackPanel Orientation="Horizontal" Spacing="4">
+		<!-- Along the top: the story menu in the middle; saving and discarding at the left while anything is unsaved. -->
+		<Grid Grid.Row="0" Margin="16,22,8,10">
+			<Grid.ColumnDefinitions>
+				<!-- Equal sides keep the menu centred; the left one never gets too narrow for the two small pills. -->
+				<ColumnDefinition Width="*" MinWidth="174" />
+				<ColumnDefinition Width="Auto" />
+				<ColumnDefinition Width="*" />
+			</Grid.ColumnDefinitions>
+
+			<!-- For everything unsaved, in this story or another. Hover either to see what. -->
+			<StackPanel Orientation="Horizontal"
+			            Spacing="6"
+			            HorizontalAlignment="Left"
+			            VerticalAlignment="Center"
+			            IsVisible="{Binding Unsaved.HasUnsaved, FallbackValue=False}">
+				<Button x:Name="SaveAll"
+				        Classes="Primary SavePill"
+				        Content="Save all"
+				        ToolTip.Tip="{Binding Unsaved.Hint}"
+				        Command="{Binding Unsaved.SaveAllCommand}" />
+				<Button x:Name="DiscardAll"
+				        Classes="Ghost SavePill"
+				        Content="Discard all"
+				        ToolTip.Tip="{Binding Unsaved.Hint}"
+				        Command="{Binding Unsaved.DiscardAllCommand}" />
+			</StackPanel>
+
+			<!-- The story menu. -->
+			<StackPanel Grid.Column="1"
+			            Orientation="Horizontal"
+			            Spacing="10"
+			            IsVisible="{Binding EditPanel.CurrentItem, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
 				<Button Classes="Pill"
 				        Command="{Binding EditPanel.OpenDetailsCommand}">
 					<StackPanel Orientation="Horizontal" Spacing="8">
@@ -88,31 +113,43 @@
 									<ItemsControl ItemsSource="{Binding DraftsPanel.Drafts}">
 										<ItemsControl.ItemTemplate>
 											<DataTemplate>
-												<Button Classes="MenuRow"
-												        Command="{Binding $parent[UserControl].DataContext.DraftsPanel.ChooseDraftCommand}"
-												        CommandParameter="{Binding .}"
-												        Click="OnDraftMenuClick">
-													<Classes.selected>
-														<MultiBinding Converter="{StaticResource SameObjectConverter}">
-															<Binding Path="." />
-															<Binding Path="$parent[UserControl].DataContext.DraftsPanel.SelectedDraft" />
-														</MultiBinding>
-													</Classes.selected>
-													<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-														<TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" />
-														<Ellipse Grid.Column="1" Classes="StatusDot"
-														         Fill="{StaticResource BrassBrush}"
-														         IsVisible="{Binding HasChanges}" />
-													</Grid>
-												</Button>
+												<Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+													<Button Classes="MenuRow"
+													        Command="{Binding $parent[UserControl].DataContext.DraftsPanel.ChooseDraftCommand}"
+													        CommandParameter="{Binding .}"
+													        Click="OnDraftMenuClick">
+														<Classes.selected>
+															<MultiBinding Converter="{StaticResource SameObjectConverter}">
+																<Binding Path="." />
+																<Binding Path="$parent[UserControl].DataContext.DraftsPanel.SelectedDraft" />
+															</MultiBinding>
+														</Classes.selected>
+														<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+															<TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" />
+															<Ellipse Grid.Column="1" Classes="StatusDot"
+															         Fill="{StaticResource BrassBrush}"
+															         IsVisible="{Binding HasChanges}" />
+														</Grid>
+													</Button>
+													<Button Grid.Column="1"
+													        Classes="IconButton"
+													        ToolTip.Tip="Rename or delete this draft"
+													        Command="{Binding $parent[UserControl].DataContext.DraftsPanel.EditDraftCommand}"
+													        CommandParameter="{Binding .}"
+													        Click="OnDraftMenuClick">
+														<Path Classes="Icon" Width="13" Height="13" Data="{StaticResource IconPencil}" />
+													</Button>
+												</Grid>
 											</DataTemplate>
 										</ItemsControl.ItemTemplate>
 									</ItemsControl>
 								</ScrollViewer>
 								<Border Classes="Hairline" Margin="8,6" />
-								<Button Classes="MenuRow" Content="Edit this draft…"
-								        Command="{Binding DraftsPanel.EditDraftCommand}"
-								        Click="OnDraftMenuClick" />
+								<TextBlock Classes="Caption"
+								           Margin="12,2,12,6"
+								           TextWrapping="Wrap"
+								           Text="Save or discard your changes to switch or add drafts."
+								           IsVisible="{Binding Unsaved.HasUnsaved, FallbackValue=False}" />
 								<Button Classes="MenuRow" Content="New draft…"
 								        Command="{Binding DraftsPanel.NewDraftCommand}"
 								        Click="OnDraftMenuClick" />
@@ -131,7 +168,7 @@
 					</StackPanel>
 				</Button>
 			</StackPanel>
-		</Border>
+		</Grid>
 
 		<TextBlock Grid.Row="1"
 		           Classes="Display"
@@ -146,7 +183,9 @@
 		<ScrollViewer Grid.Row="1"
 		              HorizontalScrollBarVisibility="Auto"
 		              VerticalScrollBarVisibility="Auto">
+			<!-- Not clipped: the board is only resized once a drag ends, and a card carried past its edge must stay in sight. -->
 			<ItemsControl x:Name="Board"
+			              ClipToBounds="False"
 			              HorizontalAlignment="Left"
 			              VerticalAlignment="Top"
 			              Width="{Binding CanvasPanel.BoardWidth}"
@@ -167,15 +206,15 @@
 					<DataTemplate>
 						<!-- Size matches StoryCanvasViewModel.CARD_WIDTH and CARD_HEIGHT. -->
 						<Border Classes="SceneCard"
-						        Width="220"
-						        Height="148"
+						        Width="180"
+						        Height="56"
 						        Focusable="True"
 						        PointerPressed="OnCardPressed"
 						        PointerMoved="OnCardMoved"
 						        PointerReleased="OnCardReleased"
 						        PointerCaptureLost="OnCardCaptureLost"
 						        KeyDown="OnCardKeyDown">
-							<Grid RowDefinitions="Auto,*" RowSpacing="8">
+							<StackPanel Spacing="1" VerticalAlignment="Center">
 								<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
 									<TextBlock Classes="CardTitle"
 									           Text="{Binding DisplayName}"
@@ -189,13 +228,11 @@
 										         IsVisible="{Binding HasErrors}" />
 									</Panel>
 								</Grid>
-								<TextBlock Grid.Row="1"
-								           Classes="Caption"
-								           Text="{Binding Description}"
-								           TextWrapping="Wrap"
-								           MaxLines="5"
+								<TextBlock Classes="Caption"
+								           Text="{Binding Description, Converter={StaticResource OneLineConverter}}"
+								           MaxLines="1"
 								           TextTrimming="CharacterEllipsis" />
-							</Grid>
+							</StackPanel>
 						</Border>
 					</DataTemplate>
 				</ItemsControl.ItemTemplate>

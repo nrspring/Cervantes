@@ -41,6 +41,16 @@ public sealed class InitialConverter : IValueConverter
         throw new NotSupportedException();
 }
 
+/// <summary>Text with its line breaks closed up, so that a single trimmed line shows as much of it as fits.</summary>
+public sealed class OneLineConverter : IValueConverter
+{
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is string text ? string.Join(' ', text.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries)) : null;
+
+    public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}
+
 /// <summary>True when both values are the same object: used to mark the story that is open.</summary>
 public sealed class SameObjectConverter : IMultiValueConverter
 {

@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using NRS.Mvvm.Support.Constants;
 using NRS.Mvvm.ViewModels;
 using Cervantes.App.Support.Constants;
+using Cervantes.App.Support.ExtensionMethods;
 using Cervantes.App.Support.Models;
 using Cervantes.App.Support.Services;
 using Cervantes.Data.Entities;
@@ -57,6 +58,10 @@ public partial class StoryEditViewModel(
     {
         await base.SendMessage(parent, message, data);
 
+        // The open story can also be removed from outside this panel, by "Discard all".
+        if (parent != this && message == MessageConstants.ITEM_DELETED && data == CurrentItem)
+            CurrentItem = null;
+
         // Choosing a story shows its canvas. A story that has never been saved needs its details first.
         if (parent != this && message == MessageConstants.ITEM_SELECTED && data is StoryDto item)
             IsDetailsOpen = item.IsNew;
@@ -79,7 +84,7 @@ public partial class StoryEditViewModel(
                 return;
             }
 
-            NotifySave();
+            NotificationManager.ShowSaved("Story saved", $"“{CurrentItem.Name}” is safe on your shelf.");
             await Parent.SendMessage(this, AppMessageConstants.ITEM_SAVED, CurrentItem);
             IsDetailsOpen = false;
         }

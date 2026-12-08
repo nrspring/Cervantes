@@ -13,6 +13,7 @@
 			<conv:StatusBrushConverter x:Key="StatusBrushConverter" />
 			<conv:InitialConverter x:Key="InitialConverter" />
 			<conv:SameObjectConverter x:Key="SameObjectConverter" />
+			<conv:OneLineConverter x:Key="OneLineConverter" />
 			<conv:SectionIconConverter x:Key="SectionIconConverter" />
 
 			<!-- Surfaces, darkest to lightest. -->
@@ -69,6 +70,10 @@
 			<StreamGeometry x:Key="IconChevronLeft">M14.5 6L8.5 12L14.5 18</StreamGeometry>
 			<StreamGeometry x:Key="IconDraft">M6 3.5H14L18.5 8V20.5H6Z M14 3.5V8H18.5 M9 12.5H15.5 M9 16H15.5</StreamGeometry>
 			<StreamGeometry x:Key="IconChevronDown">M6 9.5L12 15.5L18 9.5</StreamGeometry>
+			<StreamGeometry x:Key="IconPencil">M4 20L5 15.5L15.5 5L19 8.5L8.5 19Z M13.5 7L17 10.5</StreamGeometry>
+			<StreamGeometry x:Key="IconScene">M3.5 5.5H20.5V18.5H3.5Z M3.5 9.5H20.5 M7 13H17 M7 15.8H14</StreamGeometry>
+			<StreamGeometry x:Key="IconCheck">M5 12.5L10 17.5L19 7</StreamGeometry>
+			<StreamGeometry x:Key="IconAlert">M12 5V13.5 M12 18.4V18.6</StreamGeometry>
 			<StreamGeometry x:Key="IconClose">M6 6L18 18 M18 6L6 18</StreamGeometry>
 			<StreamGeometry x:Key="IconDetails">M12 3A9 9 0 1 1 11.99 3 M12 11V16.5 M12 7.6V7.7</StreamGeometry>
 			<StreamGeometry x:Key="IconFolder">M3.5 6.5H9.5L11.5 8.5H20.5V18.5H3.5Z</StreamGeometry>
@@ -305,26 +310,38 @@
 
 	<!-- ───────────── The story menu ───────────── -->
 
-	<!-- A floating capsule that holds Pill buttons. -->
-	<Style Selector="Border.PillMenu">
-		<Setter Property="Background" Value="{StaticResource PaperBrush}" />
-		<Setter Property="BorderBrush" Value="{StaticResource StrongHairlineBrush}" />
-		<Setter Property="BorderThickness" Value="1" />
-		<Setter Property="CornerRadius" Value="26" />
-		<Setter Property="Padding" Value="5" />
-		<Setter Property="BoxShadow" Value="0 10 28 0 #73000000" />
-	</Style>
+	<!-- Each action is its own floating pill-shaped button. -->
 	<Style Selector="Button.Pill">
-		<Setter Property="CornerRadius" Value="20" />
-		<Setter Property="Padding" Value="18,9" />
+		<Setter Property="CornerRadius" Value="22" />
+		<Setter Property="Padding" Value="20,11" />
+		<Setter Property="Background" Value="{StaticResource PaperBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="BorderBrush" Value="{StaticResource StrongHairlineBrush}" />
 		<Setter Property="Foreground" Value="{StaticResource BodyTextBrush}" />
+		<!-- Otherwise the shadow is cut off square at the button's edges. -->
+		<Setter Property="ClipToBounds" Value="False" />
+	</Style>
+	<Style Selector="Button.Pill /template/ Border#Face">
+		<Setter Property="BoxShadow" Value="0 8 22 0 #73000000" />
 	</Style>
 	<Style Selector="Button.Pill:pointerover">
-		<Setter Property="Background" Value="{StaticResource BrassTintBrush}" />
+		<Setter Property="Background" Value="{StaticResource RaisedBrush}" />
+		<Setter Property="BorderBrush" Value="{StaticResource BrassBrush}" />
 		<Setter Property="Foreground" Value="{StaticResource BrassBrush}" />
 	</Style>
 	<Style Selector="Button.Pill:pressed">
-		<Setter Property="Background" Value="{StaticResource RaisedBrush}" />
+		<Setter Property="Background" Value="{StaticResource HoverBrush}" />
+	</Style>
+	<Style Selector="Button.Pill:disabled">
+		<Setter Property="BorderBrush" Value="{StaticResource HairlineBrush}" />
+		<Setter Property="Foreground" Value="{StaticResource FaintTextBrush}" />
+	</Style>
+
+	<!-- The small pills for saving or discarding everything. Used with Primary or Ghost. -->
+	<Style Selector="Button.SavePill">
+		<Setter Property="CornerRadius" Value="14" />
+		<Setter Property="Padding" Value="12,5" />
+		<Setter Property="FontSize" Value="12" />
 	</Style>
 
 	<!-- A menu dropped from a pill: FlyoutPresenter.Menu holding MenuRow buttons. -->
@@ -347,6 +364,9 @@
 		<Setter Property="Background" Value="{StaticResource HoverBrush}" />
 		<Setter Property="Foreground" Value="{StaticResource StrongTextBrush}" />
 	</Style>
+	<Style Selector="Button.MenuRow:disabled">
+		<Setter Property="Foreground" Value="{StaticResource FaintTextBrush}" />
+	</Style>
 	<Style Selector="Button.MenuRow.selected">
 		<Setter Property="Background" Value="{StaticResource BrassTintBrush}" />
 		<Setter Property="Foreground" Value="{StaticResource BrassBrush}" />
@@ -359,10 +379,17 @@
 		<Setter Property="Background" Value="{StaticResource PaperBrush}" />
 		<Setter Property="BorderBrush" Value="{StaticResource StrongHairlineBrush}" />
 		<Setter Property="BorderThickness" Value="1,3,1,1" />
-		<Setter Property="CornerRadius" Value="10" />
-		<Setter Property="Padding" Value="16,12" />
-		<Setter Property="BoxShadow" Value="0 8 20 0 #66000000" />
+		<Setter Property="CornerRadius" Value="8" />
+		<Setter Property="Padding" Value="11,4" />
+		<Setter Property="BoxShadow" Value="0 4 12 0 #66000000" />
 		<Setter Property="Cursor" Value="Hand" />
+	</Style>
+	<Style Selector="Border.SceneCard TextBlock.CardTitle">
+		<Setter Property="FontSize" Value="14" />
+	</Style>
+	<Style Selector="Border.SceneCard TextBlock.Caption">
+		<Setter Property="FontSize" Value="11" />
+		<Setter Property="LineHeight" Value="16" />
 	</Style>
 	<Style Selector="Border.SceneCard:pointerover, Border.SceneCard:focus">
 		<Setter Property="Background" Value="{StaticResource RaisedBrush}" />
@@ -498,6 +525,402 @@
 		<Setter Property="HorizontalAlignment" Value="Center" />
 		<Setter Property="VerticalAlignment" Value="Center" />
 		<Setter Property="Opacity" Value="0.9" />
+	</Style>
+
+	<!-- ───────────── Windows over the page ───────────── -->
+
+	<!-- The page behind a window, dimmed most at the edges, like lamplight falling away. It fades in. -->
+	<Style Selector="Border.Backdrop">
+		<Setter Property="Background">
+			<RadialGradientBrush Center="50%,45%" GradientOrigin="50%,45%" RadiusX="80%" RadiusY="80%">
+				<GradientStop Offset="0" Color="#B3120E0A" />
+				<GradientStop Offset="1" Color="#F2050403" />
+			</RadialGradientBrush>
+		</Setter>
+	</Style>
+	<Style Selector="Border.Backdrop[IsVisible=True]">
+		<Style.Animations>
+			<Animation Duration="0:0:0.2" FillMode="Forward" Easing="CubicEaseOut">
+				<KeyFrame Cue="0%">
+					<Setter Property="Opacity" Value="0" />
+				</KeyFrame>
+				<KeyFrame Cue="100%">
+					<Setter Property="Opacity" Value="1" />
+				</KeyFrame>
+			</Animation>
+		</Style.Animations>
+	</Style>
+
+	<!-- The window: lit along its top edge in brass, deep shadow beneath, and it rises into place (on the
+	     TranslateTransform each window is given). -->
+	<Style Selector="Border.Modal">
+		<Setter Property="CornerRadius" Value="20" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="Background" Value="#FF1D1813" />
+		<Setter Property="BorderBrush">
+			<LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+				<GradientStop Offset="0" Color="#A6D9A55B" />
+				<GradientStop Offset="0.3" Color="#40D9A55B" />
+				<GradientStop Offset="1" Color="#FF2A231B" />
+			</LinearGradientBrush>
+		</Setter>
+		<Setter Property="BoxShadow" Value="0 32 90 0 #D9000000, 0 0 70 0 #1FD9A55B" />
+		<Setter Property="Margin" Value="32" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+		<Setter Property="KeyboardNavigation.TabNavigation" Value="Cycle" />
+	</Style>
+	<Style Selector="Border.Backdrop[IsVisible=True] > Border.Modal">
+		<Style.Animations>
+			<Animation Duration="0:0:0.34" FillMode="Forward" Easing="QuinticEaseOut">
+				<KeyFrame Cue="0%">
+					<Setter Property="Opacity" Value="0" />
+					<Setter Property="TranslateTransform.Y" Value="28" />
+				</KeyFrame>
+				<KeyFrame Cue="100%">
+					<Setter Property="Opacity" Value="1" />
+					<Setter Property="TranslateTransform.Y" Value="0" />
+				</KeyFrame>
+			</Animation>
+		</Style.Animations>
+	</Style>
+	<!-- Inside the edge: the window's paper, rounded so the glow does not spill past the corners. -->
+	<Style Selector="Border.ModalSurface">
+		<Setter Property="CornerRadius" Value="19" />
+		<Setter Property="ClipToBounds" Value="True" />
+		<Setter Property="Background">
+			<LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+				<GradientStop Offset="0" Color="#FF272019" />
+				<GradientStop Offset="0.45" Color="#FF1E1A15" />
+				<GradientStop Offset="1" Color="#FF191510" />
+			</LinearGradientBrush>
+		</Setter>
+	</Style>
+	<!-- Lamplight falling on the window from above. -->
+	<Style Selector="Border.ModalGlow">
+		<Setter Property="IsHitTestVisible" Value="False" />
+		<Setter Property="Height" Value="280" />
+		<Setter Property="VerticalAlignment" Value="Top" />
+		<Setter Property="Background">
+			<RadialGradientBrush Center="16%,0%" GradientOrigin="16%,0%" RadiusX="75%" RadiusY="100%">
+				<GradientStop Offset="0" Color="#33D9A55B" />
+				<GradientStop Offset="1" Color="#00D9A55B" />
+			</RadialGradientBrush>
+		</Setter>
+	</Style>
+	<Style Selector="Border.ModalFooter">
+		<Setter Property="Background" Value="#40000000" />
+		<Setter Property="BorderBrush" Value="{StaticResource HairlineBrush}" />
+		<Setter Property="BorderThickness" Value="0,1,0,0" />
+		<Setter Property="Padding" Value="28,14,22,16" />
+	</Style>
+
+	<!-- A window's mark: a brass tile with its icon pressed in. -->
+	<Style Selector="Border.Emblem">
+		<Setter Property="Width" Value="46" />
+		<Setter Property="Height" Value="46" />
+		<Setter Property="CornerRadius" Value="13" />
+		<Setter Property="Background" Value="{StaticResource SealBrush}" />
+		<Setter Property="BoxShadow" Value="0 8 22 0 #59B07A35, inset 0 1 0 0 #66FFF1D6" />
+	</Style>
+	<Style Selector="Border.Emblem > Path.Icon">
+		<Setter Property="Width" Value="22" />
+		<Setter Property="Height" Value="22" />
+		<Setter Property="StrokeThickness" Value="1.8" />
+		<Setter Property="Stroke" Value="{StaticResource OnBrassBrush}" />
+	</Style>
+	<!-- Where the window's subject lives: "The Lantern Keeper · Draft 2". -->
+	<Style Selector="TextBlock.Breadcrumb">
+		<Setter Property="FontSize" Value="11.5" />
+		<Setter Property="FontWeight" Value="SemiBold" />
+		<Setter Property="LetterSpacing" Value="0.6" />
+		<Setter Property="Foreground" Value="{StaticResource BrassBrush}" />
+		<Setter Property="TextTrimming" Value="CharacterEllipsis" />
+	</Style>
+	<Style Selector="TextBlock.ModalTitle">
+		<Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+		<Setter Property="FontSize" Value="23" />
+		<Setter Property="Foreground" Value="{StaticResource StrongTextBrush}" />
+	</Style>
+
+	<!-- The main action, glowing faintly while there is something to do. -->
+	<Style Selector="Button.Primary.Glow:not(:disabled) /template/ Border#Face">
+		<Setter Property="BoxShadow" Value="0 6 22 0 #66D9A55B, inset 0 1 0 0 #59FFF1D6" />
+	</Style>
+
+	<!--
+		An index card: a heading above a terracotta rule, the writing on faint brass lines below. The lines are
+		28 apart, the writing's LineHeight; they start at the writing's top padding (14) and sit just under each line
+		of text. The lines begin a little below the rule (Margin), so none runs right under it.
+	-->
+	<Style Selector="Border.IndexCard">
+		<Setter Property="CornerRadius" Value="12" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="BorderBrush" Value="#FF3A3128" />
+		<Setter Property="Background">
+			<LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+				<GradientStop Offset="0" Color="#FF2B241C" />
+				<GradientStop Offset="1" Color="#FF231E17" />
+			</LinearGradientBrush>
+		</Setter>
+		<Setter Property="BoxShadow" Value="0 14 34 0 #80000000" />
+		<Setter Property="ClipToBounds" Value="True" />
+		<Setter Property="Transitions">
+			<Transitions>
+				<BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+			</Transitions>
+		</Setter>
+	</Style>
+	<Style Selector="Border.IndexCard:focus-within">
+		<Setter Property="BorderBrush" Value="#99D9A55B" />
+	</Style>
+	<!-- Cards beneath a card: a draft is a stack of them. -->
+	<Style Selector="Border.CardBeneath">
+		<Setter Property="CornerRadius" Value="12" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="BorderBrush" Value="#FF332B22" />
+		<Setter Property="Background" Value="#FF1F1A14" />
+		<Setter Property="BoxShadow" Value="0 8 20 0 #66000000" />
+	</Style>
+	<Style Selector="Border.HeadRule">
+		<Setter Property="Height" Value="2" />
+		<Setter Property="Background" Value="#B3E07A62" />
+	</Style>
+	<Style Selector="Border.Rules">
+		<Setter Property="IsHitTestVisible" Value="False" />
+		<Setter Property="Margin" Value="0,20,0,0" />
+		<Setter Property="Background">
+			<DrawingBrush TileMode="Tile" Stretch="None" AlignmentX="Left" AlignmentY="Top" DestinationRect="0,-6,16,28">
+				<DrawingBrush.Drawing>
+					<DrawingGroup>
+						<GeometryDrawing Brush="Transparent">
+							<GeometryDrawing.Geometry>
+								<RectangleGeometry Rect="0,0,16,28" />
+							</GeometryDrawing.Geometry>
+						</GeometryDrawing>
+						<GeometryDrawing Brush="#2ED9A55B">
+							<GeometryDrawing.Geometry>
+								<RectangleGeometry Rect="0,23,16,1" />
+							</GeometryDrawing.Geometry>
+						</GeometryDrawing>
+					</DrawingGroup>
+				</DrawingBrush.Drawing>
+			</DrawingBrush>
+		</Setter>
+	</Style>
+	<!-- The card's heading, written above the rule. -->
+	<Style Selector="TextBox.TitleInput.OnCard">
+		<Setter Property="FontSize" Value="30" />
+		<Setter Property="Margin" Value="24,18,24,12" />
+	</Style>
+	<!-- The writing on the lines. -->
+	<Style Selector="TextBox.OnRules">
+		<Setter Property="FontFamily" Value="{StaticResource WritingFont}" />
+		<Setter Property="FontSize" Value="16" />
+		<Setter Property="LineHeight" Value="28" />
+		<Setter Property="Foreground" Value="{StaticResource BodyTextBrush}" />
+		<Setter Property="PlaceholderForeground" Value="{StaticResource FaintTextBrush}" />
+		<Setter Property="Background" Value="Transparent" />
+		<Setter Property="BorderThickness" Value="0" />
+		<Setter Property="Padding" Value="24,14,24,14" />
+		<Setter Property="MinHeight" Value="0" />
+		<Setter Property="AcceptsReturn" Value="True" />
+		<Setter Property="TextWrapping" Value="Wrap" />
+		<Setter Property="VerticalContentAlignment" Value="Top" />
+	</Style>
+	<Style Selector="TextBox.OnRules:pointerover /template/ Border#PART_BorderElement, TextBox.OnRules:focus /template/ Border#PART_BorderElement">
+		<Setter Property="Background" Value="Transparent" />
+		<Setter Property="BorderThickness" Value="0" />
+	</Style>
+
+	<!-- Choosing a draft by name: a row of pills, the chosen one lit in brass. -->
+	<Style Selector="ListBox.DraftPicker">
+		<Setter Property="Background" Value="Transparent" />
+		<Setter Property="BorderThickness" Value="0" />
+		<Setter Property="Padding" Value="0" />
+		<Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+		<Setter Property="ItemsPanel">
+			<ItemsPanelTemplate>
+				<WrapPanel Orientation="Horizontal" />
+			</ItemsPanelTemplate>
+		</Setter>
+	</Style>
+	<Style Selector="ListBox.DraftPicker ListBoxItem">
+		<Setter Property="Margin" Value="0,0,8,8" />
+		<Setter Property="Padding" Value="0" />
+		<Setter Property="Cursor" Value="Hand" />
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Border Name="Pill"
+				        CornerRadius="18"
+				        BorderThickness="1"
+				        BorderBrush="{StaticResource StrongHairlineBrush}"
+				        Padding="12,7,16,7">
+					<Border.Transitions>
+						<Transitions>
+							<BrushTransition Property="Background" Duration="0:0:0.12" />
+							<BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+						</Transitions>
+					</Border.Transitions>
+					<StackPanel Orientation="Horizontal" Spacing="8">
+						<Path Name="Mark" Classes="Icon" Width="14" Height="14" Stroke="{StaticResource FaintTextBrush}" Data="{StaticResource IconDraft}" />
+						<TextBlock Name="Label"
+						           Text="{Binding DisplayName}"
+						           FontSize="13"
+						           MaxWidth="200"
+						           TextTrimming="CharacterEllipsis"
+						           Foreground="{StaticResource MutedTextBrush}" />
+					</StackPanel>
+				</Border>
+			</ControlTemplate>
+		</Setter>
+	</Style>
+	<Style Selector="ListBox.DraftPicker ListBoxItem:pointerover /template/ Border#Pill">
+		<Setter Property="Background" Value="{StaticResource HoverBrush}" />
+	</Style>
+	<Style Selector="ListBox.DraftPicker ListBoxItem:pointerover /template/ TextBlock#Label">
+		<Setter Property="Foreground" Value="{StaticResource StrongTextBrush}" />
+	</Style>
+	<Style Selector="ListBox.DraftPicker ListBoxItem:selected /template/ Border#Pill">
+		<Setter Property="Background" Value="{StaticResource BrassTintBrush}" />
+		<Setter Property="BorderBrush" Value="{StaticResource BrassBrush}" />
+	</Style>
+	<Style Selector="ListBox.DraftPicker ListBoxItem:selected /template/ TextBlock#Label">
+		<Setter Property="Foreground" Value="{StaticResource StrongTextBrush}" />
+	</Style>
+	<Style Selector="ListBox.DraftPicker ListBoxItem:selected /template/ Path#Mark">
+		<Setter Property="Stroke" Value="{StaticResource BrassBrush}" />
+	</Style>
+
+	<!-- ───────────── Messages in the corner ───────────── -->
+
+	<!--
+		A small lit card: a seal with a tick (or a terracotta one with a mark for a warning), the title in serif, and a
+		brass thread along the bottom that runs out as the message's time does. PART_LayoutTransformControl is kept
+		for the theme's closing animation.
+	-->
+	<Style Selector="NotificationCard">
+		<Setter Property="Width" Value="384" />
+		<Setter Property="Template">
+			<ControlTemplate>
+				<LayoutTransformControl Name="PART_LayoutTransformControl" UseRenderTransform="True">
+					<Border Name="Card"
+					        Margin="12,8,18,14"
+					        CornerRadius="16"
+					        BorderThickness="1"
+					        Background="#FF211B15"
+					        BoxShadow="0 18 46 0 #C7000000, 0 0 44 0 #1AD9A55B">
+						<Border.RenderTransform>
+							<TranslateTransform />
+						</Border.RenderTransform>
+						<Border.BorderBrush>
+							<LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+								<GradientStop Offset="0" Color="#99D9A55B" />
+								<GradientStop Offset="1" Color="#FF2E261D" />
+							</LinearGradientBrush>
+						</Border.BorderBrush>
+						<Border CornerRadius="15" ClipToBounds="True">
+							<Grid RowDefinitions="*,Auto">
+								<Border Grid.RowSpan="2" IsHitTestVisible="False">
+									<Border.Background>
+										<RadialGradientBrush Center="8%,30%" GradientOrigin="8%,30%" RadiusX="55%" RadiusY="130%">
+											<GradientStop Offset="0" Color="#26D9A55B" />
+											<GradientStop Offset="1" Color="#00D9A55B" />
+										</RadialGradientBrush>
+									</Border.Background>
+								</Border>
+								<Grid ColumnDefinitions="Auto,*" ColumnSpacing="14" Margin="16,15,20,15">
+									<Border Name="Seal"
+									        Width="36" Height="36"
+									        CornerRadius="18"
+									        VerticalAlignment="Top"
+									        Background="{StaticResource SealBrush}"
+									        BoxShadow="0 4 14 0 #66B07A35, inset 0 1 0 0 #66FFF1D6">
+										<Path Name="Mark"
+										      Classes="Icon"
+										      Width="16" Height="16"
+										      StrokeThickness="2.2"
+										      Stroke="{StaticResource OnBrassBrush}"
+										      Data="{StaticResource IconCheck}" />
+									</Border>
+									<StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+										<TextBlock Text="{Binding Content.Title, RelativeSource={RelativeSource TemplatedParent}}"
+										           FontFamily="{StaticResource SubheadingFont}"
+										           FontSize="16.5"
+										           Foreground="{StaticResource StrongTextBrush}"
+										           TextWrapping="Wrap" />
+										<TextBlock Text="{Binding Content.Message, RelativeSource={RelativeSource TemplatedParent}}"
+										           FontSize="12.5"
+										           LineHeight="18"
+										           Foreground="{StaticResource MutedTextBrush}"
+										           TextWrapping="Wrap"
+										           IsVisible="{Binding $self.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+									</StackPanel>
+								</Grid>
+								<Border Name="Thread"
+								        Grid.Row="1"
+								        Height="2"
+								        RenderTransformOrigin="0%,50%">
+									<Border.RenderTransform>
+										<ScaleTransform />
+									</Border.RenderTransform>
+									<Border.Background>
+										<LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+											<GradientStop Offset="0" Color="#FFEBC27F" />
+											<GradientStop Offset="1" Color="#FFB07A35" />
+										</LinearGradientBrush>
+									</Border.Background>
+								</Border>
+							</Grid>
+						</Border>
+					</Border>
+				</LayoutTransformControl>
+			</ControlTemplate>
+		</Setter>
+	</Style>
+	<Style Selector="NotificationCard /template/ Border#Card">
+		<Style.Animations>
+			<Animation Duration="0:0:0.42" FillMode="Forward" Easing="QuinticEaseOut">
+				<KeyFrame Cue="0%">
+					<Setter Property="Opacity" Value="0" />
+					<Setter Property="TranslateTransform.X" Value="40" />
+				</KeyFrame>
+				<KeyFrame Cue="100%">
+					<Setter Property="Opacity" Value="1" />
+					<Setter Property="TranslateTransform.X" Value="0" />
+				</KeyFrame>
+			</Animation>
+		</Style.Animations>
+	</Style>
+	<!-- Matches the notifications' default lifetime of five seconds. -->
+	<Style Selector="NotificationCard /template/ Border#Thread">
+		<Style.Animations>
+			<Animation Duration="0:0:5" FillMode="Forward">
+				<KeyFrame Cue="0%">
+					<Setter Property="ScaleTransform.ScaleX" Value="1" />
+				</KeyFrame>
+				<KeyFrame Cue="100%">
+					<Setter Property="ScaleTransform.ScaleX" Value="0" />
+				</KeyFrame>
+			</Animation>
+		</Style.Animations>
+	</Style>
+	<Style Selector="NotificationCard:warning /template/ Border#Seal, NotificationCard:error /template/ Border#Seal">
+		<Setter Property="Background" Value="{StaticResource TerracottaBrush}" />
+		<Setter Property="BoxShadow" Value="0 4 14 0 #66E07A62, inset 0 1 0 0 #66FFE3DA" />
+	</Style>
+	<!-- The mark is a straight line, which cannot be stretched to fit: it is drawn at its own 24 by 24 size. -->
+	<Style Selector="NotificationCard:warning /template/ Path#Mark, NotificationCard:error /template/ Path#Mark">
+		<Setter Property="Data" Value="{StaticResource IconAlert}" />
+		<Setter Property="Stretch" Value="None" />
+		<Setter Property="Width" Value="24" />
+		<Setter Property="Height" Value="24" />
+		<Setter Property="StrokeThickness" Value="2.6" />
+	</Style>
+	<Style Selector="NotificationCard:warning /template/ Border#Thread, NotificationCard:error /template/ Border#Thread">
+		<Setter Property="Background" Value="{StaticResource TerracottaBrush}" />
+	</Style>
+	<Style Selector="NotificationCard:information /template/ Path#Mark">
+		<Setter Property="Data" Value="{StaticResource IconDetails}" />
 	</Style>
 
 	<!-- ───────────── Status ───────────── -->

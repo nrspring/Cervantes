@@ -27,52 +27,103 @@
 		<Border x:Name="DetailsBackdrop"
 		        Grid.ColumnSpan="2"
 		        ZIndex="5"
-		        Background="#CC0B0907"
+		        Classes="Backdrop"
+		        IsEnabled="{Binding !Unsaved.IsAsking, FallbackValue=True}"
 		        IsVisible="{Binding EditPanel.IsDetailsOpen, FallbackValue=False}">
-			<!-- Tab stays inside the window while it is up. -->
-			<Border Classes="Card"
-			        Padding="0"
-			        CornerRadius="18"
-			        BoxShadow="0 24 64 0 #99000000"
-			        MaxWidth="900"
-			        Margin="32"
-			        VerticalAlignment="Center"
-			        KeyboardNavigation.TabNavigation="Cycle">
-				<edit:StoryEditView x:Name="Details" DataContext="{Binding EditPanel}" />
+			<!-- Tab stays inside the window while it is up (Border.Modal). -->
+			<Border Classes="Modal" MaxWidth="900">
+				<Border.RenderTransform>
+					<TranslateTransform />
+				</Border.RenderTransform>
+				<Border Classes="ModalSurface">
+					<Panel>
+						<Border Classes="ModalGlow" />
+						<edit:StoryEditView x:Name="Details" DataContext="{Binding EditPanel}" />
+					</Panel>
+				</Border>
 			</Border>
 		</Border>
 
 		<Border x:Name="DraftBackdrop"
 		        Grid.ColumnSpan="2"
 		        ZIndex="5"
-		        Background="#CC0B0907"
+		        Classes="Backdrop"
+		        IsEnabled="{Binding !Unsaved.IsAsking, FallbackValue=True}"
 		        IsVisible="{Binding DraftsPanel.CurrentItem, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
-			<Border Classes="Card"
-			        Padding="0"
-			        CornerRadius="18"
-			        BoxShadow="0 24 64 0 #99000000"
-			        MaxWidth="600"
-			        Margin="32"
-			        VerticalAlignment="Center"
-			        KeyboardNavigation.TabNavigation="Cycle">
-				<drafts:DraftEditView x:Name="Draft" DataContext="{Binding DraftsPanel}" />
+			<!-- Tab stays inside the window while it is up (Border.Modal). -->
+			<Border Classes="Modal" MaxWidth="600">
+				<Border.RenderTransform>
+					<TranslateTransform />
+				</Border.RenderTransform>
+				<Border Classes="ModalSurface">
+					<Panel>
+						<Border Classes="ModalGlow" />
+						<drafts:DraftEditView x:Name="Draft" DataContext="{Binding DraftsPanel}" />
+					</Panel>
+				</Border>
 			</Border>
 		</Border>
 
 		<Border x:Name="SceneBackdrop"
 		        Grid.ColumnSpan="2"
 		        ZIndex="5"
-		        Background="#CC0B0907"
+		        Classes="Backdrop"
+		        IsEnabled="{Binding !Unsaved.IsAsking, FallbackValue=True}"
 		        IsVisible="{Binding CanvasPanel.CurrentItem, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
-			<Border Classes="Card"
-			        Padding="0"
-			        CornerRadius="18"
-			        BoxShadow="0 24 64 0 #99000000"
-			        MaxWidth="640"
-			        Margin="32"
-			        VerticalAlignment="Center"
-			        KeyboardNavigation.TabNavigation="Cycle">
-				<scenes:SceneEditView x:Name="Scene" DataContext="{Binding CanvasPanel}" />
+			<!-- Tab stays inside the window while it is up (Border.Modal). -->
+			<Border Classes="Modal" MaxWidth="640">
+				<Border.RenderTransform>
+					<TranslateTransform />
+				</Border.RenderTransform>
+				<Border Classes="ModalSurface">
+					<Panel>
+						<Border Classes="ModalGlow" />
+						<scenes:SceneEditView x:Name="Scene" DataContext="{Binding CanvasPanel}" />
+					</Panel>
+				</Border>
+			</Border>
+		</Border>
+
+		<!-- Asked before unsaved changes are left behind or lost. Above the other windows: any of them can be up. -->
+		<Border x:Name="AskBackdrop"
+		        Grid.ColumnSpan="2"
+		        ZIndex="6"
+		        Classes="Backdrop"
+		        IsVisible="{Binding Unsaved.IsAsking, FallbackValue=False}">
+			<!-- Tab stays inside the window while it is up (Border.Modal). -->
+			<Border Classes="Modal" MaxWidth="520">
+				<Border.RenderTransform>
+					<TranslateTransform />
+				</Border.RenderTransform>
+				<Border Classes="ModalSurface">
+					<Panel>
+						<Border Classes="ModalGlow" />
+						<Border Padding="32,26,24,22">
+							<StackPanel Spacing="16">
+								<TextBlock Classes="Overline" Text="UNSAVED CHANGES" />
+								<TextBlock Classes="Body" TextWrapping="Wrap" Text="{Binding Unsaved.Question}" />
+								<WrapPanel HorizontalAlignment="Right">
+									<Button x:Name="AskCancel"
+									        Classes="Quiet"
+									        Margin="0,6,10,0"
+									        Content="Cancel"
+									        Command="{Binding Unsaved.AnswerCancelCommand}" />
+									<Button Classes.Ghost="{Binding !Unsaved.SkipLoses}"
+									        Classes.DangerQuiet="{Binding Unsaved.SkipLoses}"
+									        Margin="0,6,10,0"
+									        Content="{Binding Unsaved.SkipLabel}"
+									        Command="{Binding Unsaved.AnswerSkipCommand}" />
+									<Button x:Name="AskSave"
+									        Classes="Primary"
+									        Margin="0,6,0,0"
+									        Content="{Binding Unsaved.SaveLabel}"
+									        IsVisible="{Binding Unsaved.SaveLabel, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue=False}"
+									        Command="{Binding Unsaved.AnswerSaveCommand}" />
+								</WrapPanel>
+							</StackPanel>
+						</Border>
+					</Panel>
+				</Border>
 			</Border>
 		</Border>
 

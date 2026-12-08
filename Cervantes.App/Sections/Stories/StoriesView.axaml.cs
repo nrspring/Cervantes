@@ -1,6 +1,7 @@
 using System.Windows.Input;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Cervantes.App.Sections.Stories.Drafts;
 using Cervantes.App.Sections.Stories.Edit;
@@ -21,6 +22,20 @@ public partial class StoriesView : UserControl
         Wire("DetailsBackdrop", details.FocusTitle, page => page.EditPanel.CloseDetailsCommand);
         Wire("DraftBackdrop", draft.FocusName, page => page.DraftsPanel.DismissDraftCommand);
         Wire("SceneBackdrop", scene.FocusName, page => page.CanvasPanel.CloseSceneCommand);
+
+        var save = this.FindControl<Button>("AskSave")!;
+        var cancel = this.FindControl<Button>("AskCancel")!;
+        Wire("AskBackdrop", () => (save.IsVisible ? save : cancel).Focus(), page => page.Unsaved.AnswerCancelCommand);
+
+        // Escape answers the question only. Taken on the way down, so no window beneath also closes.
+        AddHandler(KeyDownEvent, (_, e) =>
+        {
+            if (e.Key == Key.Escape && DataContext is StoriesViewModel { Unsaved.IsAsking: true } page)
+            {
+                page.Unsaved.AnswerCancelCommand.Execute(null);
+                e.Handled = true;
+            }
+        }, RoutingStrategies.Tunnel);
     }
 
     /// <summary>What each window over the page does: takes the cursor when it opens, closes on a click outside it.</summary>

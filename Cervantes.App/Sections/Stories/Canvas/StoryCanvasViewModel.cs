@@ -5,7 +5,9 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NRS.Mvvm.Support.Constants;
 using NRS.Mvvm.ViewModels;
+using Cervantes.App.Sections.Stories.Unsaved;
 using Cervantes.App.Support.Constants;
+using Cervantes.App.Support.ExtensionMethods;
 using Cervantes.Data.Entities;
 using Cervantes.Services.Drafts.Dto;
 using Cervantes.Services.Scenes.Dto;
@@ -19,13 +21,14 @@ namespace Cervantes.App.Sections.Stories.Canvas;
 public partial class StoryCanvasViewModel(
     PageViewModel parent,
     INotificationManager notificationManager,
-    ISceneService sceneService)
+    ISceneService sceneService,
+    UnsavedViewModel unsaved)
     : EditPanelViewModelBase<SceneDto, Scene>(parent, notificationManager)
 {
-    public const double CARD_WIDTH = 220;
-    public const double CARD_HEIGHT = 148;
+    public const double CARD_WIDTH = 180;
+    public const double CARD_HEIGHT = 56;
     private const double GAP = 24;
-    private const int NEW_CARD_COLUMNS = 3;
+    private const int NEW_CARD_COLUMNS = 4;
 
     // Kept per draft, like the stories in the library, so unsaved changes survive looking elsewhere.
     private readonly Dictionary<DraftDto, ObservableCollection<SceneDto>> _scenesByDraft = [];
@@ -95,7 +98,10 @@ public partial class StoryCanvasViewModel(
 
             // Another load of the same draft may have finished first.
             if (!_scenesByDraft.TryGetValue(draft, out list))
+            {
                 _scenesByDraft[draft] = list = new(loaded);
+                unsaved.Watch(list);
+            }
         }
 
         // Another draft may have been chosen while this one was loading.
@@ -103,6 +109,22 @@ public partial class StoryCanvasViewModel(
             return;
 
         Scenes = list;
+        Arrange();
+    }
+
+    /// <summary>The draft's scenes, if they have been looked at; only those can have unsaved changes.</summary>
+    public IEnumerable<SceneDto> ScenesOf(DraftDto draft) =>
+        _scenesByDraft.TryGetValue(draft, out var list) ? list : [];
+
+    /// <summary>Takes away a never-saved scene, on whichever draft it is.</summary>
+    public void Forget(SceneDto scene)
+    {
+        if (CurrentItem == scene)
+            CurrentItem = null;
+
+        foreach (var list in _scenesByDraft.Values)
+            list.Remove(scene);
+
         Arrange();
     }
 
@@ -170,7 +192,7 @@ public partial class StoryCanvasViewModel(
                 return;
             }
 
-            NotifySave();
+            NotificationManager.ShowSaved("Scene saved", $"“{scene.DisplayName}” is safely on its card.");
             CurrentItem = null;
         }
         finally

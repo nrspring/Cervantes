@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using NRS.Mvvm.Support.Constants;
 using NRS.Mvvm.ViewModels;
 using System.Collections.ObjectModel;
+using Cervantes.App.Sections.Stories.Unsaved;
 using Cervantes.App.Support.Constants;
 using Cervantes.Data.Entities;
 using Cervantes.Services.Stories.Dto;
@@ -14,7 +15,8 @@ namespace Cervantes.App.Sections.Stories.Catalog;
 public partial class StoriesCatalogViewModel(
     PageViewModel parent,
     INotificationManager notificationManager,
-    IStoryService storyService)
+    IStoryService storyService,
+    UnsavedViewModel unsaved)
     : CatalogPanelViewModelBase<StoryDto, Story>(parent, notificationManager)
 {
     /// <summary>What the list shows: <see cref="CatalogPanelViewModelBase{TCatalogDto,TEntity}.Catalog"/> by name.</summary>
@@ -45,6 +47,13 @@ public partial class StoriesCatalogViewModel(
         {
             IsSpinning = false;
         }
+    }
+
+    /// <summary>Reloading replaces everything on the page, so anything unsaved is asked about first.</summary>
+    public override async Task RefreshCatalog()
+    {
+        if (await unsaved.SettleBeforeReloading())
+            await base.RefreshCatalog();
     }
 
     [RelayCommand]

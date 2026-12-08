@@ -26,7 +26,9 @@ public partial class App : Application
         desktop.MainWindow = mainWindow;
 
         // The panel view models in NRS.Mvvm report saves and refusals through this.
-        collection.AddSingleton<INotificationManager>(new WindowNotificationManager(mainWindow));
+        // At the bottom, clear of the unsaved-changes warning and its button at the top.
+        collection.AddSingleton<INotificationManager>(
+            new WindowNotificationManager(mainWindow) { Position = NotificationPosition.BottomRight });
         RegisterServices(collection);
 
         var serviceProvider = collection.BuildServiceProvider();

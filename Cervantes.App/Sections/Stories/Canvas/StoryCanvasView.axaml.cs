@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
 using Cervantes.Services.Scenes.Dto;
 
 namespace Cervantes.App.Sections.Stories.Canvas;
@@ -23,9 +24,10 @@ public partial class StoryCanvasView : UserControl
 
     private Control SceneBoard => this.FindControl<ItemsControl>("Board")!;
 
-    // A button in a flyout does not close it by itself.
+    // A button in a flyout does not close it by itself. Posted: Click is raised before the button runs its command, and
+    // closing the menu at once would take the command's binding with it.
     private void OnDraftMenuClick(object? sender, RoutedEventArgs e) =>
-        this.FindControl<Button>("DraftButton")?.Flyout?.Hide();
+        Dispatcher.UIThread.Post(() => this.FindControl<Button>("DraftButton")?.Flyout?.Hide());
 
     private void OnCardPressed(object? sender, PointerPressedEventArgs e)
     {

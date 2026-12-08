@@ -5,7 +5,9 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NRS.Mvvm.Support.Constants;
 using NRS.Mvvm.ViewModels;
+using Cervantes.App.Sections.Stories.Unsaved;
 using Cervantes.App.Support.Constants;
+using Cervantes.App.Support.ExtensionMethods;
 using Cervantes.Data.Entities;
 using Cervantes.Services.Drafts.Dto;
 using Cervantes.Services.Drafts.Interfaces;
@@ -20,7 +22,8 @@ namespace Cervantes.App.Sections.Stories.Drafts;
 public partial class DraftsViewModel(
     PageViewModel parent,
     INotificationManager notificationManager,
-    IDraftService draftService)
+    IDraftService draftService,
+    UnsavedViewModel unsaved)
     : EditPanelViewModelBase<DraftDto, Draft>(parent, notificationManager)
 {
     private sealed class StoryDrafts
@@ -41,12 +44,9 @@ public partial class DraftsViewModel(
     [ObservableProperty]
     private DraftDto? selectedDraft;
 
-    /// <summary>For a new draft: start it with a copy of the chosen draft's scenes.</summary>
+    /// <summary>For a new draft: the draft whose scenes it starts with a copy of.</summary>
     [ObservableProperty]
-    private bool copyScenes = true;
-
-    [ObservableProperty]
-    private string copyScenesLabel = string.Empty;
+    private DraftDto? sourceDraft;
 
     /// <summary>The draft in the window is stored and is not the story's only one.</summary>
     [ObservableProperty]
@@ -130,8 +130,15 @@ public partial class DraftsViewModel(
         var drafts = await draftService.GetDrafts(story.StoryId, []);
 
         // The newest draft is the one most likely being worked on.
-        return new StoryDrafts { Drafts = new(drafts), Chosen = drafts.LastOrDefault() };
+        var set = new StoryDrafts { Drafts = new(drafts), Chosen = drafts.LastOrDefault() };
+        unsaved.Watch(set.Drafts);
+        return set;
     }
+
+    /// <summary>The drafts of every story looked at since the library was loaded.</summary>
+    public IEnumerable<(StoryDto Story, DraftDto Draft)> LoadedDrafts => _byStory
+        .Where(x => x.Value.IsCompletedSuccessfully)
+        .SelectMany(x => x.Value.Result.Drafts.Select(draft => (x.Key, draft)));
 
     private async Task Choose(DraftDto? draft)
     {
@@ -143,18 +150,38 @@ public partial class DraftsViewModel(
         await Parent.SendMessage(this, AppMessageConstants.DRAFT_CHOSEN, draft);
     }
 
-    [RelayCommand]
-    private Task ChooseDraft(DraftDto draft) => draft == SelectedDraft ? Task.CompletedTask : Choose(draft);
+    public override Task Initialize()
+    {
+        // Switching and adding drafts wait until everything is saved or discarded.
+        unsaved.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName != nameof(UnsavedViewModel.HasUnsaved))
+                return;
 
-    [RelayCommand]
-    private void EditDraft() => CurrentItem = SelectedDraft;
+            ChooseDraftCommand.NotifyCanExecuteChanged();
+            NewDraftCommand.NotifyCanExecuteChanged();
+        };
 
+        return base.Initialize();
+    }
+
+    /// <summary>Choosing a draft is how it gets worked on.</summary>
+    [RelayCommand(CanExecute = nameof(CanChooseDraft))]
+    private Task ChooseDraft(DraftDto draft) =>
+        draft == SelectedDraft || unsaved.AnythingPending ? Task.CompletedTask : Choose(draft);
+
+    // The one on show stays lit; choosing it does nothing anyway.
+    private bool CanChooseDraft(DraftDto? draft) => !unsaved.HasUnsaved || draft == SelectedDraft;
+
+    /// <summary>The draft's own name and notes, and deleting it.</summary>
     [RelayCommand]
+    private void EditDraft(DraftDto draft) => CurrentItem = draft;
+
+    [RelayCommand(CanExecute = nameof(CanAddDraft))]
     private async Task NewDraft()
     {
         var story = _story;
-        var source = SelectedDraft;
-        if (story is null || source is null)
+        if (story is null || SelectedDraft is null || unsaved.AnythingPending)
             return;
 
         var draft = await draftService.CreateNew(story.StoryId, Drafts.Count, []);
@@ -162,10 +189,11 @@ public partial class DraftsViewModel(
             return;
 
         _suggestedName = draft.Name;
-        CopyScenes = true;
-        CopyScenesLabel = $"Start with the scenes from {source.DisplayName}";
+        SourceDraft = SelectedDraft;
         CurrentItem = draft;
     }
+
+    private bool CanAddDraft() => !unsaved.HasUnsaved;
 
     /// <summary>
     /// Closes the window. A new draft is forgotten; changes to an existing one stay on it, marked as unsaved.
@@ -178,7 +206,7 @@ public partial class DraftsViewModel(
     private void DismissDraft()
     {
         if (CurrentItem is { IsNew: true } draft
-            && (draft.Name != _suggestedName || !string.IsNullOrWhiteSpace(draft.Description)))
+            && (draft.Name != _suggestedName || !string.IsNullOrWhiteSpace(draft.Description) || SourceDraft != SelectedDraft))
             return;
 
         CurrentItem = null;
@@ -190,11 +218,18 @@ public partial class DraftsViewModel(
         if (draft is null)
             return;
 
+        var isNew = draft.IsNew;
+        var source = isNew ? SourceDraft : null;
+        if (isNew && source is null)
+        {
+            Warn("Cannot save draft", "Choose the draft to copy the scenes from.");
+            return;
+        }
+
         IsSpinning = true;
         try
         {
-            var isNew = draft.IsNew;
-            var result = await draftService.SaveItem(draft, isNew && CopyScenes ? SelectedDraft?.DraftId : null);
+            var result = await draftService.SaveItem(draft, source?.DraftId);
 
             // Refused. Leave the window as it is so the user can fix it.
             if (!result.Succeeded)
@@ -203,7 +238,9 @@ public partial class DraftsViewModel(
                 return;
             }
 
-            NotifySave();
+            NotificationManager.ShowSaved(
+                isNew ? "Draft begun" : "Draft saved",
+                isNew ? $"“{draft.DisplayName}” starts with the scenes of “{source!.DisplayName}”." : $"“{draft.DisplayName}” is up to date.");
             CurrentItem = null;
 
             if (isNew)

@@ -1,11 +1,14 @@
 using Avalonia.Controls.Notifications;
 using CommunityToolkit.Mvvm.ComponentModel;
 using NRS.Mvvm.Interfaces;
+using NRS.Mvvm.Support.Constants;
 using NRS.Mvvm.ViewModels;
 using Cervantes.App.Sections.Stories.Canvas;
 using Cervantes.App.Sections.Stories.Catalog;
 using Cervantes.App.Sections.Stories.Drafts;
 using Cervantes.App.Sections.Stories.Edit;
+using Cervantes.App.Sections.Stories.Unsaved;
+using Cervantes.App.Support.Constants;
 using Cervantes.App.Support.Services;
 using Cervantes.Services.Drafts.Interfaces;
 using Cervantes.Services.Images.Interfaces;
@@ -36,6 +39,9 @@ public partial class StoriesViewModel(
     [ObservableProperty]
     private StoryCanvasViewModel canvasPanel = null!;
 
+    [ObservableProperty]
+    private UnsavedViewModel unsaved = null!;
+
     public override async Task SendMessage(object parent, string message, object? data = null)
     {
         await Task.WhenAll(
@@ -43,15 +49,21 @@ public partial class StoriesViewModel(
             EditPanel?.SendMessage(parent, message, data) ?? Task.CompletedTask,
             DraftsPanel?.SendMessage(parent, message, data) ?? Task.CompletedTask,
             CanvasPanel?.SendMessage(parent, message, data) ?? Task.CompletedTask);
+
+        // Deleting and reloading take unsaved things with them.
+        if (message is MessageConstants.ITEM_DELETED or MessageConstants.CATALOG_REFRESHED or AppMessageConstants.DRAFT_DELETED)
+            Unsaved?.Recount();
     }
 
     public override async Task Initialize()
     {
-        CatalogPanel = new(this, notificationManager, storyService);
+        Unsaved = new(this, notificationManager, storyService, draftService, sceneService);
+        CatalogPanel = new(this, notificationManager, storyService, Unsaved);
         EditPanel = new(this, notificationManager, storyService, imageService, fileDialogService);
 
-        DraftsPanel = new(this, notificationManager, draftService);
-        CanvasPanel = new(this, notificationManager, sceneService);
+        DraftsPanel = new(this, notificationManager, draftService, Unsaved);
+        CanvasPanel = new(this, notificationManager, sceneService, Unsaved);
+        Unsaved.Attach(CatalogPanel, DraftsPanel, CanvasPanel);
 
         await Task.WhenAll(CatalogPanel.Initialize(), EditPanel.Initialize(), DraftsPanel.Initialize(), CanvasPanel.Initialize());
     }
