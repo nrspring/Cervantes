@@ -7,8 +7,10 @@ using Cervantes.App.Support.Constants;
 using Cervantes.Services.Chapters.Interfaces;
 using Cervantes.Services.Characters.Interfaces;
 using Cervantes.Services.Drafts.Interfaces;
+using Cervantes.Services.Export.Interfaces;
 using Cervantes.Services.Images.Interfaces;
 using Cervantes.Services.Scenes.Interfaces;
+using Cervantes.Services.Settings.Interfaces;
 using Cervantes.Services.StartNodes.Interfaces;
 using Cervantes.Services.Stories.Interfaces;
 
@@ -27,7 +29,9 @@ public class CervantesPageFactory(
     IChapterService chapterService,
     IChapterLinkService chapterLinkService,
     ISceneChapterLinkService sceneChapterLinkService,
-    IStartNodeService startNodeService) : PageFactory
+    IStartNodeService startNodeService,
+    IBookService bookService,
+    ISettingsService settingsService) : PageFactory
 {
     public override Task PopulatePageViewModelFactories(ISendMessage mainWindow)
     {
@@ -40,7 +44,7 @@ public class CervantesPageFactory(
             FactoryFunction = () => new PageFactoryItem
             {
                 Name = SectionConstants.STORIES,
-                PageViewModel = new StoriesViewModel(mainWindow, notificationManager, storyService, imageService, fileDialogService, draftService, sceneService, sceneLinkService, characterService, characterLinkService, chapterService, chapterLinkService, sceneChapterLinkService, startNodeService),
+                PageViewModel = new StoriesViewModel(mainWindow, notificationManager, storyService, imageService, fileDialogService, draftService, sceneService, sceneLinkService, characterService, characterLinkService, chapterService, chapterLinkService, sceneChapterLinkService, startNodeService, bookService, settingsService),
                 Control = new StoriesView()
             }
         });

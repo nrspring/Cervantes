@@ -7,6 +7,8 @@ using Cervantes.Services.Database.Implementations;
 using Cervantes.Services.Database.Interfaces;
 using Cervantes.Services.Drafts.Implementations;
 using Cervantes.Services.Drafts.Interfaces;
+using Cervantes.Services.Export.Implementations;
+using Cervantes.Services.Export.Interfaces;
 using Cervantes.Services.Images.Implementations;
 using Cervantes.Services.Images.Interfaces;
 using Cervantes.Services.Scenes.Implementations;
@@ -27,6 +29,7 @@ public static class RegistrationExtensions
         services.AddSingleton<ISettingsService, SettingsService>();
         services.AddSingleton<IDatabaseService, DatabaseService>();
         services.AddSingleton<IImageService, ImageService>();
+        services.AddSingleton<IBookService, BookService>();
         services.AddScoped<IStoryService, StoryService>();
         services.AddScoped<IDraftService, DraftService>();
         services.AddScoped<ISceneService, SceneService>();

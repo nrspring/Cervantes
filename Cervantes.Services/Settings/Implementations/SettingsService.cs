@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Cervantes.Data.Support.Constants;
 using Cervantes.Services.Database.Interfaces;
+using Cervantes.Services.Export.Models;
 using Cervantes.Services.Interfaces;
 using Cervantes.Services.Settings.Interfaces;
 using Cervantes.Services.Settings.Models;
@@ -66,6 +67,14 @@ public class SettingsService(IAppConfig appConfig, IDatabaseService databaseServ
         if (!saved.Succeeded)
             _settings.DatabaseFolder = previous;
         return saved;
+    }
+
+    public BookOptions BookOptions => _settings.Book?.Copy() ?? new();
+
+    public OperationResult SaveBookOptions(BookOptions options)
+    {
+        _settings.Book = options.Copy();
+        return Save();
     }
 
     /// <summary>Writes every setting to the settings file.</summary>

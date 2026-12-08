@@ -7,6 +7,7 @@ using Cervantes.App.Sections.Stories.Chapters;
 using Cervantes.App.Sections.Stories.Characters;
 using Cervantes.App.Sections.Stories.Drafts;
 using Cervantes.App.Sections.Stories.Edit;
+using Cervantes.App.Sections.Stories.Export;
 using Cervantes.App.Sections.Stories.Scenes;
 
 namespace Cervantes.App.Sections.Stories;
@@ -23,6 +24,7 @@ public partial class StoriesView : UserControl
         var scene = this.FindControl<SceneEditView>("Scene")!;
         var character = this.FindControl<CharacterEditView>("Character")!;
         var chapter = this.FindControl<ChapterEditView>("Chapter")!;
+        var export = this.FindControl<ExportView>("Export")!;
 
         Wire("DetailsBackdrop", details.FocusTitle, page => page.EditPanel.CloseDetailsCommand);
         Wire("DraftBackdrop", draft.FocusName, page => page.DraftsPanel.DismissDraftCommand);
@@ -30,6 +32,7 @@ public partial class StoriesView : UserControl
         Wire("SceneBackdrop", scene.FocusName, page => page.CanvasPanel.CloseSceneCommand);
         Wire("CharacterBackdrop", character.FocusName, page => page.CharactersPanel.CloseCharacterCommand);
         Wire("ChapterBackdrop", chapter.FocusName, page => page.ChaptersPanel.CloseChapterCommand);
+        Wire("ExportBackdrop", export.FocusClose, page => page.ExportPanel.CloseCommand);
 
         var save = this.FindControl<Button>("AskSave")!;
         var cancel = this.FindControl<Button>("AskCancel")!;

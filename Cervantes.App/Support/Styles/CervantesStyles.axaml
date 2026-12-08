@@ -1290,6 +1290,53 @@
 		<Setter Property="Opacity" Value="0.4" />
 	</Style>
 
+	<!-- A choice of one among a few: a row of pills, the chosen one lit in brass. -->
+	<Style Selector="ListBox.Choices">
+		<Setter Property="Background" Value="Transparent" />
+		<Setter Property="BorderThickness" Value="0" />
+		<Setter Property="Padding" Value="0" />
+		<Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+		<Setter Property="ItemsPanel">
+			<ItemsPanelTemplate>
+				<WrapPanel Orientation="Horizontal" />
+			</ItemsPanelTemplate>
+		</Setter>
+	</Style>
+	<Style Selector="ListBox.Choices ListBoxItem">
+		<Setter Property="Margin" Value="0,0,8,8" />
+		<Setter Property="Padding" Value="0" />
+		<Setter Property="MinHeight" Value="0" />
+		<Setter Property="Cursor" Value="Hand" />
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Border Name="Pill"
+				        CornerRadius="15"
+				        BorderThickness="1"
+				        BorderBrush="{StaticResource StrongHairlineBrush}"
+				        Background="Transparent"
+				        Padding="13,5,13,6">
+					<TextBlock Name="Label"
+					           Text="{Binding Label}"
+					           FontSize="13"
+					           Foreground="{StaticResource MutedTextBrush}" />
+				</Border>
+			</ControlTemplate>
+		</Setter>
+	</Style>
+	<Style Selector="ListBox.Choices ListBoxItem:pointerover /template/ Border#Pill">
+		<Setter Property="Background" Value="{StaticResource HoverBrush}" />
+	</Style>
+	<Style Selector="ListBox.Choices ListBoxItem:pointerover /template/ TextBlock#Label">
+		<Setter Property="Foreground" Value="{StaticResource StrongTextBrush}" />
+	</Style>
+	<Style Selector="ListBox.Choices ListBoxItem:selected /template/ Border#Pill">
+		<Setter Property="Background" Value="{StaticResource BrassTintBrush}" />
+		<Setter Property="BorderBrush" Value="{StaticResource BrassBrush}" />
+	</Style>
+	<Style Selector="ListBox.Choices ListBoxItem:selected /template/ TextBlock#Label">
+		<Setter Property="Foreground" Value="{StaticResource BrassBrush}" />
+	</Style>
+
 	<!-- Another draft's writing: read only, not disabled, so that it can still be scrolled, selected and copied. With
 	     no undo, nothing written there can be brought back onto the card. Its empty fields ask for nothing. -->
 	<Style Selector="Grid.CardWindow.past TextBox">

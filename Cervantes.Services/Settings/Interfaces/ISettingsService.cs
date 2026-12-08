@@ -1,3 +1,4 @@
+using Cervantes.Services.Export.Models;
 using Cervantes.Services.Support;
 
 namespace Cervantes.Services.Settings.Interfaces;
@@ -21,4 +22,10 @@ public interface ISettingsService
     /// is the database: one that is already there is used as it is.
     /// </summary>
     OperationResult SetDatabaseFolder(string folder);
+
+    /// <summary>A copy of how the last PDF was set, or the usual way if none has been.</summary>
+    BookOptions BookOptions { get; }
+
+    /// <summary>Remembers how a PDF was set.</summary>
+    OperationResult SaveBookOptions(BookOptions options);
 }

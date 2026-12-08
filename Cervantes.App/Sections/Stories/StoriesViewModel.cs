@@ -9,14 +9,17 @@ using Cervantes.App.Sections.Stories.Chapters;
 using Cervantes.App.Sections.Stories.Characters;
 using Cervantes.App.Sections.Stories.Drafts;
 using Cervantes.App.Sections.Stories.Edit;
+using Cervantes.App.Sections.Stories.Export;
 using Cervantes.App.Sections.Stories.Unsaved;
 using Cervantes.App.Support.Constants;
 using Cervantes.App.Support.Services;
 using Cervantes.Services.Chapters.Interfaces;
 using Cervantes.Services.Characters.Interfaces;
 using Cervantes.Services.Drafts.Interfaces;
+using Cervantes.Services.Export.Interfaces;
 using Cervantes.Services.Images.Interfaces;
 using Cervantes.Services.Scenes.Interfaces;
+using Cervantes.Services.Settings.Interfaces;
 using Cervantes.Services.StartNodes.Interfaces;
 using Cervantes.Services.Stories.Interfaces;
 
@@ -37,7 +40,9 @@ public partial class StoriesViewModel(
     IChapterService chapterService,
     IChapterLinkService chapterLinkService,
     ISceneChapterLinkService sceneChapterLinkService,
-    IStartNodeService startNodeService) : PageViewModel(mainWindow)
+    IStartNodeService startNodeService,
+    IBookService bookService,
+    ISettingsService settingsService) : PageViewModel(mainWindow)
 {
     /// <summary>A story is open: its canvas has the whole window.</summary>
     [ObservableProperty]
@@ -67,6 +72,9 @@ public partial class StoriesViewModel(
 
     [ObservableProperty]
     private UnsavedViewModel unsaved = null!;
+
+    [ObservableProperty]
+    private ExportViewModel exportPanel = null!;
 
     public override async Task SendMessage(object parent, string message, object? data = null)
     {
@@ -100,6 +108,7 @@ public partial class StoriesViewModel(
         CharactersPanel = new(this, notificationManager, characterService, CanvasPanel);
         ChaptersPanel = new(this, notificationManager, chapterService, CanvasPanel);
         Unsaved.Attach(CatalogPanel, DraftsPanel, CanvasPanel, CharactersPanel, ChaptersPanel);
+        ExportPanel = new(this, notificationManager, bookService, settingsService, fileDialogService);
 
         await Task.WhenAll(
             CatalogPanel.Initialize(), EditPanel.Initialize(), DraftsPanel.Initialize(), CanvasPanel.Initialize(),

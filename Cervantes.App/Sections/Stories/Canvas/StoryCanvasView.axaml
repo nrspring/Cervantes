@@ -466,6 +466,16 @@
 						<TextBlock Text="New chapter" VerticalAlignment="Center" />
 					</StackPanel>
 				</Button>
+				<Button x:Name="MakePdf"
+				        Classes="Pill"
+				        Command="{Binding ExportPanel.OpenCommand}"
+				        IsEnabled="{Binding DraftsPanel.SelectedDraft, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}"
+				        ToolTip.Tip="Make a PDF of this draft, from Start">
+					<StackPanel Orientation="Horizontal" Spacing="8">
+						<Path Classes="Icon" Width="15" Height="15" Data="{StaticResource IconStories}" />
+						<TextBlock Text="PDF" VerticalAlignment="Center" />
+					</StackPanel>
+				</Button>
 			</StackPanel>
 		</canvas:TopBarPanel>
 	</Panel>

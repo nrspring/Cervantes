@@ -15,9 +15,10 @@
              xmlns:scenes="using:Cervantes.App.Sections.Stories.Scenes"
              xmlns:characters="using:Cervantes.App.Sections.Stories.Characters"
              xmlns:chapters="using:Cervantes.App.Sections.Stories.Chapters"
+             xmlns:export="using:Cervantes.App.Sections.Stories.Export"
              x:Class="Cervantes.App.Sections.Stories.StoriesView">
 	<!-- The library, or the open story's canvas, each with the whole page; a story's details, a draft, a scene, a
-	     character or a chapter in a window over it. -->
+	     character, a chapter or the making of a PDF in a window over it. -->
 	<Grid>
 		<Panel IsVisible="{Binding !IsStoryOpen}">
 			<catalog:StoriesCatalogView DataContext="{Binding CatalogPanel}" />
@@ -170,6 +171,29 @@
 					<Panel>
 						<Border Classes="ModalGlow" />
 						<chapters:ChapterEditView x:Name="Chapter" DataContext="{Binding ChaptersPanel}" />
+					</Panel>
+				</Border>
+			</Border>
+		</Border>
+
+		<Border x:Name="ExportBackdrop"
+		        ZIndex="5"
+		        Classes="Backdrop"
+		        IsEnabled="{Binding !Unsaved.IsAsking, FallbackValue=True}"
+		        IsVisible="{Binding ExportPanel.IsOpen, FallbackValue=False}">
+			<!-- As tall as the page, to show the page being made. Tab stays inside the window while it is up
+			     (Border.Modal). -->
+			<Border Classes="Modal" MaxWidth="1080" VerticalAlignment="Stretch">
+				<Border.RenderTransform>
+					<TranslateTransform />
+				</Border.RenderTransform>
+				<Border Classes="ModalSurface">
+					<Panel>
+						<Border Classes="ModalGlow" />
+						<export:ExportView x:Name="Export" DataContext="{Binding ExportPanel}" />
+						<nrs:FormSpinnerControl IsVisible="{Binding ExportPanel.IsSaving, FallbackValue=False}"
+						                        HorizontalAlignment="Center"
+						                        VerticalAlignment="Center" />
 					</Panel>
 				</Border>
 			</Border>
