@@ -26,6 +26,9 @@ public class Story : ITimestamp, IHasId
     /// <summary>A JPEG no larger than 1000 pixels in either dimension, or null.</summary>
     public byte[]? Image { get; set; }
 
+    /// <summary>The user does not want spelling checked in this story. Off, so that a story has it unless asked not.</summary>
+    public bool IsSpellCheckOff { get; set; }
+
     public DateTime InsertTimestamp { get; set; }
     public DateTime? UpdateTimestamp { get; set; }
 

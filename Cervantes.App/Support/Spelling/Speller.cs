@@ -14,6 +14,7 @@ public static class Speller
 
     private static ISpellEngine? _engine;
     private static bool _looked;
+    private static bool _isOn = true;
     private static HashSet<string> _names = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>What was a mistake may no longer be one: check again.</summary>
@@ -40,10 +41,24 @@ public static class Speller
         }
     }
 
+    /// <summary>Off while the open story is one that is not to be checked: nothing is then a mistake.</summary>
+    public static bool IsOn
+    {
+        get => _isOn;
+        set
+        {
+            if (_isOn == value)
+                return;
+
+            _isOn = value;
+            Changed?.Invoke();
+        }
+    }
+
     /// <summary>The mistakes in a paragraph, their places counted from its start.</summary>
     public static IEnumerable<SpellingMistake> Check(string paragraph)
     {
-        if (string.IsNullOrWhiteSpace(paragraph) || Engine is not { } engine)
+        if (!IsOn || string.IsNullOrWhiteSpace(paragraph) || Engine is not { } engine)
             return [];
 
         if (!Checked.TryGetValue(paragraph, out var mistakes))

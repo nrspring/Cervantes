@@ -390,6 +390,9 @@ namespace Cervantes.Data.Migrations
                     b.Property<DateTime>("InsertTimestamp")
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("IsSpellCheckOff")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("TEXT");

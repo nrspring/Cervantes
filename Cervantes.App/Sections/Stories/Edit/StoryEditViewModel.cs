@@ -8,6 +8,7 @@ using Cervantes.App.Support.Constants;
 using Cervantes.App.Support.ExtensionMethods;
 using Cervantes.App.Support.Models;
 using Cervantes.App.Support.Services;
+using Cervantes.App.Support.Spelling;
 using Cervantes.Data.Entities;
 using Cervantes.Data.Support.Constants;
 using Cervantes.Services.Images.Interfaces;
@@ -34,6 +35,9 @@ public partial class StoryEditViewModel(
     /// <summary>True while the delete button is asking "are you sure?".</summary>
     [ObservableProperty]
     private bool isConfirmingDelete;
+
+    // The open story, listened to for its spelling switch.
+    private StoryDto? _spelled;
 
     [RelayCommand]
     private void OpenDetails() => IsDetailsOpen = CurrentItem is not null;
@@ -66,9 +70,31 @@ public partial class StoryEditViewModel(
     {
         base.OnPropertyChanged(e);
 
+        if (e.PropertyName == nameof(CurrentItem))
+            FollowSpelling();
+
         // Deleted, discarded or reloaded away: there is nothing left to show details of.
         if (e.PropertyName == nameof(CurrentItem) && CurrentItem is null)
             IsDetailsOpen = false;
+    }
+
+    // Spelling is checked or not as the open story says.
+    private void FollowSpelling()
+    {
+        if (_spelled is not null)
+            _spelled.PropertyChanged -= OnStoryChanged;
+
+        _spelled = CurrentItem;
+        if (_spelled is not null)
+            _spelled.PropertyChanged += OnStoryChanged;
+
+        Speller.IsOn = _spelled?.ChecksSpelling ?? true;
+    }
+
+    private void OnStoryChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(StoryDto.IsSpellCheckOff))
+            Speller.IsOn = _spelled!.ChecksSpelling;
     }
 
     public override async Task SendMessage(object parent, string message, object? data = null)

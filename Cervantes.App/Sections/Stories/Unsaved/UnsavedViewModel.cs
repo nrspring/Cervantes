@@ -58,7 +58,10 @@ public partial class UnsavedViewModel(
     /// not ask for another save. A field added to any of them belongs here too, or it is saved only along with another.
     /// </summary>
     private static readonly HashSet<string> Written =
-        ["Name", "Description", "Status", "Image", "PhysicalDescription", "SpeakingStyle", "Mannerisms", "Arc", "Miscellaneous", "Text"];
+        [
+            "Name", "Description", "Status", "Image", "IsSpellCheckOff", "PhysicalDescription", "SpeakingStyle", "Mannerisms",
+            "Arc", "Miscellaneous", "Text"
+        ];
 
     /// <summary>One thing waiting to be saved. <c>Place</c> is the story and draft it is in, if it is in one.</summary>
     private sealed record Pending(

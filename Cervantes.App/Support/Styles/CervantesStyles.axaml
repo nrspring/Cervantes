@@ -861,6 +861,59 @@
 		<Setter Property="BorderThickness" Value="1" />
 	</Style>
 
+	<!-- A choice that is on or off: a knob that slides along its track, brass when on. -->
+	<Style Selector="CheckBox.Switch">
+		<Setter Property="MinWidth" Value="0" />
+		<Setter Property="MinHeight" Value="0" />
+		<Setter Property="Padding" Value="0" />
+		<Setter Property="FontSize" Value="13" />
+		<Setter Property="Foreground" Value="{StaticResource BodyTextBrush}" />
+		<Setter Property="Cursor" Value="Hand" />
+		<!-- The keyboard's place is shown round the track instead, below. -->
+		<Setter Property="FocusAdorner" Value="{x:Null}" />
+		<Setter Property="Template">
+			<ControlTemplate>
+				<!-- Painted, if only clear, so that the whole row takes the click. -->
+				<Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="12" Background="Transparent">
+					<Border Name="Track" Width="40" Height="22" CornerRadius="11" BorderThickness="1">
+						<Border Name="Knob" Width="14" Height="14" CornerRadius="7" HorizontalAlignment="Left">
+							<Border.Transitions>
+								<Transitions>
+									<ThicknessTransition Property="Margin" Duration="0:0:0.15" />
+								</Transitions>
+							</Border.Transitions>
+						</Border>
+					</Border>
+					<ContentPresenter Grid.Column="1"
+					                  Content="{TemplateBinding Content}"
+					                  VerticalAlignment="Center" />
+				</Grid>
+			</ControlTemplate>
+		</Setter>
+	</Style>
+	<Style Selector="CheckBox.Switch /template/ Border#Track">
+		<Setter Property="Background" Value="{StaticResource InkBrush}" />
+		<Setter Property="BorderBrush" Value="{StaticResource StrongHairlineBrush}" />
+	</Style>
+	<Style Selector="CheckBox.Switch /template/ Border#Knob">
+		<Setter Property="Background" Value="{StaticResource MutedTextBrush}" />
+		<Setter Property="Margin" Value="3,0" />
+	</Style>
+	<Style Selector="CheckBox.Switch:pointerover /template/ Border#Track">
+		<Setter Property="BorderBrush" Value="{StaticResource BrassBrush}" />
+	</Style>
+	<Style Selector="CheckBox.Switch:focus-visible /template/ Border#Track">
+		<Setter Property="BoxShadow" Value="0 0 0 3 #66D9A55B" />
+	</Style>
+	<Style Selector="CheckBox.Switch:checked /template/ Border#Track">
+		<Setter Property="Background" Value="{StaticResource BrassBrush}" />
+		<Setter Property="BorderBrush" Value="{StaticResource BrassBrush}" />
+	</Style>
+	<Style Selector="CheckBox.Switch:checked /template/ Border#Knob">
+		<Setter Property="Background" Value="{StaticResource InkBrush}" />
+		<Setter Property="Margin" Value="21,0,3,0" />
+	</Style>
+
 	<!-- Under a misspelled word, in the boxes that are written in. -->
 	<Style Selector="spelling|SquiggleLayer">
 		<Setter Property="Stroke" Value="{StaticResource TerracottaBrush}" />

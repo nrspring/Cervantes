@@ -125,6 +125,13 @@
 					         MaxHeight="300"
 					         Text="{Binding CurrentItem.Description}"
 					         PlaceholderText="A few lines to remember it by: who, where, and what is at stake." />
+
+					<CheckBox x:Name="SpellingSwitch"
+					          Classes="Switch"
+					          Margin="0,16,0,0"
+					          HorizontalAlignment="Left"
+					          Content="Check spelling in this story"
+					          IsChecked="{Binding CurrentItem.ChecksSpelling}" />
 				</StackPanel>
 			</Grid>
 		</ScrollViewer>

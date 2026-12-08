@@ -24,6 +24,9 @@ public partial class StoryDto(List<ISendMessage> updateSubscribers)
     [NotifyPropertyChangedFor(nameof(HasImage))]
     private byte[]? image;
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ChecksSpelling))]
+    private bool isSpellCheckOff;
+    [ObservableProperty]
     private DateTime insertTimestamp;
     [ObservableProperty]
     private DateTime? updateTimestamp;
@@ -36,6 +39,13 @@ public partial class StoryDto(List<ISendMessage> updateSubscribers)
     public string StatusLabel => LabelForStatus(Status);
 
     public bool HasImage => Image is not null;
+
+    /// <summary>The way round the switch in the story's details reads.</summary>
+    public bool ChecksSpelling
+    {
+        get => !IsSpellCheckOff;
+        set => IsSpellCheckOff = !value;
+    }
 
     public static string LabelForStatus(string? status) => status switch
     {
