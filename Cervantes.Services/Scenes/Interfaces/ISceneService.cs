@@ -8,6 +8,9 @@ public interface ISceneService
 {
     Task<List<SceneDto>> GetScenes(int draftId, List<ISendMessage> updateSubscribers);
 
+    /// <summary>The saved scene's versions in the story's drafts, itself included, as draft id to scene id.</summary>
+    Task<Dictionary<int, int>> GetVersions(int sceneId);
+
     /// <summary>A blank scene for the draft, not yet saved.</summary>
     Task<SceneDto> CreateNew(int draftId, List<ISendMessage> updateSubscribers);
 

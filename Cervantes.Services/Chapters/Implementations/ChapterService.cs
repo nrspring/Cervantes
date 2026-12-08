@@ -30,6 +30,9 @@ public class ChapterService(
         return dtos;
     }
 
+    public async Task<Dictionary<int, int>> GetVersions(int chapterId) => CardSources.Versions(
+        (await chapterRepository.GetAllItems()).Select(x => (x.ChapterId, x.SourceChapterId, x.DraftId)), chapterId);
+
     public async Task<ChapterDto> CreateNew(int draftId, List<ISendMessage> updateSubscribers)
     {
         var dto = new ChapterDto(updateSubscribers);

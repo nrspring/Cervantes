@@ -8,6 +8,9 @@ public interface IChapterService
 {
     Task<List<ChapterDto>> GetChapters(int draftId, List<ISendMessage> updateSubscribers);
 
+    /// <summary>The saved chapter's versions in the story's drafts, itself included, as draft id to chapter id.</summary>
+    Task<Dictionary<int, int>> GetVersions(int chapterId);
+
     /// <summary>A blank chapter for the draft, not yet saved.</summary>
     Task<ChapterDto> CreateNew(int draftId, List<ISendMessage> updateSubscribers);
 

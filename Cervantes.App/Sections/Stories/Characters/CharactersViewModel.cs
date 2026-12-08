@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NRS.Mvvm.ViewModels;
 using Cervantes.App.Sections.Stories.Canvas;
+using Cervantes.App.Sections.Stories.LookBack;
 using Cervantes.App.Support.Constants;
 using Cervantes.App.Support.ExtensionMethods;
 using Cervantes.Data.Entities;
@@ -26,6 +27,11 @@ public partial class CharactersViewModel(
     [ObservableProperty]
     private bool isConfirmingDelete;
 
+    private LookBackViewModel? _lookBack;
+
+    /// <summary>What the window is showing: the character, or their version in another draft.</summary>
+    public LookBackViewModel LookBack => _lookBack ??= canvas.CreateLookBack();
+
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
@@ -36,6 +42,7 @@ public partial class CharactersViewModel(
             IsConfirmingDelete = false;
             if (CurrentItem is not null)
                 canvas.SelectedArrow = null;
+            _ = LookBack.Open(CurrentItem);
         }
     }
 

@@ -6,6 +6,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NRS.Mvvm.Support.Constants;
 using NRS.Mvvm.ViewModels;
+using Cervantes.App.Sections.Stories.Drafts;
+using Cervantes.App.Sections.Stories.LookBack;
 using Cervantes.App.Sections.Stories.Unsaved;
 using Cervantes.App.Support.Constants;
 using Cervantes.App.Support.ExtensionMethods;
@@ -35,6 +37,7 @@ public partial class StoryCanvasViewModel(
     IChapterService chapterService,
     IChapterLinkService chapterLinkService,
     ISceneChapterLinkService sceneChapterLinkService,
+    DraftsViewModel drafts,
     UnsavedViewModel unsaved)
     : EditPanelViewModelBase<SceneDto, Scene>(parent, notificationManager)
 {
@@ -77,6 +80,10 @@ public partial class StoryCanvasViewModel(
     // Kept per draft, like the stories in the library, so unsaved changes survive looking elsewhere.
     private readonly Dictionary<DraftDto, DraftBoard> _boards = [];
     private DraftDto? _draft;
+    private LookBackViewModel? _lookBack;
+
+    /// <summary>What the scene window is showing: the scene, or its version in another draft.</summary>
+    public LookBackViewModel LookBack => _lookBack ??= CreateLookBack();
 
     [ObservableProperty]
     private ObservableCollection<SceneDto> scenes = [];
@@ -128,7 +135,39 @@ public partial class StoryCanvasViewModel(
         {
             IsConfirmingDelete = false;
             SelectedArrow = null;
+            _ = LookBack.Open(CurrentItem);
         }
+    }
+
+    /// <summary>For a card window, the way to its card's versions in other drafts.</summary>
+    public LookBackViewModel CreateLookBack() => new(drafts, this);
+
+    /// <summary>The card's versions in the story's drafts, as draft id to card id.</summary>
+    public Task<Dictionary<int, int>> VersionsOf(ICanvasCard card) => card switch
+    {
+        SceneDto scene => sceneService.GetVersions(scene.SceneId),
+        CharacterDto character => characterService.GetVersions(character.CharacterId),
+        ChapterDto chapter => chapterService.GetVersions(chapter.ChapterId),
+        _ => Task.FromResult(new Dictionary<int, int>())
+    };
+
+    /// <summary>The card's own id, which is unique among cards of its kind.</summary>
+    public static int IdOf(ICanvasCard card) => card switch
+    {
+        SceneDto scene => scene.SceneId,
+        CharacterDto character => character.CharacterId,
+        ChapterDto chapter => chapter.ChapterId,
+        _ => 0
+    };
+
+    /// <summary>
+    /// A fresh copy of what is stored of a draft, to be read: it is not the canvas's own, and nothing done to it is
+    /// saved.
+    /// </summary>
+    public async Task<(IReadOnlyList<ICanvasCard> Cards, IReadOnlyList<ArrowViewModel> Arrows)> ReadDraft(DraftDto draft)
+    {
+        var board = await Load(draft);
+        return (board.Cards, board.Arrows);
     }
 
     public override async Task SendMessage(object parent, string message, object? data = null)

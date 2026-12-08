@@ -94,7 +94,7 @@ public partial class StoriesViewModel(
 
         DraftsPanel = new(this, notificationManager, draftService, Unsaved);
         CanvasPanel = new(this, notificationManager, sceneService, sceneLinkService, characterService, characterLinkService,
-            chapterService, chapterLinkService, sceneChapterLinkService, Unsaved);
+            chapterService, chapterLinkService, sceneChapterLinkService, DraftsPanel, Unsaved);
         CharactersPanel = new(this, notificationManager, characterService, CanvasPanel);
         ChaptersPanel = new(this, notificationManager, chapterService, CanvasPanel);
         Unsaved.Attach(CatalogPanel, DraftsPanel, CanvasPanel, CharactersPanel, ChaptersPanel);

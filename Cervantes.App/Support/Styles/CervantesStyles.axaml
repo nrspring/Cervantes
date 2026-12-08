@@ -1154,6 +1154,25 @@
 		<Setter Property="Stroke" Value="{StaticResource BrassBrush}" />
 	</Style>
 
+	<!-- In a card window, the draft that has no version of the card cannot be chosen. -->
+	<Style Selector="ListBox.DraftPicker.Versions ListBoxItem">
+		<Setter Property="IsEnabled" Value="{Binding HasCard}" />
+		<Setter Property="ToolTip.Tip" Value="{Binding Hint}" />
+		<Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+	</Style>
+	<Style Selector="ListBox.DraftPicker.Versions ListBoxItem:disabled /template/ Border#Pill">
+		<Setter Property="Opacity" Value="0.4" />
+	</Style>
+
+	<!-- Another draft's writing: read only, not disabled, so that it can still be scrolled, selected and copied. With
+	     no undo, nothing written there can be brought back onto the card. Its empty fields ask for nothing. -->
+	<Style Selector="Grid.CardWindow.past TextBox">
+		<Setter Property="IsReadOnly" Value="True" />
+		<Setter Property="IsUndoEnabled" Value="False" />
+		<Setter Property="CaretBrush" Value="Transparent" />
+		<Setter Property="PlaceholderForeground" Value="Transparent" />
+	</Style>
+
 	<!-- ───────────── Messages in the corner ───────────── -->
 
 	<!--

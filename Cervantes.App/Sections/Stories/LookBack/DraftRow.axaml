@@ -1,0 +1,24 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:CompileBindings="False"
+             x:Class="Cervantes.App.Sections.Stories.LookBack.DraftRow"
+             IsVisible="{Binding HasChoices, FallbackValue=False}">
+	<!-- Under a card window's header: the story's drafts, to see the card as it is in each. Its DataContext is the
+	     window's LookBackViewModel. Many drafts wrap, and scroll once they are more than two rows. -->
+	<Grid ColumnDefinitions="Auto,*" ColumnSpacing="14" Margin="28,0,28,8">
+		<TextBlock Classes="Overline" Text="DRAFTS" Margin="0,11,0,0" />
+		<!-- Two rows exactly (a pill and the space under it are 42), so no edge of a third shows. The scrollbar stays up
+		     while there are more, to say so. -->
+		<ScrollViewer Grid.Column="1"
+		              MaxHeight="84"
+		              AllowAutoHide="False"
+		              HorizontalScrollBarVisibility="Disabled">
+			<ListBox x:Name="Picker"
+			         Classes="DraftPicker Versions"
+			         SelectionMode="Single"
+			         AutomationProperties.Name="Draft to look at"
+			         ItemsSource="{Binding Choices}"
+			         SelectedItem="{Binding Chosen}" />
+		</ScrollViewer>
+	</Grid>
+</UserControl>

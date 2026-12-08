@@ -31,6 +31,9 @@ public class SceneService(
         return dtos;
     }
 
+    public async Task<Dictionary<int, int>> GetVersions(int sceneId) => CardSources.Versions(
+        (await sceneRepository.GetAllItems()).Select(x => (x.SceneId, x.SourceSceneId, x.DraftId)), sceneId);
+
     public async Task<SceneDto> CreateNew(int draftId, List<ISendMessage> updateSubscribers)
     {
         var dto = new SceneDto(updateSubscribers);

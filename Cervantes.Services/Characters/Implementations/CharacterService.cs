@@ -29,6 +29,9 @@ public class CharacterService(
         return dtos;
     }
 
+    public async Task<Dictionary<int, int>> GetVersions(int characterId) => CardSources.Versions(
+        (await characterRepository.GetAllItems()).Select(x => (x.CharacterId, x.SourceCharacterId, x.DraftId)), characterId);
+
     public async Task<CharacterDto> CreateNew(int draftId, List<ISendMessage> updateSubscribers)
     {
         var dto = new CharacterDto(updateSubscribers);

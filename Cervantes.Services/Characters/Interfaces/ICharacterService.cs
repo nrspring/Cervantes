@@ -8,6 +8,9 @@ public interface ICharacterService
 {
     Task<List<CharacterDto>> GetCharacters(int draftId, List<ISendMessage> updateSubscribers);
 
+    /// <summary>The saved character's versions in the story's drafts, itself included, as draft id to character id.</summary>
+    Task<Dictionary<int, int>> GetVersions(int characterId);
+
     /// <summary>A blank character for the draft, not yet saved.</summary>
     Task<CharacterDto> CreateNew(int draftId, List<ISendMessage> updateSubscribers);
 

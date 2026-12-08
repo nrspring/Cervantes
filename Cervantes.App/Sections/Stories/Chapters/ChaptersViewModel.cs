@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NRS.Mvvm.ViewModels;
 using Cervantes.App.Sections.Stories.Canvas;
+using Cervantes.App.Sections.Stories.LookBack;
 using Cervantes.App.Support.Constants;
 using Cervantes.App.Support.ExtensionMethods;
 using Cervantes.Data.Entities;
@@ -45,6 +46,24 @@ public partial class ChaptersViewModel(
     [ObservableProperty]
     private ChapterDto? nextChapter;
 
+    private LookBackViewModel? _lookBack;
+
+    /// <summary>What the window is showing: the chapter, or its version in another draft.</summary>
+    public LookBackViewModel LookBack => _lookBack ??= canvas.CreateLookBack();
+
+    public override Task Initialize()
+    {
+        // The list beside the sheet belongs to whichever version is on it.
+        LookBack.PropertyChanged += (_, e) =>
+        {
+            // Going and coming back, one of these changes after the other.
+            if (e.PropertyName is nameof(LookBackViewModel.Shown) or nameof(LookBackViewModel.IsLookingBack))
+                ReadArrows();
+        };
+
+        return base.Initialize();
+    }
+
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
@@ -55,18 +74,23 @@ public partial class ChaptersViewModel(
             IsConfirmingDelete = false;
             if (CurrentItem is not null)
                 canvas.SelectedArrow = null;
-            ReadArrows();
+            _ = LookBack.Open(CurrentItem);
         }
     }
 
-    // Read as the window opens or turns to another chapter: arrows cannot be drawn or removed behind it.
+    // Read as the window opens, turns to another chapter or looks at another draft: arrows cannot be drawn or removed
+    // behind it.
     private void ReadArrows()
     {
-        PreviousChapter = FirstChapter(canvas.Arrows.Where(x => x.To == CurrentItem).Select(x => x.From));
-        NextChapter = FirstChapter(canvas.Arrows.Where(x => x.From == CurrentItem).Select(x => x.To));
+        var shown = LookBack.Shown;
+        IReadOnlyList<ArrowViewModel> arrows = LookBack.IsLookingBack ? LookBack.ShownArrows : canvas.Arrows;
 
-        var scenes = canvas.Arrows
-            .Where(x => x.To == CurrentItem)
+        // Pages are turned in the current draft only.
+        PreviousChapter = LookBack.IsLookingBack ? null : FirstChapter(arrows.Where(x => x.To == shown).Select(x => x.From));
+        NextChapter = LookBack.IsLookingBack ? null : FirstChapter(arrows.Where(x => x.From == shown).Select(x => x.To));
+
+        var scenes = arrows
+            .Where(x => x.To == shown)
             .Select(x => x.From)
             .OfType<SceneDto>()
             .OrderBy(x => x.Top)
@@ -74,7 +98,7 @@ public partial class ChaptersViewModel(
             .ToList();
 
         AttachedScenes = scenes;
-        AttachedCharacters = canvas.Arrows
+        AttachedCharacters = arrows
             .Where(x => x.From is CharacterDto && x.To is SceneDto scene && scenes.Contains(scene))
             .GroupBy(x => (CharacterDto)x.From, x => (SceneDto)x.To)
             .Select(x => new ChapterCharacter(x.Key, string.Join(", ", scenes.Intersect(x).Select(s => s.DisplayName))))

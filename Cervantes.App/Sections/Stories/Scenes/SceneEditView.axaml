@@ -8,10 +8,13 @@
              x:CompileBindings="False"
              xmlns:nrs="clr-namespace:NRS.Mvvm.Controls;assembly=NRS.Mvvm"
              xmlns:nrsforms="clr-namespace:NRS.Mvvm.Controls.FormControls;assembly=NRS.Mvvm"
+             xmlns:past="using:Cervantes.App.Sections.Stories.LookBack"
              x:Class="Cervantes.App.Sections.Stories.Scenes.SceneEditView">
 	<!-- A scene, shown as an index card in a window over the canvas: header, the card, actions. -->
-	<Grid RowDefinitions="Auto,*,Auto">
-		<nrs:FormSpinnerControl Grid.RowSpan="3" IsVisible="{Binding IsSpinning}" ZIndex="10" />
+	<Grid RowDefinitions="Auto,Auto,*,Auto"
+	      Classes="CardWindow"
+	      Classes.past="{Binding LookBack.IsLookingBack, FallbackValue=False}">
+		<nrs:FormSpinnerControl Grid.RowSpan="4" IsVisible="{Binding IsSpinning}" ZIndex="10" />
 
 		<Grid Grid.Row="0"
 		      ColumnDefinitions="Auto,*,Auto,Auto,Auto"
@@ -26,7 +29,7 @@
 					<TextBlock.Text>
 						<MultiBinding StringFormat="{}{0}  ·  {1}">
 							<Binding Path="$parent[UserControl;1].DataContext.EditPanel.CurrentItem.Name" FallbackValue="" />
-							<Binding Path="$parent[UserControl;1].DataContext.DraftsPanel.SelectedDraft.DisplayName" FallbackValue="" />
+							<Binding Path="LookBack.ShownDraft.DisplayName" FallbackValue="" />
 						</MultiBinding>
 					</TextBlock.Text>
 				</TextBlock>
@@ -38,8 +41,13 @@
 			<Border Grid.Column="2"
 			        Classes="Badge"
 			        VerticalAlignment="Center"
-			        Background="{StaticResource TerracottaTintBrush}"
-			        IsVisible="{Binding CurrentItem.HasErrors, FallbackValue=False}">
+			        Background="{StaticResource TerracottaTintBrush}">
+				<Border.IsVisible>
+					<MultiBinding Converter="{x:Static BoolConverters.And}">
+						<Binding Path="CurrentItem.HasErrors" FallbackValue="False" />
+						<Binding Path="!LookBack.IsLookingBack" FallbackValue="False" />
+					</MultiBinding>
+				</Border.IsVisible>
 				<StackPanel Orientation="Horizontal" Spacing="7">
 					<Ellipse Classes="StatusDot" Fill="{StaticResource TerracottaBrush}" />
 					<TextBlock Text="Needs attention" Foreground="{StaticResource TerracottaBrush}" />
@@ -48,11 +56,25 @@
 			<Border Grid.Column="3"
 			        Classes="Badge"
 			        VerticalAlignment="Center"
-			        Background="{StaticResource BrassTintBrush}"
-			        IsVisible="{Binding CurrentItem.HasChanges, FallbackValue=False}">
+			        Background="{StaticResource BrassTintBrush}">
+				<Border.IsVisible>
+					<MultiBinding Converter="{x:Static BoolConverters.And}">
+						<Binding Path="CurrentItem.HasChanges" FallbackValue="False" />
+						<Binding Path="!LookBack.IsLookingBack" FallbackValue="False" />
+					</MultiBinding>
+				</Border.IsVisible>
 				<StackPanel Orientation="Horizontal" Spacing="7">
 					<Ellipse Classes="StatusDot" Fill="{StaticResource BrassBrush}" />
 					<TextBlock Text="Unsaved" Foreground="{StaticResource BrassBrush}" />
+				</StackPanel>
+			</Border>
+			<Border Grid.Column="3"
+			        Classes="Badge"
+			        VerticalAlignment="Center"
+			        Background="{StaticResource HoverBrush}"
+			        IsVisible="{Binding LookBack.IsLookingBack, FallbackValue=False}">
+				<StackPanel Orientation="Horizontal" Spacing="7">
+					<TextBlock Text="Read only" Foreground="{StaticResource MutedTextBrush}" />
 				</StackPanel>
 			</Border>
 			<!-- IsCancel: Escape closes the window too. -->
@@ -66,50 +88,57 @@
 			</Button>
 		</Grid>
 
-		<ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+		<past:DraftRow Grid.Row="1" DataContext="{Binding LookBack}" />
+
+		<ScrollViewer x:Name="Body" Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
 			<StackPanel Margin="28,0,28,26">
 				<Border Classes="IndexCard">
 					<Grid RowDefinitions="Auto,Auto,*">
 						<TextBox x:Name="NameBox"
 						         Classes="TitleInput OnCard"
-						         Text="{Binding CurrentItem.Name}"
+						         Text="{Binding LookBack.Shown.Name}"
 						         PlaceholderText="Name the scene" />
 						<Border Grid.Row="1" Classes="HeadRule" />
 						<Panel Grid.Row="2" MinHeight="210">
 							<Border Classes="Rules" />
 							<TextBox Classes="OnRules"
-							         Text="{Binding CurrentItem.Description}"
+							         Text="{Binding LookBack.Shown.Description}"
 							         PlaceholderText="What happens, who is there, and what changes." />
 						</Panel>
 					</Grid>
 				</Border>
 				<TextBlock Classes="Error"
 				           Margin="4,10,0,0"
-				           Text="{Binding CurrentItem.Validations, Converter={StaticResource ValidationConverter}, ConverterParameter='Name'}"
+				           Text="{Binding LookBack.Shown.Validations, Converter={StaticResource ValidationConverter}, ConverterParameter='Name'}"
 				           IsVisible="{Binding $self.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 			</StackPanel>
 		</ScrollViewer>
 
-		<Border Grid.Row="2" Classes="ModalFooter">
-			<Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
-				<nrsforms:ConfirmDeleteButton Grid.Column="0"
-				                              Tag="Delete scene"
-				                              Margin="-10,0,0,0"
-				                              Command="{Binding DeleteCommand}"
-				                              IsInConfirmMode="{Binding IsConfirmingDelete}"
-				                              IsVisible="{Binding !CurrentItem.IsNew, FallbackValue=False}" />
-				<Button Grid.Column="2"
-				        Classes="Quiet"
-				        Content="Discard"
-				        Command="{Binding CancelCommand}"
-				        IsVisible="{Binding CurrentItem.HasChanges, FallbackValue=False}" />
-				<Button Grid.Column="3"
-				        Classes="Primary Glow"
-				        MinWidth="110"
-				        Content="Save scene"
-				        Command="{Binding SaveItemCommand}"
-				        IsEnabled="{Binding CurrentItem.IsSaveEnabled, FallbackValue=False}" />
-			</Grid>
+		<Border Grid.Row="3" Classes="ModalFooter">
+			<Panel>
+				<past:PastDraftNotice DataContext="{Binding LookBack}" />
+				<Grid ColumnDefinitions="Auto,*,Auto,Auto"
+				      ColumnSpacing="10"
+				      IsVisible="{Binding !LookBack.IsLookingBack, FallbackValue=True}">
+					<nrsforms:ConfirmDeleteButton Grid.Column="0"
+					                              Tag="Delete scene"
+					                              Margin="-10,0,0,0"
+					                              Command="{Binding DeleteCommand}"
+					                              IsInConfirmMode="{Binding IsConfirmingDelete}"
+					                              IsVisible="{Binding !CurrentItem.IsNew, FallbackValue=False}" />
+					<Button Grid.Column="2"
+					        Classes="Quiet"
+					        Content="Discard"
+					        Command="{Binding CancelCommand}"
+					        IsVisible="{Binding CurrentItem.HasChanges, FallbackValue=False}" />
+					<Button Grid.Column="3"
+					        Classes="Primary Glow"
+					        MinWidth="110"
+					        Content="Save scene"
+					        Command="{Binding SaveItemCommand}"
+					        IsEnabled="{Binding CurrentItem.IsSaveEnabled, FallbackValue=False}" />
+				</Grid>
+			</Panel>
 		</Border>
 	</Grid>
 </UserControl>

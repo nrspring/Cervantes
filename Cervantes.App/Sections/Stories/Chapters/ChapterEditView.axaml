@@ -8,12 +8,15 @@
              x:CompileBindings="False"
              xmlns:nrs="clr-namespace:NRS.Mvvm.Controls;assembly=NRS.Mvvm"
              xmlns:nrsforms="clr-namespace:NRS.Mvvm.Controls.FormControls;assembly=NRS.Mvvm"
+             xmlns:past="using:Cervantes.App.Sections.Stories.LookBack"
              x:Class="Cervantes.App.Sections.Stories.Chapters.ChapterEditView">
 	<!-- A chapter, in a large window over the canvas: header, its name and the sheet it is written on with what is
 	     attached to it alongside, actions. The sheet takes all the height there is and scrolls by itself, as does the
 	     list beside it. -->
-	<Grid RowDefinitions="Auto,*,Auto">
-		<nrs:FormSpinnerControl Grid.RowSpan="3" IsVisible="{Binding IsSpinning}" ZIndex="10" />
+	<Grid RowDefinitions="Auto,Auto,*,Auto"
+	      Classes="CardWindow"
+	      Classes.past="{Binding LookBack.IsLookingBack, FallbackValue=False}">
+		<nrs:FormSpinnerControl Grid.RowSpan="4" IsVisible="{Binding IsSpinning}" ZIndex="10" />
 
 		<Grid Grid.Row="0"
 		      ColumnDefinitions="Auto,*,Auto,Auto,Auto"
@@ -28,7 +31,7 @@
 					<TextBlock.Text>
 						<MultiBinding StringFormat="{}{0}  ·  {1}">
 							<Binding Path="$parent[UserControl;1].DataContext.EditPanel.CurrentItem.Name" FallbackValue="" />
-							<Binding Path="$parent[UserControl;1].DataContext.DraftsPanel.SelectedDraft.DisplayName" FallbackValue="" />
+							<Binding Path="LookBack.ShownDraft.DisplayName" FallbackValue="" />
 						</MultiBinding>
 					</TextBlock.Text>
 				</TextBlock>
@@ -40,8 +43,13 @@
 			<Border Grid.Column="2"
 			        Classes="Badge"
 			        VerticalAlignment="Center"
-			        Background="{StaticResource TerracottaTintBrush}"
-			        IsVisible="{Binding CurrentItem.HasErrors, FallbackValue=False}">
+			        Background="{StaticResource TerracottaTintBrush}">
+				<Border.IsVisible>
+					<MultiBinding Converter="{x:Static BoolConverters.And}">
+						<Binding Path="CurrentItem.HasErrors" FallbackValue="False" />
+						<Binding Path="!LookBack.IsLookingBack" FallbackValue="False" />
+					</MultiBinding>
+				</Border.IsVisible>
 				<StackPanel Orientation="Horizontal" Spacing="7">
 					<Ellipse Classes="StatusDot" Fill="{StaticResource TerracottaBrush}" />
 					<TextBlock Text="Needs attention" Foreground="{StaticResource TerracottaBrush}" />
@@ -50,11 +58,25 @@
 			<Border Grid.Column="3"
 			        Classes="Badge"
 			        VerticalAlignment="Center"
-			        Background="{StaticResource BrassTintBrush}"
-			        IsVisible="{Binding CurrentItem.HasChanges, FallbackValue=False}">
+			        Background="{StaticResource BrassTintBrush}">
+				<Border.IsVisible>
+					<MultiBinding Converter="{x:Static BoolConverters.And}">
+						<Binding Path="CurrentItem.HasChanges" FallbackValue="False" />
+						<Binding Path="!LookBack.IsLookingBack" FallbackValue="False" />
+					</MultiBinding>
+				</Border.IsVisible>
 				<StackPanel Orientation="Horizontal" Spacing="7">
 					<Ellipse Classes="StatusDot" Fill="{StaticResource BrassBrush}" />
 					<TextBlock Text="Unsaved" Foreground="{StaticResource BrassBrush}" />
+				</StackPanel>
+			</Border>
+			<Border Grid.Column="3"
+			        Classes="Badge"
+			        VerticalAlignment="Center"
+			        Background="{StaticResource HoverBrush}"
+			        IsVisible="{Binding LookBack.IsLookingBack, FallbackValue=False}">
+				<StackPanel Orientation="Horizontal" Spacing="7">
+					<TextBlock Text="Read only" Foreground="{StaticResource MutedTextBrush}" />
 				</StackPanel>
 			</Border>
 			<!-- IsCancel: Escape closes the window too. -->
@@ -68,22 +90,24 @@
 			</Button>
 		</Grid>
 
-		<Grid Grid.Row="1" ColumnDefinitions="*,260" ColumnSpacing="22" Margin="28,0,28,22">
+		<past:DraftRow Grid.Row="1" DataContext="{Binding LookBack}" />
+
+		<Grid Grid.Row="2" ColumnDefinitions="*,260" ColumnSpacing="22" Margin="28,0,28,22">
 			<Grid RowDefinitions="Auto,Auto,Auto,*">
 				<TextBox x:Name="NameBox"
 				         Classes="TitleInput ChapterName"
-				         Text="{Binding CurrentItem.Name}"
+				         Text="{Binding LookBack.Shown.Name}"
 				         PlaceholderText="Name the chapter" />
 				<TextBlock Grid.Row="1"
 				           Classes="Error"
 				           Margin="0,6,0,0"
-				           Text="{Binding CurrentItem.Validations, Converter={StaticResource ValidationConverter}, ConverterParameter='Name'}"
+				           Text="{Binding LookBack.Shown.Validations, Converter={StaticResource ValidationConverter}, ConverterParameter='Name'}"
 				           IsVisible="{Binding $self.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 				<Border Grid.Row="2" Classes="HeadRule" Margin="0,12,0,16" />
 				<TextBox x:Name="TextEditor"
 				         Grid.Row="3"
 				         Classes="Manuscript"
-				         Text="{Binding CurrentItem.Text}"
+				         Text="{Binding LookBack.Shown.Text}"
 				         PlaceholderText="Write the chapter." />
 			</Grid>
 
@@ -94,7 +118,7 @@
 						<TextBlock Classes="Overline" Text="SCENES" />
 						<TextBlock Classes="Caption"
 						           TextWrapping="Wrap"
-						           Text="None yet. On the canvas, draw an arrow from a scene to this chapter."
+						           Text="{Binding LookBack.IsLookingBack, Converter={StaticResource BoolToStringConverter}, ConverterParameter='None in this draft.|None yet. On the canvas, draw an arrow from a scene to this chapter.'}"
 						           IsVisible="{Binding !AttachedScenes.Count}" />
 						<ItemsControl x:Name="AttachedScenes" Margin="-8,-6,-6,0" ItemsSource="{Binding AttachedScenes}">
 							<ItemsControl.ItemTemplate>
@@ -150,7 +174,7 @@
 						<TextBlock Classes="Overline" Text="CHARACTERS" Margin="0,8,0,0" />
 						<TextBlock Classes="Caption"
 						           TextWrapping="Wrap"
-						           Text="None yet. A character shows here once they have an arrow to one of these scenes."
+						           Text="{Binding LookBack.IsLookingBack, Converter={StaticResource BoolToStringConverter}, ConverterParameter='None in this draft.|None yet. A character shows here once they have an arrow to one of these scenes.'}"
 						           IsVisible="{Binding !AttachedCharacters.Count}" />
 						<ItemsControl x:Name="AttachedCharacters" Margin="-8,-6,-6,0" ItemsSource="{Binding AttachedCharacters}">
 							<ItemsControl.ItemTemplate>
@@ -257,26 +281,31 @@
 			</Button>
 		</Grid>
 
-		<Border Grid.Row="2" Classes="ModalFooter">
-			<Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
-				<nrsforms:ConfirmDeleteButton Grid.Column="0"
-				                              Tag="Delete chapter"
-				                              Margin="-10,0,0,0"
-				                              Command="{Binding DeleteCommand}"
-				                              IsInConfirmMode="{Binding IsConfirmingDelete}"
-				                              IsVisible="{Binding !CurrentItem.IsNew, FallbackValue=False}" />
-				<Button Grid.Column="2"
-				        Classes="Quiet"
-				        Content="Discard"
-				        Command="{Binding CancelCommand}"
-				        IsVisible="{Binding CurrentItem.HasChanges, FallbackValue=False}" />
-				<Button Grid.Column="3"
-				        Classes="Primary Glow"
-				        MinWidth="110"
-				        Content="Save chapter"
-				        Command="{Binding SaveItemCommand}"
-				        IsEnabled="{Binding CurrentItem.IsSaveEnabled, FallbackValue=False}" />
-			</Grid>
+		<Border Grid.Row="3" Classes="ModalFooter">
+			<Panel>
+				<past:PastDraftNotice DataContext="{Binding LookBack}" />
+				<Grid ColumnDefinitions="Auto,*,Auto,Auto"
+				      ColumnSpacing="10"
+				      IsVisible="{Binding !LookBack.IsLookingBack, FallbackValue=True}">
+					<nrsforms:ConfirmDeleteButton Grid.Column="0"
+					                              Tag="Delete chapter"
+					                              Margin="-10,0,0,0"
+					                              Command="{Binding DeleteCommand}"
+					                              IsInConfirmMode="{Binding IsConfirmingDelete}"
+					                              IsVisible="{Binding !CurrentItem.IsNew, FallbackValue=False}" />
+					<Button Grid.Column="2"
+					        Classes="Quiet"
+					        Content="Discard"
+					        Command="{Binding CancelCommand}"
+					        IsVisible="{Binding CurrentItem.HasChanges, FallbackValue=False}" />
+					<Button Grid.Column="3"
+					        Classes="Primary Glow"
+					        MinWidth="110"
+					        Content="Save chapter"
+					        Command="{Binding SaveItemCommand}"
+					        IsEnabled="{Binding CurrentItem.IsSaveEnabled, FallbackValue=False}" />
+				</Grid>
+			</Panel>
 		</Border>
 	</Grid>
 </UserControl>
