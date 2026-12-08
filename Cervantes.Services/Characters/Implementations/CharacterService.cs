@@ -1,7 +1,9 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using NRS.Data.Sqlite.Interfaces;
 using NRS.Mvvm.Interfaces;
 using Cervantes.Data.Entities;
+using Cervantes.Data.Implementations;
 using Cervantes.Data.Interfaces;
 using Cervantes.Services.Characters.Dto;
 using Cervantes.Services.Characters.Interfaces;
@@ -9,8 +11,11 @@ using Cervantes.Services.Support;
 
 namespace Cervantes.Services.Characters.Implementations;
 
-public class CharacterService(ICharacterRepository characterRepository, ICharacterLinkRepository linkRepository)
-    : ICharacterService
+public class CharacterService(
+    ICharacterRepository characterRepository,
+    ICharacterLinkRepository linkRepository,
+    INrsDbContextFactory<CervantesContext> contextFactory,
+    IDbSettings dbSettings) : ICharacterService
 {
     public async Task<List<CharacterDto>> GetCharacters(int draftId, List<ISendMessage> updateSubscribers)
     {
@@ -92,7 +97,8 @@ public class CharacterService(ICharacterRepository characterRepository, ICharact
 
         try
         {
-            await characterRepository.DeleteById(item.CharacterId);
+            await DeleteHandingOnSource(item.CharacterId);
+            characterRepository.ClearCache();
 
             // The database deleted the character's arrows with it.
             linkRepository.ClearCache();
@@ -106,6 +112,16 @@ public class CharacterService(ICharacterRepository characterRepository, ICharact
     }
 
     private static string? NoneIfBlank(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+
+    private async Task DeleteHandingOnSource(int characterId)
+    {
+        await using var context = contextFactory.CreateDbContextAsync(dbSettings.ConnectionString);
+        await using var transaction = await context.Database.BeginTransactionAsync();
+
+        await CardSources.HandOnCharacter(context, characterId);
+        await context.Characters.Where(x => x.CharacterId == characterId).ExecuteDeleteAsync();
+        await transaction.CommitAsync();
+    }
 
     private async Task<OperationResult> Store(Character entity)
     {

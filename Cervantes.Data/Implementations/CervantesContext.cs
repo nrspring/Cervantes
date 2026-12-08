@@ -1,4 +1,7 @@
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Cervantes.Data.Entities;
 using Cervantes.Data.Support.Constants;
 using Cervantes.Data.Support.Sqlite;
@@ -59,6 +62,7 @@ public class CervantesContext(DbContextOptions<CervantesContext> options) : DbCo
         {
             entity.Property(x => x.Name).IsRequired();
             entity.HasOne<Draft>().WithMany().HasForeignKey(x => x.DraftId).OnDelete(DeleteBehavior.Cascade);
+            CopiedFrom<Scene>(entity, x => x.SourceSceneId);
 
             entity.ToTable(t =>
             {
@@ -88,6 +92,7 @@ public class CervantesContext(DbContextOptions<CervantesContext> options) : DbCo
         {
             entity.Property(x => x.Name).IsRequired();
             entity.HasOne<Draft>().WithMany().HasForeignKey(x => x.DraftId).OnDelete(DeleteBehavior.Cascade);
+            CopiedFrom<Character>(entity, x => x.SourceCharacterId);
 
             entity.ToTable(t =>
             {
@@ -120,6 +125,7 @@ public class CervantesContext(DbContextOptions<CervantesContext> options) : DbCo
         {
             entity.Property(x => x.Name).IsRequired();
             entity.HasOne<Draft>().WithMany().HasForeignKey(x => x.DraftId).OnDelete(DeleteBehavior.Cascade);
+            CopiedFrom<Chapter>(entity, x => x.SourceChapterId);
 
             entity.ToTable(t =>
             {
@@ -159,6 +165,16 @@ public class CervantesContext(DbContextOptions<CervantesContext> options) : DbCo
                 t.HasCheckConstraint("CK_SceneChapterLinks_ToAnchor", Anchor("ToAnchor"));
             });
         });
+    }
+
+    /// <summary>A card's pointer back to the one it was copied from, which is in another draft.</summary>
+    private static void CopiedFrom<T>(EntityTypeBuilder<T> entity, Expression<Func<T, int?>> source) where T : class
+    {
+        var name = ((MemberExpression)source.Body).Member.Name;
+        entity.HasOne<T>().WithMany().HasForeignKey(name).OnDelete(DeleteBehavior.SetNull);
+
+        // Written when the copy is made. Cards are saved from objects that do not carry it, and must not blank it.
+        entity.Property(source).Metadata.SetAfterSaveBehavior(PropertySaveBehavior.Ignore);
     }
 
     private static string Anchor(string column) => $"\"{column}\" >= 0 AND \"{column}\" < {AnchorConstants.COUNT}";

@@ -1,7 +1,9 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using NRS.Data.Sqlite.Interfaces;
 using NRS.Mvvm.Interfaces;
 using Cervantes.Data.Entities;
+using Cervantes.Data.Implementations;
 using Cervantes.Data.Interfaces;
 using Cervantes.Services.Chapters.Dto;
 using Cervantes.Services.Chapters.Interfaces;
@@ -12,7 +14,9 @@ namespace Cervantes.Services.Chapters.Implementations;
 public class ChapterService(
     IChapterRepository chapterRepository,
     IChapterLinkRepository linkRepository,
-    ISceneChapterLinkRepository sceneLinkRepository) : IChapterService
+    ISceneChapterLinkRepository sceneLinkRepository,
+    INrsDbContextFactory<CervantesContext> contextFactory,
+    IDbSettings dbSettings) : IChapterService
 {
     public async Task<List<ChapterDto>> GetChapters(int draftId, List<ISendMessage> updateSubscribers)
     {
@@ -87,7 +91,8 @@ public class ChapterService(
 
         try
         {
-            await chapterRepository.DeleteById(item.ChapterId);
+            await DeleteHandingOnSource(item.ChapterId);
+            chapterRepository.ClearCache();
 
             // The database deleted the chapter's arrows with it, the ones from scenes too.
             linkRepository.ClearCache();
@@ -99,6 +104,16 @@ public class ChapterService(
         }
 
         return OperationResult.Success();
+    }
+
+    private async Task DeleteHandingOnSource(int chapterId)
+    {
+        await using var context = contextFactory.CreateDbContextAsync(dbSettings.ConnectionString);
+        await using var transaction = await context.Database.BeginTransactionAsync();
+
+        await CardSources.HandOnChapter(context, chapterId);
+        await context.Chapters.Where(x => x.ChapterId == chapterId).ExecuteDeleteAsync();
+        await transaction.CommitAsync();
     }
 
     private async Task<OperationResult> Store(Chapter entity)

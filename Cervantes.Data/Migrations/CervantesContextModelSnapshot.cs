@@ -39,6 +39,9 @@ namespace Cervantes.Data.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("SourceChapterId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Text")
                         .HasColumnType("TEXT");
 
@@ -48,6 +51,8 @@ namespace Cervantes.Data.Migrations
                     b.HasKey("ChapterId");
 
                     b.HasIndex("DraftId");
+
+                    b.HasIndex("SourceChapterId");
 
                     b.ToTable("Chapters", t =>
                         {
@@ -134,6 +139,9 @@ namespace Cervantes.Data.Migrations
                     b.Property<string>("PhysicalDescription")
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("SourceCharacterId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("SpeakingStyle")
                         .HasColumnType("TEXT");
 
@@ -143,6 +151,8 @@ namespace Cervantes.Data.Migrations
                     b.HasKey("CharacterId");
 
                     b.HasIndex("DraftId");
+
+                    b.HasIndex("SourceCharacterId");
 
                     b.ToTable("Characters", t =>
                         {
@@ -260,12 +270,17 @@ namespace Cervantes.Data.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("SourceSceneId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTime?>("UpdateTimestamp")
                         .HasColumnType("TEXT");
 
                     b.HasKey("SceneId");
 
                     b.HasIndex("DraftId");
+
+                    b.HasIndex("SourceSceneId");
 
                     b.ToTable("Scenes", t =>
                         {
@@ -404,6 +419,11 @@ namespace Cervantes.Data.Migrations
                         .HasForeignKey("DraftId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("Cervantes.Data.Entities.Chapter", null)
+                        .WithMany()
+                        .HasForeignKey("SourceChapterId")
+                        .OnDelete(DeleteBehavior.SetNull);
                 });
 
             modelBuilder.Entity("Cervantes.Data.Entities.ChapterLink", b =>
@@ -428,6 +448,11 @@ namespace Cervantes.Data.Migrations
                         .HasForeignKey("DraftId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("Cervantes.Data.Entities.Character", null)
+                        .WithMany()
+                        .HasForeignKey("SourceCharacterId")
+                        .OnDelete(DeleteBehavior.SetNull);
                 });
 
             modelBuilder.Entity("Cervantes.Data.Entities.CharacterLink", b =>
@@ -461,6 +486,11 @@ namespace Cervantes.Data.Migrations
                         .HasForeignKey("DraftId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("Cervantes.Data.Entities.Scene", null)
+                        .WithMany()
+                        .HasForeignKey("SourceSceneId")
+                        .OnDelete(DeleteBehavior.SetNull);
                 });
 
             modelBuilder.Entity("Cervantes.Data.Entities.SceneChapterLink", b =>

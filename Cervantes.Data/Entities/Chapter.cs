@@ -18,6 +18,12 @@ public class Chapter : ITimestamp, IHasId
 
     public int DraftId { get; set; }
 
+    /// <summary>
+    /// The chapter this one was copied from, in the draft the new draft started from. Null for one that was not
+    /// copied. Set when the copy is made; saving the chapter later leaves it alone.
+    /// </summary>
+    public int? SourceChapterId { get; set; }
+
     [Required]
     public string Name { get; set; } = string.Empty;
 

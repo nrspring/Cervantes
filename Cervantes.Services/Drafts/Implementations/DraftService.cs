@@ -91,7 +91,8 @@ public class DraftService(
 
         try
         {
-            await draftRepository.DeleteById(item.DraftId);
+            await DeleteHandingOnSources(item.DraftId);
+            draftRepository.ClearCache();
 
             // The database deleted everything on the draft's canvas with it, so what is cached is out of date.
             ClearCanvasCaches();
@@ -122,6 +123,7 @@ public class DraftService(
         var copies = scenes.ToDictionary(x => x.SceneId, x => new Scene
         {
             DraftId = draft.DraftId,
+            SourceSceneId = x.SceneId,
             Name = x.Name,
             Description = x.Description,
             CanvasX = x.CanvasX,
@@ -150,6 +152,7 @@ public class DraftService(
         var cast = characters.ToDictionary(x => x.CharacterId, x => new Character
         {
             DraftId = draft.DraftId,
+            SourceCharacterId = x.CharacterId,
             Name = x.Name,
             PhysicalDescription = x.PhysicalDescription,
             SpeakingStyle = x.SpeakingStyle,
@@ -181,6 +184,7 @@ public class DraftService(
         var book = chapters.ToDictionary(x => x.ChapterId, x => new Chapter
         {
             DraftId = draft.DraftId,
+            SourceChapterId = x.ChapterId,
             Name = x.Name,
             Text = x.Text,
             CanvasX = x.CanvasX,
@@ -221,6 +225,22 @@ public class DraftService(
 
         draftRepository.ClearCache();
         ClearCanvasCaches();
+    }
+
+    private async Task DeleteHandingOnSources(int draftId)
+    {
+        await using var context = contextFactory.CreateDbContextAsync(dbSettings.ConnectionString);
+        await using var transaction = await context.Database.BeginTransactionAsync();
+
+        foreach (var id in await context.Scenes.Where(x => x.DraftId == draftId).Select(x => x.SceneId).ToListAsync())
+            await CardSources.HandOnScene(context, id);
+        foreach (var id in await context.Characters.Where(x => x.DraftId == draftId).Select(x => x.CharacterId).ToListAsync())
+            await CardSources.HandOnCharacter(context, id);
+        foreach (var id in await context.Chapters.Where(x => x.DraftId == draftId).Select(x => x.ChapterId).ToListAsync())
+            await CardSources.HandOnChapter(context, id);
+
+        await context.Drafts.Where(x => x.DraftId == draftId).ExecuteDeleteAsync();
+        await transaction.CommitAsync();
     }
 
     private void ClearCanvasCaches()

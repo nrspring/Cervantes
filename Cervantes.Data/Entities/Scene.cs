@@ -15,6 +15,12 @@ public class Scene : ITimestamp, IHasId
 
     public int DraftId { get; set; }
 
+    /// <summary>
+    /// The scene this one was copied from, in the draft the new draft started from. Null for one that was not
+    /// copied. Set when the copy is made; saving the scene later leaves it alone.
+    /// </summary>
+    public int? SourceSceneId { get; set; }
+
     [Required]
     public string Name { get; set; } = string.Empty;
     public string? Description { get; set; }

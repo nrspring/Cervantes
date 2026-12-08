@@ -1,7 +1,9 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using NRS.Data.Sqlite.Interfaces;
 using NRS.Mvvm.Interfaces;
 using Cervantes.Data.Entities;
+using Cervantes.Data.Implementations;
 using Cervantes.Data.Interfaces;
 using Cervantes.Services.Scenes.Dto;
 using Cervantes.Services.Scenes.Interfaces;
@@ -13,7 +15,9 @@ public class SceneService(
     ISceneRepository sceneRepository,
     ISceneLinkRepository linkRepository,
     ICharacterLinkRepository characterLinkRepository,
-    ISceneChapterLinkRepository chapterLinkRepository) : ISceneService
+    ISceneChapterLinkRepository chapterLinkRepository,
+    INrsDbContextFactory<CervantesContext> contextFactory,
+    IDbSettings dbSettings) : ISceneService
 {
     public async Task<List<SceneDto>> GetScenes(int draftId, List<ISendMessage> updateSubscribers)
     {
@@ -87,7 +91,8 @@ public class SceneService(
 
         try
         {
-            await sceneRepository.DeleteById(item.SceneId);
+            await DeleteHandingOnSource(item.SceneId);
+            sceneRepository.ClearCache();
 
             // The database deleted the scene's arrows with it, the ones from characters and to chapters too.
             linkRepository.ClearCache();
@@ -100,6 +105,16 @@ public class SceneService(
         }
 
         return OperationResult.Success();
+    }
+
+    private async Task DeleteHandingOnSource(int sceneId)
+    {
+        await using var context = contextFactory.CreateDbContextAsync(dbSettings.ConnectionString);
+        await using var transaction = await context.Database.BeginTransactionAsync();
+
+        await CardSources.HandOnScene(context, sceneId);
+        await context.Scenes.Where(x => x.SceneId == sceneId).ExecuteDeleteAsync();
+        await transaction.CommitAsync();
     }
 
     private async Task<OperationResult> Store(Scene entity)
