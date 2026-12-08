@@ -44,7 +44,7 @@ public partial class DraftsViewModel(
     [ObservableProperty]
     private DraftDto? selectedDraft;
 
-    /// <summary>For a new draft: the draft whose scenes it starts with a copy of.</summary>
+    /// <summary>For a new draft: the draft it starts as a copy of.</summary>
     [ObservableProperty]
     private DraftDto? sourceDraft;
 
@@ -222,7 +222,7 @@ public partial class DraftsViewModel(
         var source = isNew ? SourceDraft : null;
         if (isNew && source is null)
         {
-            Warn("Cannot save draft", "Choose the draft to copy the scenes from.");
+            Warn("Cannot save draft", "Choose the draft to copy from.");
             return;
         }
 
@@ -240,7 +240,7 @@ public partial class DraftsViewModel(
 
             NotificationManager.ShowSaved(
                 isNew ? "Draft begun" : "Draft saved",
-                isNew ? $"“{draft.DisplayName}” starts with the scenes of “{source!.DisplayName}”." : $"“{draft.DisplayName}” is up to date.");
+                isNew ? $"“{draft.DisplayName}” starts as a copy of “{source!.DisplayName}”." : $"“{draft.DisplayName}” is up to date.");
             CurrentItem = null;
 
             if (isNew)

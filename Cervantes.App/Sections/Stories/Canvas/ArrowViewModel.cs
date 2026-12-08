@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
-using Cervantes.Services.Scenes.Dto;
+using Cervantes.Services.Characters.Dto;
+using Cervantes.Services.Support;
 
 namespace Cervantes.App.Sections.Stories.Canvas;
 
@@ -10,20 +11,30 @@ public partial class ArrowViewModel : ObservableObject
     /// <summary>Half the width of the button that removes a selected arrow.</summary>
     private const double BUTTON_HALF = 12;
 
-    public ArrowViewModel(SceneLinkDto link, SceneDto from, SceneDto to)
+    private readonly int _fromAnchor;
+    private readonly int _toAnchor;
+
+    public ArrowViewModel(int linkId, ICanvasCard from, int fromAnchor, ICanvasCard to, int toAnchor)
     {
-        Link = link;
+        LinkId = linkId;
         From = from;
         To = to;
+        _fromAnchor = fromAnchor;
+        _toAnchor = toAnchor;
         shape = Draw();
 
         From.PropertyChanged += OnEndChanged;
         To.PropertyChanged += OnEndChanged;
     }
 
-    public SceneLinkDto Link { get; }
-    public SceneDto From { get; }
-    public SceneDto To { get; }
+    /// <summary>The stored row's id: of a character link if the arrow comes from a character, else of a scene link.</summary>
+    public int LinkId { get; }
+
+    public ICanvasCard From { get; }
+    public ICanvasCard To { get; }
+
+    /// <summary>It shows who is in a scene, not which scene follows which, and is drawn in the characters' colour.</summary>
+    public bool IsFromCharacter => From is CharacterDto;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(RemoveLeft), nameof(RemoveTop))]
@@ -44,13 +55,13 @@ public partial class ArrowViewModel : ObservableObject
 
     private void OnEndChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(SceneDto.Left) or nameof(SceneDto.Top))
+        if (e.PropertyName is nameof(ICanvasCard.Left) or nameof(ICanvasCard.Top))
             Shape = Draw();
     }
 
     private ArrowShape Draw() => ArrowGeometry.Between(
-        ArrowGeometry.Anchor(From.Left, From.Top, Link.FromAnchor),
-        ArrowGeometry.Outward(Link.FromAnchor),
-        ArrowGeometry.Anchor(To.Left, To.Top, Link.ToAnchor),
-        ArrowGeometry.Outward(Link.ToAnchor));
+        ArrowGeometry.Anchor(From.Left, From.Top, _fromAnchor),
+        ArrowGeometry.Outward(_fromAnchor),
+        ArrowGeometry.Anchor(To.Left, To.Top, _toAnchor),
+        ArrowGeometry.Outward(_toAnchor));
 }

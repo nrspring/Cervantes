@@ -61,11 +61,11 @@ public class SceneLinkService(ISceneRepository sceneRepository, ISceneLinkReposi
         return (OperationResult.Success(), ToDto(link));
     }
 
-    public async Task<OperationResult> Delete(SceneLinkDto link)
+    public async Task<OperationResult> Delete(int sceneLinkId)
     {
         try
         {
-            await linkRepository.DeleteById(link.SceneLinkId);
+            await linkRepository.DeleteById(sceneLinkId);
         }
         catch (Exception ex) when (ex is DbUpdateException or SqliteException)
         {

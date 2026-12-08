@@ -17,6 +17,10 @@ public static class ArrowGeometry
     private const double SHORTEST_REACH = 30;
     private const double LONGEST_REACH = 120;
 
+    // How far past the board's top and left edges a curve may bow. The view leaves a little more room than this there;
+    // anything further would be cut off, as the canvas cannot be scrolled up or left of its corner.
+    private const double OVERHANG = 6;
+
     /// <summary>The anchor's place on a card whose top left corner is at <paramref name="left"/>, <paramref name="top"/>.</summary>
     public static Point Anchor(double left, double top, int anchor)
     {
@@ -50,11 +54,11 @@ public static class ArrowGeometry
     public static ArrowShape Between(Point from, Point fromOutward, Point to, Point? toOutward)
     {
         var reach = Math.Clamp(Length(to - from) * 0.45, SHORTEST_REACH, LONGEST_REACH);
-        var firstPull = from + fromOutward * reach;
+        var firstPull = OnBoard(from + fromOutward * reach);
 
         // A loose end faces back along the way the curve is coming.
         var back = toOutward ?? Unit(firstPull - to, fromOutward);
-        var secondPull = to + back * (toOutward is null ? reach * 0.5 : reach);
+        var secondPull = OnBoard(to + back * (toOutward is null ? reach * 0.5 : reach));
 
         // The line stops inside the head, so that its end does not show past the point.
         var end = to + back * (HEAD_LENGTH - 1);
@@ -87,6 +91,8 @@ public static class ArrowGeometry
     }
 
     public static double Length(Point vector) => Math.Sqrt(vector.X * vector.X + vector.Y * vector.Y);
+
+    private static Point OnBoard(Point point) => new(Math.Max(-OVERHANG, point.X), Math.Max(-OVERHANG, point.Y));
 
     private static Point Unit(Point vector, Point otherwise)
     {

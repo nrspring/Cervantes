@@ -14,5 +14,5 @@ public interface ISceneLinkService
     /// </summary>
     Task<(OperationResult Result, SceneLinkDto? Link)> Connect(int fromSceneId, int fromAnchor, int toSceneId, int toAnchor);
 
-    Task<OperationResult> Delete(SceneLinkDto link);
+    Task<OperationResult> Delete(int sceneLinkId);
 }

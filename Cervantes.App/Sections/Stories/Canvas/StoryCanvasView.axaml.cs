@@ -5,16 +5,18 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Cervantes.Data.Support.Constants;
+using Cervantes.Services.Characters.Dto;
 using Cervantes.Services.Scenes.Dto;
+using Cervantes.Services.Support;
 
 namespace Cervantes.App.Sections.Stories.Canvas;
 
 public partial class StoryCanvasView : UserControl
 {
-    // Further than this and a press is a drag; nearer and it is a click, which opens the scene.
+    // Further than this and a press is a drag; nearer and it is a click, which opens the card.
     private const double DRAG_THRESHOLD = 4;
 
-    // An arrow dropped this close to a card, or anywhere on it, takes that card's nearest anchor.
+    // An arrow dropped this close to a scene's card, or anywhere on it, takes that card's nearest anchor.
     private const double SNAP_DISTANCE = 14;
 
     private Control? _card;
@@ -25,14 +27,16 @@ public partial class StoryCanvasView : UserControl
 
     // The arrow being drawn: where it starts, and where it would land if let go.
     private Control? _ring;
-    private (SceneDto Scene, int Anchor)? _from;
-    private (SceneDto Scene, int Anchor)? _to;
+    private (ICanvasCard Card, int Anchor)? _from;
+    private (ICanvasCard Card, int Anchor)? _to;
 
     public StoryCanvasView() => InitializeComponent();
 
-    private StoryCanvasViewModel? ViewModel => (DataContext as StoriesViewModel)?.CanvasPanel;
+    private StoriesViewModel? Page => DataContext as StoriesViewModel;
 
-    private ItemsControl SceneBoard => this.FindControl<ItemsControl>("Board")!;
+    private StoryCanvasViewModel? ViewModel => Page?.CanvasPanel;
+
+    private ItemsControl CardBoard => this.FindControl<ItemsControl>("Board")!;
 
     // A button in a flyout does not close it by itself. Posted: Click is raised before the button runs its command, and
     // closing the menu at once would take the command's binding with it.
@@ -41,17 +45,17 @@ public partial class StoryCanvasView : UserControl
 
     private void OnCardPressed(object? sender, PointerPressedEventArgs e)
     {
-        if (sender is not Control { DataContext: SceneDto scene } card || !e.GetCurrentPoint(card).Properties.IsLeftButtonPressed)
+        if (sender is not Control { DataContext: ICanvasCard item } card || !e.GetCurrentPoint(card).Properties.IsLeftButtonPressed)
             return;
 
         _card = card;
         _isDragging = false;
         // Measured on the board, which stays put while the card moves.
-        _pressedAt = e.GetPosition(SceneBoard);
-        _startedAt = new Point(scene.Left, scene.Top);
+        _pressedAt = e.GetPosition(CardBoard);
+        _startedAt = new Point(item.Left, item.Top);
 
         // The card picked up goes on top of the others.
-        if (SceneBoard.ContainerFromItem(scene) is { } container)
+        if (CardBoard.ContainerFromItem(item) is { } container)
             container.ZIndex = ++_topmost;
 
         if (ViewModel is { } viewModel)
@@ -63,21 +67,21 @@ public partial class StoryCanvasView : UserControl
 
     private void OnCardMoved(object? sender, PointerEventArgs e)
     {
-        if (sender != _card || _card?.DataContext is not SceneDto scene)
+        if (sender != _card || _card?.DataContext is not ICanvasCard item)
             return;
 
-        var moved = e.GetPosition(SceneBoard) - _pressedAt;
+        var moved = e.GetPosition(CardBoard) - _pressedAt;
         if (!_isDragging && Math.Abs(moved.X) < DRAG_THRESHOLD && Math.Abs(moved.Y) < DRAG_THRESHOLD)
             return;
 
         _isDragging = true;
-        scene.Left = Math.Round(Math.Max(0, _startedAt.X + moved.X));
-        scene.Top = Math.Round(Math.Max(0, _startedAt.Y + moved.Y));
+        item.Left = Math.Round(Math.Max(0, _startedAt.X + moved.X));
+        item.Top = Math.Round(Math.Max(0, _startedAt.Y + moved.Y));
     }
 
     private void OnCardReleased(object? sender, PointerReleasedEventArgs e)
     {
-        if (sender != _card || _card?.DataContext is not SceneDto scene)
+        if (sender != _card || _card?.DataContext is not ICanvasCard item)
             return;
 
         var wasDragging = _isDragging;
@@ -85,40 +89,48 @@ public partial class StoryCanvasView : UserControl
         e.Pointer.Capture(null);
 
         if (wasDragging)
-            ViewModel?.MoveSceneCommand.Execute(scene);
+            ViewModel?.MoveCardCommand.Execute(item);
         else
+            Open(item);
+    }
+
+    private void Open(ICanvasCard item)
+    {
+        if (item is SceneDto scene)
             ViewModel?.OpenSceneCommand.Execute(scene);
+        else if (item is CharacterDto character)
+            Page?.CharactersPanel.OpenCharacterCommand.Execute(character);
     }
 
     // The pointer was taken away mid-drag (another window came up): keep the card where it got to.
     private void OnCardCaptureLost(object? sender, PointerCaptureLostEventArgs e)
     {
-        if (sender != _card || _card?.DataContext is not SceneDto scene)
+        if (sender != _card || _card?.DataContext is not ICanvasCard item)
             return;
 
         _card = null;
         if (_isDragging)
-            ViewModel?.MoveSceneCommand.Execute(scene);
+            ViewModel?.MoveCardCommand.Execute(item);
     }
 
     private void OnCardKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.Key is Key.Enter or Key.Space && sender is Control { DataContext: SceneDto scene })
+        if (e.Key is Key.Enter or Key.Space && sender is Control { DataContext: ICanvasCard item })
         {
-            ViewModel?.OpenSceneCommand.Execute(scene);
+            Open(item);
             e.Handled = true;
         }
     }
 
     private void OnAnchorPressed(object? sender, PointerPressedEventArgs e)
     {
-        if (sender is not Control { DataContext: SceneDto scene } ring
+        if (sender is not Control { DataContext: ICanvasCard item } ring
             || (e.Source as Visual)?.FindAncestorOfType<AnchorDot>(includeSelf: true) is not { } dot
             || !e.GetCurrentPoint(ring).Properties.IsLeftButtonPressed)
             return;
 
         _ring = ring;
-        _from = (scene, dot.Anchor);
+        _from = (item, dot.Anchor);
         _to = null;
         if (ViewModel is { } viewModel)
             viewModel.SelectedArrow = null;
@@ -126,6 +138,7 @@ public partial class StoryCanvasView : UserControl
         // So that Escape can call it off.
         Focus();
         this.FindControl<Panel>("Surface")!.Classes.Add("drawing");
+        this.FindControl<Avalonia.Controls.Canvas>("Preview")!.Classes.Set("character", item is CharacterDto);
         Mark(_from, true);
 
         e.Pointer.Capture(ring);
@@ -137,8 +150,8 @@ public partial class StoryCanvasView : UserControl
         if (sender != _ring || _from is not { } from)
             return;
 
-        var pointer = e.GetPosition(SceneBoard);
-        var target = TargetAt(pointer, from.Scene);
+        var pointer = e.GetPosition(CardBoard);
+        var target = TargetAt(pointer, from.Card);
         if (target != _to)
         {
             Mark(_to, false);
@@ -147,9 +160,9 @@ public partial class StoryCanvasView : UserControl
         }
 
         var shape = ArrowGeometry.Between(
-            ArrowGeometry.Anchor(from.Scene.Left, from.Scene.Top, from.Anchor),
+            ArrowGeometry.Anchor(from.Card.Left, from.Card.Top, from.Anchor),
             ArrowGeometry.Outward(from.Anchor),
-            target is { } t ? ArrowGeometry.Anchor(t.Scene.Left, t.Scene.Top, t.Anchor) : pointer,
+            target is { } t ? ArrowGeometry.Anchor(t.Card.Left, t.Card.Top, t.Anchor) : pointer,
             target is { } u ? ArrowGeometry.Outward(u.Anchor) : null);
 
         this.FindControl<Avalonia.Controls.Shapes.Path>("PreviewLine")!.Data = shape.Line;
@@ -167,7 +180,7 @@ public partial class StoryCanvasView : UserControl
         e.Pointer.Capture(null);
 
         if (to is { } target && ViewModel is { } viewModel)
-            await viewModel.Connect(from.Scene, from.Anchor, target.Scene, target.Anchor);
+            await viewModel.Connect(from.Card, from.Anchor, target.Card, target.Anchor);
     }
 
     // The pointer was taken away: no arrow.
@@ -189,18 +202,21 @@ public partial class StoryCanvasView : UserControl
         this.FindControl<Avalonia.Controls.Canvas>("Preview")!.IsVisible = false;
     }
 
-    /// <summary>The anchor an arrow from <paramref name="source"/> would land on with the pointer there, if any.</summary>
-    private (SceneDto Scene, int Anchor)? TargetAt(Point pointer, SceneDto source)
+    /// <summary>
+    /// The anchor an arrow from <paramref name="source"/> would land on with the pointer there, if any. Arrows only
+    /// ever end on scenes.
+    /// </summary>
+    private (ICanvasCard Card, int Anchor)? TargetAt(Point pointer, ICanvasCard source)
     {
         if (ViewModel is not { } viewModel)
             return null;
 
         // The card under the pointer, or the nearest within reach; of two on top of each other, the upper one.
-        var card = viewModel.Scenes
-            .Where(x => !x.IsNew && Distance(pointer, x) <= (x == source ? 0 : SNAP_DISTANCE))
+        var card = viewModel.Cards
+            .Where(x => (x is SceneDto || x == source) && !x.IsNew && Distance(pointer, x) <= (x == source ? 0 : SNAP_DISTANCE))
             .OrderBy(x => Distance(pointer, x))
-            .ThenByDescending(x => SceneBoard.ContainerFromItem(x)?.ZIndex ?? 0)
-            .ThenByDescending(x => viewModel.Scenes.IndexOf(x))
+            .ThenByDescending(x => CardBoard.ContainerFromItem(x)?.ZIndex ?? 0)
+            .ThenByDescending(x => viewModel.Cards.IndexOf(x))
             .FirstOrDefault();
 
         if (card is null || card == source)
@@ -212,22 +228,22 @@ public partial class StoryCanvasView : UserControl
         return (card, anchor);
     }
 
-    /// <summary>How far the point is from the scene's card; nothing if it is on it.</summary>
-    private static double Distance(Point point, SceneDto scene) => ArrowGeometry.Length(new Point(
-        Math.Max(0, Math.Max(scene.Left - point.X, point.X - scene.Left - StoryCanvasViewModel.CARD_WIDTH)),
-        Math.Max(0, Math.Max(scene.Top - point.Y, point.Y - scene.Top - StoryCanvasViewModel.CARD_HEIGHT))));
+    /// <summary>How far the point is from the card; nothing if it is on it.</summary>
+    private static double Distance(Point point, ICanvasCard card) => ArrowGeometry.Length(new Point(
+        Math.Max(0, Math.Max(card.Left - point.X, point.X - card.Left - StoryCanvasViewModel.CARD_WIDTH)),
+        Math.Max(0, Math.Max(card.Top - point.Y, point.Y - card.Top - StoryCanvasViewModel.CARD_HEIGHT))));
 
     /// <summary>Lights up, or puts out, an end of the arrow being drawn: the anchor and its card.</summary>
-    private void Mark((SceneDto Scene, int Anchor)? end, bool on)
+    private void Mark((ICanvasCard Card, int Anchor)? end, bool on)
     {
-        if (end is not { } at || SceneBoard.ContainerFromItem(at.Scene) is not { } container)
+        if (end is not { } at || CardBoard.ContainerFromItem(at.Card) is not { } container)
             return;
 
         foreach (var visual in container.GetVisualDescendants())
         {
             if (visual is AnchorDot dot && dot.Anchor == at.Anchor)
                 dot.Classes.Set("target", on);
-            else if (visual is Panel panel && panel.Classes.Contains("SceneNode"))
+            else if (visual is Panel panel && panel.Classes.Contains("Node"))
                 panel.Classes.Set("target", on);
         }
     }

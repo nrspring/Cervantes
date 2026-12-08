@@ -12,8 +12,9 @@
              xmlns:edit="using:Cervantes.App.Sections.Stories.Edit"
              xmlns:drafts="using:Cervantes.App.Sections.Stories.Drafts"
              xmlns:scenes="using:Cervantes.App.Sections.Stories.Scenes"
+             xmlns:characters="using:Cervantes.App.Sections.Stories.Characters"
              x:Class="Cervantes.App.Sections.Stories.StoriesView">
-	<!-- The library on a shelf to the left; the open story's canvas to the right; its details, a draft or a scene in a window over both. -->
+	<!-- The library on a shelf to the left; the open story's canvas to the right; its details, a draft, a scene or a character in a window over both. -->
 	<Grid ColumnDefinitions="400,*">
 		<Border Grid.Column="0"
 		        Background="{StaticResource ShelfBrush}"
@@ -79,6 +80,26 @@
 					<Panel>
 						<Border Classes="ModalGlow" />
 						<scenes:SceneEditView x:Name="Scene" DataContext="{Binding CanvasPanel}" />
+					</Panel>
+				</Border>
+			</Border>
+		</Border>
+
+		<Border x:Name="CharacterBackdrop"
+		        Grid.ColumnSpan="2"
+		        ZIndex="5"
+		        Classes="Backdrop"
+		        IsEnabled="{Binding !Unsaved.IsAsking, FallbackValue=True}"
+		        IsVisible="{Binding CharactersPanel.CurrentItem, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
+			<!-- Tab stays inside the window while it is up (Border.Modal). -->
+			<Border Classes="Modal" MaxWidth="860">
+				<Border.RenderTransform>
+					<TranslateTransform />
+				</Border.RenderTransform>
+				<Border Classes="ModalSurface">
+					<Panel>
+						<Border Classes="ModalGlow" />
+						<characters:CharacterEditView x:Name="Character" DataContext="{Binding CharactersPanel}" />
 					</Panel>
 				</Border>
 			</Border>

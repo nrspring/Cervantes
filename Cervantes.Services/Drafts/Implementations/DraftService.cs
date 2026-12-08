@@ -15,6 +15,8 @@ public class DraftService(
     IDraftRepository draftRepository,
     ISceneRepository sceneRepository,
     ISceneLinkRepository linkRepository,
+    ICharacterRepository characterRepository,
+    ICharacterLinkRepository characterLinkRepository,
     INrsDbContextFactory<CervantesContext> contextFactory,
     IDbSettings dbSettings) : IDraftService
 {
@@ -59,7 +61,7 @@ public class DraftService(
         try
         {
             if (item.IsNew && copyScenesFromDraftId is { } source)
-                await InsertWithScenes(entity, source);
+                await InsertAsCopy(entity, source);
             else
                 await draftRepository.InsertOrUpdate(entity);
         }
@@ -88,9 +90,8 @@ public class DraftService(
         {
             await draftRepository.DeleteById(item.DraftId);
 
-            // The database deleted the draft's scenes and their arrows with it, so what is cached is out of date.
-            sceneRepository.ClearCache();
-            linkRepository.ClearCache();
+            // The database deleted everything on the draft's canvas with it, so what is cached is out of date.
+            ClearCanvasCaches();
         }
         catch (Exception ex) when (ex is DbUpdateException or SqliteException)
         {
@@ -104,7 +105,7 @@ public class DraftService(
         (await draftRepository.GetAllItems()).Where(x => x.StoryId == storyId).OrderBy(x => x.DraftId).ToList();
 
     /// <summary>The repositories save one table at a time, so this uses a context of its own for one transaction.</summary>
-    private async Task InsertWithScenes(Draft draft, int sourceDraftId)
+    private async Task InsertAsCopy(Draft draft, int sourceDraftId)
     {
         await using var context = contextFactory.CreateDbContextAsync(dbSettings.ConnectionString);
         await using var transaction = await context.Database.BeginTransactionAsync();
@@ -141,11 +142,49 @@ public class DraftService(
                 InsertTimestamp = now
             });
         }
+
+        var characters = await context.Characters.Where(x => x.DraftId == sourceDraftId).OrderBy(x => x.CharacterId).ToListAsync();
+        var cast = characters.ToDictionary(x => x.CharacterId, x => new Character
+        {
+            DraftId = draft.DraftId,
+            Name = x.Name,
+            PhysicalDescription = x.PhysicalDescription,
+            SpeakingStyle = x.SpeakingStyle,
+            Mannerisms = x.Mannerisms,
+            Arc = x.Arc,
+            Miscellaneous = x.Miscellaneous,
+            CanvasX = x.CanvasX,
+            CanvasY = x.CanvasY,
+            InsertTimestamp = now
+        });
+        context.Characters.AddRange(characters.Select(x => cast[x.CharacterId]));
+        await context.SaveChangesAsync();
+
+        var castIds = cast.Keys.ToList();
+        var characterLinks = await context.CharacterLinks.Where(x => castIds.Contains(x.CharacterId)).OrderBy(x => x.CharacterLinkId).ToListAsync();
+        foreach (var link in characterLinks)
+        {
+            context.CharacterLinks.Add(new CharacterLink
+            {
+                CharacterId = cast[link.CharacterId].CharacterId,
+                FromAnchor = link.FromAnchor,
+                SceneId = copies[link.SceneId].SceneId,
+                ToAnchor = link.ToAnchor,
+                InsertTimestamp = now
+            });
+        }
         await context.SaveChangesAsync();
         await transaction.CommitAsync();
 
         draftRepository.ClearCache();
+        ClearCanvasCaches();
+    }
+
+    private void ClearCanvasCaches()
+    {
         sceneRepository.ClearCache();
         linkRepository.ClearCache();
+        characterRepository.ClearCache();
+        characterLinkRepository.ClearCache();
     }
 }

@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using Cervantes.App.Sections.Stories.Characters;
 using Cervantes.App.Sections.Stories.Drafts;
 using Cervantes.App.Sections.Stories.Edit;
 using Cervantes.App.Sections.Stories.Scenes;
@@ -18,10 +19,12 @@ public partial class StoriesView : UserControl
         var details = this.FindControl<StoryEditView>("Details")!;
         var draft = this.FindControl<DraftEditView>("Draft")!;
         var scene = this.FindControl<SceneEditView>("Scene")!;
+        var character = this.FindControl<CharacterEditView>("Character")!;
 
         Wire("DetailsBackdrop", details.FocusTitle, page => page.EditPanel.CloseDetailsCommand);
         Wire("DraftBackdrop", draft.FocusName, page => page.DraftsPanel.DismissDraftCommand);
         Wire("SceneBackdrop", scene.FocusName, page => page.CanvasPanel.CloseSceneCommand);
+        Wire("CharacterBackdrop", character.FocusName, page => page.CharactersPanel.CloseCharacterCommand);
 
         var save = this.FindControl<Button>("AskSave")!;
         var cancel = this.FindControl<Button>("AskCancel")!;

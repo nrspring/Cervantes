@@ -7,12 +7,14 @@
              d:DesignHeight="700"
              x:CompileBindings="False"
              xmlns:canvas="clr-namespace:Cervantes.App.Sections.Stories.Canvas"
+             xmlns:sceneDto="clr-namespace:Cervantes.Services.Scenes.Dto;assembly=Cervantes.Services"
+             xmlns:characterDto="clr-namespace:Cervantes.Services.Characters.Dto;assembly=Cervantes.Services"
              x:Class="Cervantes.App.Sections.Stories.Canvas.StoryCanvasView"
              Focusable="True"
              FocusAdorner="{x:Null}"
              IsTabStop="False">
-	<!-- The open story's canvas: its menu at the top, the chosen draft's scenes as cards that can be dragged about and
-	     joined by arrows. -->
+	<!-- The open story's canvas: its menu at the top, the chosen draft's scenes and characters as cards that can be
+	     dragged about and joined by arrows. -->
 	<Grid RowDefinitions="Auto,*">
 		<!-- Nothing open: an invitation. -->
 		<StackPanel Grid.RowSpan="2"
@@ -52,14 +54,7 @@
 		</StackPanel>
 
 		<!-- Along the top: the story menu in the middle; saving and discarding at the left while anything is unsaved. -->
-		<Grid Grid.Row="0" Margin="16,22,8,10">
-			<Grid.ColumnDefinitions>
-				<!-- Equal sides keep the menu centred; the left one never gets too narrow for the two small pills. -->
-				<ColumnDefinition Width="*" MinWidth="174" />
-				<ColumnDefinition Width="Auto" />
-				<ColumnDefinition Width="*" />
-			</Grid.ColumnDefinitions>
-
+		<canvas:TopBarPanel Grid.Row="0" Margin="16,22,8,0">
 			<!-- For everything unsaved, in this story or another. Hover either to see what. -->
 			<StackPanel Orientation="Horizontal"
 			            Spacing="6"
@@ -79,8 +74,7 @@
 			</StackPanel>
 
 			<!-- The story menu. -->
-			<StackPanel Grid.Column="1"
-			            Orientation="Horizontal"
+			<StackPanel Orientation="Horizontal"
 			            Spacing="10"
 			            IsVisible="{Binding EditPanel.CurrentItem, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
 				<Button Classes="Pill"
@@ -172,8 +166,19 @@
 						<TextBlock Text="New scene" VerticalAlignment="Center" />
 					</StackPanel>
 				</Button>
+				<Button x:Name="NewCharacter"
+				        Classes="Pill"
+				        Command="{Binding CharactersPanel.AddCharacterCommand}"
+				        IsEnabled="{Binding DraftsPanel.SelectedDraft, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}"
+				        ToolTip.ShowOnDisabled="True"
+				        ToolTip.Tip="{Binding EditPanel.CurrentItem.IsNew, Converter={StaticResource BoolToStringConverter}, ConverterParameter='Save the story first|Add a character to this draft'}">
+					<StackPanel Orientation="Horizontal" Spacing="8">
+						<Path Classes="Icon" Width="14" Height="14" Data="{StaticResource IconPlus}" />
+						<TextBlock Text="New character" VerticalAlignment="Center" />
+					</StackPanel>
+				</Button>
 			</StackPanel>
-		</Grid>
+		</canvas:TopBarPanel>
 
 		<TextBlock Grid.Row="1"
 		           Classes="Display"
@@ -182,7 +187,7 @@
 		           Foreground="{StaticResource FaintTextBrush}"
 		           HorizontalAlignment="Center"
 		           VerticalAlignment="Center"
-		           Text="No scenes yet."
+		           Text="Nothing on this draft yet."
 		           IsVisible="{Binding CanvasPanel.IsEmpty, FallbackValue=False}" />
 
 		<!-- The background takes presses, so that clicking beside everything lets go of a picked arrow. -->
@@ -193,7 +198,9 @@
 		              VerticalScrollBarVisibility="Auto">
 			<!-- Layers, bottom to top: arrows, cards, the arrow being drawn, the button on a picked arrow. None clips: the
 			     board is only resized once a drag ends, and what is carried past its edge must stay in sight. -->
+			<!-- The margin is room for arrows that bow past the board's top or left edge (ArrowGeometry). -->
 			<Panel x:Name="Surface"
+			       Margin="10,10,0,0"
 			       HorizontalAlignment="Left"
 			       VerticalAlignment="Top"
 			       Width="{Binding CanvasPanel.BoardWidth}"
@@ -206,7 +213,7 @@
 					</ItemsControl.ItemsPanel>
 					<ItemsControl.ItemTemplate>
 						<DataTemplate>
-							<Canvas Classes="Arrow" Classes.selected="{Binding IsSelected}">
+							<Canvas Classes="Arrow" Classes.selected="{Binding IsSelected}" Classes.character="{Binding IsFromCharacter}">
 								<Path Classes="ArrowLine" Data="{Binding Shape.Line}" />
 								<Path Classes="ArrowHead" Data="{Binding Shape.Head}" />
 								<!-- Unseen and much wider than the line, so that it can be clicked. -->
@@ -220,7 +227,7 @@
 
 				<ItemsControl x:Name="Board"
 				              ClipToBounds="False"
-				              ItemsSource="{Binding CanvasPanel.Scenes}">
+				              ItemsSource="{Binding CanvasPanel.Cards}">
 					<ItemsControl.ItemsPanel>
 						<ItemsPanelTemplate>
 							<Canvas />
@@ -232,11 +239,11 @@
 							<Setter Property="Canvas.Top" Value="{Binding Top}" />
 						</Style>
 					</ItemsControl.Styles>
-					<ItemsControl.ItemTemplate>
-						<DataTemplate>
+					<ItemsControl.DataTemplates>
+						<DataTemplate DataType="sceneDto:SceneDto">
 							<!-- Size matches StoryCanvasViewModel.CARD_WIDTH and CARD_HEIGHT. -->
-							<Panel Classes="SceneNode" Width="180" Height="56">
-								<Border Classes="SceneCard"
+							<Panel Classes="Node SceneNode" Width="180" Height="56">
+								<Border Classes="Card SceneCard"
 								        Focusable="True"
 								        PointerPressed="OnCardPressed"
 								        PointerMoved="OnCardMoved"
@@ -269,7 +276,7 @@
 										</StackPanel>
 									</Grid>
 								</Border>
-								<!-- A scene that was never saved cannot be joined to anything yet. -->
+								<!-- A card that was never saved cannot be joined to anything yet. -->
 								<canvas:AnchorRing IsVisible="{Binding !IsNew}"
 								                   PointerPressed="OnAnchorPressed"
 								                   PointerMoved="OnAnchorMoved"
@@ -277,7 +284,51 @@
 								                   PointerCaptureLost="OnAnchorCaptureLost" />
 							</Panel>
 						</DataTemplate>
-					</ItemsControl.ItemTemplate>
+						<DataTemplate DataType="characterDto:CharacterDto">
+							<!-- Size matches StoryCanvasViewModel.CARD_WIDTH and CARD_HEIGHT. -->
+							<Panel Classes="Node CharacterNode" Width="180" Height="56">
+								<Border Classes="Card CharacterCard"
+								        Focusable="True"
+								        PointerPressed="OnCardPressed"
+								        PointerMoved="OnCardMoved"
+								        PointerReleased="OnCardReleased"
+								        PointerCaptureLost="OnCardCaptureLost"
+								        KeyDown="OnCardKeyDown">
+									<Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
+										<Border Classes="CharacterSeal">
+											<Path Classes="Mask" Data="{StaticResource IconMask}" />
+										</Border>
+										<StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+											<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+												<TextBlock Classes="CardTitle"
+												           Text="{Binding DisplayName}"
+												           TextTrimming="CharacterEllipsis" />
+												<Panel Grid.Column="1" VerticalAlignment="Center">
+													<Ellipse Classes="StatusDot"
+													         Fill="{StaticResource BrassBrush}"
+													         IsVisible="{Binding HasChanges}" />
+													<Ellipse Classes="StatusDot"
+													         Fill="{StaticResource TerracottaBrush}"
+													         IsVisible="{Binding HasErrors}" />
+												</Panel>
+											</Grid>
+											<TextBlock Classes="Caption"
+											           Text="{Binding PhysicalDescription, Converter={StaticResource OneLineConverter}}"
+											           MaxLines="1"
+											           TextTrimming="CharacterEllipsis"
+											           IsVisible="{Binding PhysicalDescription, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+										</StackPanel>
+									</Grid>
+								</Border>
+								<!-- A card that was never saved cannot be joined to anything yet. -->
+								<canvas:AnchorRing IsVisible="{Binding !IsNew}"
+								                   PointerPressed="OnAnchorPressed"
+								                   PointerMoved="OnAnchorMoved"
+								                   PointerReleased="OnAnchorReleased"
+								                   PointerCaptureLost="OnAnchorCaptureLost" />
+							</Panel>
+						</DataTemplate>
+					</ItemsControl.DataTemplates>
 				</ItemsControl>
 
 				<Canvas x:Name="Preview" IsHitTestVisible="False" IsVisible="False">

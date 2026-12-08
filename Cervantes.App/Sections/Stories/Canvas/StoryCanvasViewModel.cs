@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.ComponentModel;
 using Avalonia.Controls.Notifications;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -9,21 +10,27 @@ using Cervantes.App.Sections.Stories.Unsaved;
 using Cervantes.App.Support.Constants;
 using Cervantes.App.Support.ExtensionMethods;
 using Cervantes.Data.Entities;
+using Cervantes.Services.Characters.Dto;
+using Cervantes.Services.Characters.Interfaces;
 using Cervantes.Services.Drafts.Dto;
 using Cervantes.Services.Scenes.Dto;
 using Cervantes.Services.Scenes.Interfaces;
+using Cervantes.Services.Support;
 
 namespace Cervantes.App.Sections.Stories.Canvas;
 
 /// <summary>
-/// The canvas: the chosen draft's scene cards, the arrows showing how one scene leads to another, and the one scene
-/// (<c>CurrentItem</c>) whose window is up.
+/// The canvas: the chosen draft's scene and character cards, the arrows between them, and the one scene
+/// (<c>CurrentItem</c>) whose window is up. An arrow goes from a scene to the scene that follows it, or from a
+/// character to a scene the character is in; never from a scene to a character.
 /// </summary>
 public partial class StoryCanvasViewModel(
     PageViewModel parent,
     INotificationManager notificationManager,
     ISceneService sceneService,
     ISceneLinkService sceneLinkService,
+    ICharacterService characterService,
+    ICharacterLinkService characterLinkService,
     UnsavedViewModel unsaved)
     : EditPanelViewModelBase<SceneDto, Scene>(parent, notificationManager)
 {
@@ -32,13 +39,47 @@ public partial class StoryCanvasViewModel(
     private const double GAP = 24;
     private const int NEW_CARD_COLUMNS = 4;
 
+    /// <summary>Everything on one draft's canvas.</summary>
+    private sealed class DraftBoard
+    {
+        public DraftBoard()
+        {
+            Mirror(Scenes);
+            Mirror(Characters);
+        }
+
+        public ObservableCollection<SceneDto> Scenes { get; } = [];
+        public ObservableCollection<CharacterDto> Characters { get; } = [];
+
+        /// <summary>The scenes and the characters together, which is what is drawn.</summary>
+        public ObservableCollection<ICanvasCard> Cards { get; } = [];
+
+        public ObservableCollection<ArrowViewModel> Arrows { get; } = [];
+
+        private void Mirror<T>(ObservableCollection<T> source) where T : ICanvasCard =>
+            source.CollectionChanged += (_, e) =>
+            {
+                if (e.Action == NotifyCollectionChangedAction.Remove)
+                    foreach (var card in e.OldItems!.OfType<T>())
+                        Cards.Remove(card);
+                else
+                    foreach (var card in e.NewItems!.OfType<T>())
+                        Cards.Add(card);
+            };
+    }
+
     // Kept per draft, like the stories in the library, so unsaved changes survive looking elsewhere.
-    private readonly Dictionary<DraftDto, ObservableCollection<SceneDto>> _scenesByDraft = [];
-    private readonly Dictionary<DraftDto, ObservableCollection<ArrowViewModel>> _arrowsByDraft = [];
+    private readonly Dictionary<DraftDto, DraftBoard> _boards = [];
     private DraftDto? _draft;
 
     [ObservableProperty]
     private ObservableCollection<SceneDto> scenes = [];
+
+    [ObservableProperty]
+    private ObservableCollection<CharacterDto> characters = [];
+
+    [ObservableProperty]
+    private ObservableCollection<ICanvasCard> cards = [];
 
     [ObservableProperty]
     private ObservableCollection<ArrowViewModel> arrows = [];
@@ -47,7 +88,7 @@ public partial class StoryCanvasViewModel(
     [ObservableProperty]
     private ArrowViewModel? selectedArrow;
 
-    /// <summary>A draft is showing, its scenes are loaded, and it has none.</summary>
+    /// <summary>A draft is showing, it is loaded, and there is nothing on it.</summary>
     [ObservableProperty]
     private bool isEmpty;
 
@@ -94,12 +135,10 @@ public partial class StoryCanvasViewModel(
                 await ShowDraft(data as DraftDto);
                 break;
             case AppMessageConstants.DRAFT_DELETED when data is DraftDto removed:
-                _scenesByDraft.Remove(removed);
-                _arrowsByDraft.Remove(removed);
+                _boards.Remove(removed);
                 break;
             case MessageConstants.CATALOG_REFRESHED:
-                _scenesByDraft.Clear();
-                _arrowsByDraft.Clear();
+                _boards.Clear();
                 await ShowDraft(null);
                 break;
         }
@@ -109,27 +148,21 @@ public partial class StoryCanvasViewModel(
     {
         _draft = draft;
         CurrentItem = null;
-        SelectedArrow = null;
-        Arrows = [];
-        Scenes = [];
-        Arrange();
+        Show(new DraftBoard());
 
         if (draft is null)
             return;
 
-        if (!_scenesByDraft.TryGetValue(draft, out var list))
+        if (!_boards.TryGetValue(draft, out var board))
         {
-            var loaded = await sceneService.GetScenes(draft.DraftId, []);
-            var links = await sceneLinkService.GetLinks(draft.DraftId);
+            var loaded = await Load(draft);
 
             // Another load of the same draft may have finished first.
-            if (!_scenesByDraft.TryGetValue(draft, out list))
+            if (!_boards.TryGetValue(draft, out board))
             {
-                _scenesByDraft[draft] = list = new(loaded);
-                unsaved.Watch(list);
-
-                var byId = loaded.ToDictionary(x => x.SceneId);
-                _arrowsByDraft[draft] = new(links.Select(x => new ArrowViewModel(x, byId[x.FromSceneId], byId[x.ToSceneId])));
+                _boards[draft] = board = loaded;
+                unsaved.Watch(board.Scenes);
+                unsaved.Watch(board.Characters);
             }
         }
 
@@ -137,23 +170,77 @@ public partial class StoryCanvasViewModel(
         if (_draft != draft)
             return;
 
-        Scenes = list;
-        Arrows = _arrowsByDraft[draft];
+        Show(board);
+    }
+
+    private async Task<DraftBoard> Load(DraftDto draft)
+    {
+        var board = new DraftBoard();
+
+        var scenes = await sceneService.GetScenes(draft.DraftId, []);
+        var cast = await characterService.GetCharacters(draft.DraftId, []);
+        foreach (var scene in scenes)
+            board.Scenes.Add(scene);
+        foreach (var character in cast)
+            board.Characters.Add(character);
+
+        var sceneById = scenes.ToDictionary(x => x.SceneId);
+        var characterById = cast.ToDictionary(x => x.CharacterId);
+
+        foreach (var x in await sceneLinkService.GetLinks(draft.DraftId))
+        {
+            board.Arrows.Add(new ArrowViewModel(
+                x.SceneLinkId, sceneById[x.FromSceneId], x.FromAnchor, sceneById[x.ToSceneId], x.ToAnchor));
+        }
+
+        foreach (var x in await characterLinkService.GetLinks(draft.DraftId))
+        {
+            board.Arrows.Add(new ArrowViewModel(
+                x.CharacterLinkId, characterById[x.CharacterId], x.FromAnchor, sceneById[x.SceneId], x.ToAnchor));
+        }
+
+        return board;
+    }
+
+    private void Show(DraftBoard board)
+    {
+        SelectedArrow = null;
+        Arrows = board.Arrows;
+        Scenes = board.Scenes;
+        Characters = board.Characters;
+        Cards = board.Cards;
         Arrange();
     }
 
+    /// <summary>The draft's board, once it is the one on show and loaded.</summary>
+    private DraftBoard? ShownBoard =>
+        _draft is not null && _boards.TryGetValue(_draft, out var board) && board.Cards == Cards ? board : null;
+
     /// <summary>The draft's scenes, if they have been looked at; only those can have unsaved changes.</summary>
     public IEnumerable<SceneDto> ScenesOf(DraftDto draft) =>
-        _scenesByDraft.TryGetValue(draft, out var list) ? list : [];
+        _boards.TryGetValue(draft, out var board) ? board.Scenes : [];
 
-    /// <summary>Takes away a never-saved scene, on whichever draft it is.</summary>
-    public void Forget(SceneDto scene)
+    /// <summary>The draft's characters, likewise.</summary>
+    public IEnumerable<CharacterDto> CharactersOf(DraftDto draft) =>
+        _boards.TryGetValue(draft, out var board) ? board.Characters : [];
+
+    /// <summary>Takes away a card, on whichever draft it is, with the arrows that touch it.</summary>
+    public void Forget(ICanvasCard card)
     {
-        if (CurrentItem == scene)
+        if (ReferenceEquals(CurrentItem, card))
             CurrentItem = null;
 
-        foreach (var list in _scenesByDraft.Values)
-            list.Remove(scene);
+        foreach (var board in _boards.Values)
+        {
+            // The database deletes a card's arrows with it.
+            foreach (var arrow in board.Arrows.Where(x => x.From == card || x.To == card).ToList())
+                Drop(board.Arrows, arrow);
+
+            if (card is SceneDto scene)
+                board.Scenes.Remove(scene);
+            else if (card is CharacterDto character)
+                board.Characters.Remove(character);
+        }
 
         Arrange();
     }
@@ -162,18 +249,38 @@ public partial class StoryCanvasViewModel(
     [RelayCommand]
     private async Task AddScene()
     {
-        // Not while there is no draft, or its scenes are still loading.
+        // Not while there is no draft, or it is still loading.
         var draft = _draft;
-        if (draft is null || !_scenesByDraft.TryGetValue(draft, out var list) || list != Scenes)
+        var board = ShownBoard;
+        if (draft is null || board is null)
             return;
 
         var scene = await sceneService.CreateNew(draft.DraftId, []);
-        (scene.Left, scene.Top) = FreePlace(list);
-        list.Add(scene);
+        (scene.Left, scene.Top) = FreePlace(board.Cards);
+        board.Scenes.Add(scene);
         Arrange();
 
         if (_draft == draft)
             CurrentItem = scene;
+    }
+
+    /// <summary>
+    /// A blank character's card in the first free place, for its window to open. Null if there is no draft to put it
+    /// on, or another was chosen meanwhile.
+    /// </summary>
+    public async Task<CharacterDto?> AddCharacterCard()
+    {
+        var draft = _draft;
+        var board = ShownBoard;
+        if (draft is null || board is null)
+            return null;
+
+        var character = await characterService.CreateNew(draft.DraftId, []);
+        (character.Left, character.Top) = FreePlace(board.Cards);
+        board.Characters.Add(character);
+        Arrange();
+
+        return _draft == draft ? character : null;
     }
 
     [RelayCommand]
@@ -190,33 +297,54 @@ public partial class StoryCanvasViewModel(
         CurrentItem = null;
 
         if (scene is { IsNew: true, IsBlank: true })
-            Remove(scene);
+            Forget(scene);
     }
 
     /// <summary>Called when a card has been dragged to a new place.</summary>
     [RelayCommand]
-    private async Task MoveScene(SceneDto scene)
+    private async Task MoveCard(ICanvasCard card)
     {
         Arrange();
 
-        var result = await sceneService.SavePosition(scene);
+        var result = card switch
+        {
+            SceneDto scene => await sceneService.SavePosition(scene),
+            CharacterDto character => await characterService.SavePosition(character),
+            _ => OperationResult.Success()
+        };
         if (!result.Succeeded)
-            Warn("Cannot move scene", result.Reason ?? "The new position could not be saved.");
+            Warn("Cannot move card", result.Reason ?? "The new position could not be saved.");
     }
 
     /// <summary>
-    /// Draws an arrow from one scene to another, or moves the one already going that way. Arrows are stored at once,
-    /// like a card's place. Only saved scenes can have them.
+    /// Draws an arrow from a scene or a character to a scene, or moves the one already joining them that way. Arrows
+    /// are stored at once, like a card's place. Only saved cards can have them, and none ends on a character.
     /// </summary>
-    public async Task Connect(SceneDto from, int fromAnchor, SceneDto to, int toAnchor)
+    public async Task Connect(ICanvasCard from, int fromAnchor, ICanvasCard to, int toAnchor)
     {
-        if (from == to || from.IsNew || to.IsNew)
+        if (to is not SceneDto target || from == to || from.IsNew || to.IsNew)
             return;
 
         // Another draft may be chosen while this is being stored.
         var list = Arrows;
-        var (result, link) = await sceneLinkService.Connect(from.SceneId, fromAnchor, to.SceneId, toAnchor);
-        if (!result.Succeeded || link is null)
+
+        OperationResult result;
+        int? linkId;
+        switch (from)
+        {
+            case SceneDto scene:
+                var (sceneResult, sceneLink) = await sceneLinkService.Connect(scene.SceneId, fromAnchor, target.SceneId, toAnchor);
+                (result, linkId) = (sceneResult, sceneLink?.SceneLinkId);
+                break;
+            case CharacterDto character:
+                var (castResult, castLink) = await characterLinkService.Connect(character.CharacterId, fromAnchor, target.SceneId, toAnchor);
+                (result, linkId) = (castResult, castLink?.CharacterLinkId);
+                break;
+            default:
+                return;
+        }
+
+        if (!result.Succeeded || linkId is null)
         {
             Warn("Cannot draw arrow", result.Reason ?? "The arrow could not be saved.");
             return;
@@ -225,7 +353,7 @@ public partial class StoryCanvasViewModel(
         if (list.FirstOrDefault(x => x.From == from && x.To == to) is { } replaced)
             Drop(list, replaced);
 
-        list.Add(new ArrowViewModel(link, from, to));
+        list.Add(new ArrowViewModel(linkId.Value, from, fromAnchor, to, toAnchor));
         Arrange();
     }
 
@@ -239,7 +367,9 @@ public partial class StoryCanvasViewModel(
         var list = Arrows;
         SelectedArrow = null;
 
-        var result = await sceneLinkService.Delete(arrow.Link);
+        var result = arrow.IsFromCharacter
+            ? await characterLinkService.Delete(arrow.LinkId)
+            : await sceneLinkService.Delete(arrow.LinkId);
         if (!result.Succeeded)
         {
             Warn("Cannot remove arrow", result.Reason ?? "The arrow could not be removed.");
@@ -288,7 +418,7 @@ public partial class StoryCanvasViewModel(
         {
             // A brand-new scene has no saved state to revert to, so discard it.
             CurrentItem = null;
-            Remove(scene);
+            Forget(scene);
         }
         else
         {
@@ -314,22 +444,12 @@ public partial class StoryCanvasViewModel(
             }
 
             CurrentItem = null;
-            Remove(scene);
+            Forget(scene);
         }
         finally
         {
             IsSpinning = false;
         }
-    }
-
-    private void Remove(SceneDto scene)
-    {
-        // The database deletes a scene's arrows with it.
-        foreach (var arrow in Arrows.Where(x => x.From == scene || x.To == scene).ToList())
-            Drop(Arrows, arrow);
-
-        Scenes.Remove(scene);
-        Arrange();
     }
 
     private void Drop(ObservableCollection<ArrowViewModel> list, ArrowViewModel arrow)
@@ -343,16 +463,17 @@ public partial class StoryCanvasViewModel(
 
     private void Arrange()
     {
-        IsEmpty = _draft is not null && _scenesByDraft.TryGetValue(_draft, out var list) && list == Scenes && list.Count == 0;
+        IsEmpty = ShownBoard is { Cards.Count: 0 };
+
         // Room for every card, and for the arrows that bow out beyond them.
         var right = Arrows.Select(x => x.Shape.Extent.Right).DefaultIfEmpty().Max();
         var bottom = Arrows.Select(x => x.Shape.Extent.Bottom).DefaultIfEmpty().Max();
-        BoardWidth = Scenes.Count == 0 ? 0 : Math.Max(Scenes.Max(x => x.Left) + CARD_WIDTH, right) + GAP;
-        BoardHeight = Scenes.Count == 0 ? 0 : Math.Max(Scenes.Max(x => x.Top) + CARD_HEIGHT, bottom) + GAP;
+        BoardWidth = Cards.Count == 0 ? 0 : Math.Max(Cards.Max(x => x.Left) + CARD_WIDTH, right) + GAP;
+        BoardHeight = Cards.Count == 0 ? 0 : Math.Max(Cards.Max(x => x.Top) + CARD_HEIGHT, bottom) + GAP;
     }
 
     /// <summary>The first place, reading left to right then down, where a new card covers no other.</summary>
-    private static (double Left, double Top) FreePlace(IReadOnlyCollection<SceneDto> others)
+    private static (double Left, double Top) FreePlace(IReadOnlyCollection<ICanvasCard> others)
     {
         for (var slot = 0; ; slot++)
         {

@@ -1,0 +1,123 @@
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using NRS.Mvvm.Interfaces;
+using Cervantes.Data.Entities;
+using Cervantes.Data.Interfaces;
+using Cervantes.Services.Characters.Dto;
+using Cervantes.Services.Characters.Interfaces;
+using Cervantes.Services.Support;
+
+namespace Cervantes.Services.Characters.Implementations;
+
+public class CharacterService(ICharacterRepository characterRepository, ICharacterLinkRepository linkRepository)
+    : ICharacterService
+{
+    public async Task<List<CharacterDto>> GetCharacters(int draftId, List<ISendMessage> updateSubscribers)
+    {
+        var dtos = new List<CharacterDto>();
+        foreach (var character in (await characterRepository.GetAllItems()).Where(x => x.DraftId == draftId).OrderBy(x => x.CharacterId))
+        {
+            var dto = new CharacterDto(updateSubscribers) { Left = character.CanvasX, Top = character.CanvasY };
+            await dto.InitializeFromEntity(character, false);
+            dtos.Add(dto);
+        }
+        return dtos;
+    }
+
+    public async Task<CharacterDto> CreateNew(int draftId, List<ISendMessage> updateSubscribers)
+    {
+        var dto = new CharacterDto(updateSubscribers);
+        await dto.InitializeFromEntity(new Character { DraftId = draftId, Name = string.Empty }, true);
+        return dto;
+    }
+
+    public async Task<OperationResult> SaveItem(CharacterDto item)
+    {
+        // Normalize before mapping so the entity, the change baseline and the fields the user is
+        // looking at all hold the same values. A blank field is stored as "none".
+        item.Name = item.Name?.Trim();
+        item.PhysicalDescription = NoneIfBlank(item.PhysicalDescription);
+        item.SpeakingStyle = NoneIfBlank(item.SpeakingStyle);
+        item.Mannerisms = NoneIfBlank(item.Mannerisms);
+        item.Arc = NoneIfBlank(item.Arc);
+        item.Miscellaneous = NoneIfBlank(item.Miscellaneous);
+
+        var entity = item.ToEntity();
+        entity.CanvasX = item.Left;
+        entity.CanvasY = item.Top;
+
+        var result = await Store(entity);
+        if (!result.Succeeded)
+            return result;
+
+        item.CharacterId = entity.CharacterId;
+        item.InsertTimestamp = entity.InsertTimestamp;
+        item.UpdateTimestamp = entity.UpdateTimestamp;
+        item.IsNew = false;
+        await item.SetOriginalEntity();
+        return result;
+    }
+
+    public async Task<OperationResult> SavePosition(CharacterDto item)
+    {
+        // A character that has never been saved takes its place with it when it is.
+        if (item.IsNew)
+            return OperationResult.Success();
+
+        var stored = await characterRepository.GetItem(item.CharacterId);
+        if (stored is null)
+            return OperationResult.Refused("The character is no longer in the database.");
+
+        // A copy, so the cached row is not changed if the database refuses.
+        return await Store(new Character
+        {
+            CharacterId = stored.CharacterId,
+            DraftId = stored.DraftId,
+            Name = stored.Name,
+            PhysicalDescription = stored.PhysicalDescription,
+            SpeakingStyle = stored.SpeakingStyle,
+            Mannerisms = stored.Mannerisms,
+            Arc = stored.Arc,
+            Miscellaneous = stored.Miscellaneous,
+            CanvasX = item.Left,
+            CanvasY = item.Top,
+            InsertTimestamp = stored.InsertTimestamp
+        });
+    }
+
+    public async Task<OperationResult> DeleteCharacter(CharacterDto item)
+    {
+        if (item.IsNew)
+            return OperationResult.Success();
+
+        try
+        {
+            await characterRepository.DeleteById(item.CharacterId);
+
+            // The database deleted the character's arrows with it.
+            linkRepository.ClearCache();
+        }
+        catch (Exception ex) when (ex is DbUpdateException or SqliteException)
+        {
+            return OperationResult.Refused($"The character couldn't be deleted: {(ex.InnerException ?? ex).Message}");
+        }
+
+        return OperationResult.Success();
+    }
+
+    private static string? NoneIfBlank(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+
+    private async Task<OperationResult> Store(Character entity)
+    {
+        try
+        {
+            await characterRepository.InsertOrUpdate(entity);
+        }
+        catch (Exception ex) when (ex is DbUpdateException or SqliteException)
+        {
+            return OperationResult.Refused($"The database refused the character: {(ex.InnerException ?? ex).Message}");
+        }
+
+        return OperationResult.Success();
+    }
+}

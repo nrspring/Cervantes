@@ -40,6 +40,16 @@
 			<SolidColorBrush x:Key="BrassPressedBrush" Color="#FFC08F48" />
 			<SolidColorBrush x:Key="BrassTintBrush" Color="#26D9A55B" />
 			<SolidColorBrush x:Key="ArrowBrush" Color="#FFA9854F" />
+
+			<!-- Characters are told from scenes by verdigris, their cards and their arrows alike. -->
+			<SolidColorBrush x:Key="CharacterBrush" Color="#FF8FBBA9" />
+			<SolidColorBrush x:Key="CharacterHoverBrush" Color="#FFB3D8C9" />
+			<SolidColorBrush x:Key="CharacterTintBrush" Color="#268FBBA9" />
+			<SolidColorBrush x:Key="CharacterArrowBrush" Color="#FF6C9686" />
+			<LinearGradientBrush x:Key="CharacterSealBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+				<GradientStop Offset="0" Color="#FFB9DDCE" />
+				<GradientStop Offset="1" Color="#FF5E8C7B" />
+			</LinearGradientBrush>
 			<SolidColorBrush x:Key="OnBrassBrush" Color="#FF1A140D" />
 			<LinearGradientBrush x:Key="SealBrush" StartPoint="0%,0%" EndPoint="100%,100%">
 				<GradientStop Offset="0" Color="#FFEBC27F" />
@@ -66,6 +76,8 @@
 			<StreamGeometry x:Key="IconQuill">M20.5 3.5C13.5 3.5 7.8 8.6 6.6 15.6L4 20.5 M6.6 15.6C11.2 15.6 16.4 12.6 18.4 7.4 M9.6 12.6L14.8 7.4</StreamGeometry>
 			<!-- Filled, not stroked: the two halves of the vane either side of its spine, and the bare shaft down to the nib. -->
 			<StreamGeometry x:Key="IconFeather">M21 3C13.5 3.2 7.6 7.6 6.8 15.4C9.6 10.6 14 6.4 21 3Z M21 3C20.6 8 18.4 11.6 15.2 13.2L17.4 13.4C15.4 15.8 12 17 8 16.6C10.8 11.6 15 7 21 3Z M3 21.4C4.2 19 5.6 17.2 7.4 15.4L8.4 16.4C6.6 18 4.8 19.6 3 21.4Z</StreamGeometry>
+			<!-- A theatre mask: the eyes and the mouth are holes (F0, even-odd). -->
+			<StreamGeometry x:Key="IconMask">F0 M3.5 4.5C6 3.4 9 3 12 3S18 3.4 20.5 4.5C20.8 12.5 17.5 19.8 12 21C6.5 19.8 3.2 12.5 3.5 4.5Z M6.4 9.6C7.6 7.9 9.8 7.9 11 9.6C9.6 10.7 7.8 10.7 6.4 9.6Z M13 9.6C14.2 7.9 16.4 7.9 17.6 9.6C16.2 10.7 14.4 10.7 13 9.6Z M7.8 14C10.4 15.3 13.6 15.3 16.2 14C15.4 18.4 8.6 18.4 7.8 14Z</StreamGeometry>
 			<StreamGeometry x:Key="IconPlus">M12 5V19 M5 12H19</StreamGeometry>
 			<StreamGeometry x:Key="IconRefresh">M19.5 12A7.5 7.5 0 1 1 17.3 6.7 M19.5 4V8.5H15</StreamGeometry>
 			<StreamGeometry x:Key="IconImage">M4 5H20V19H4Z M4 15.5L9 10.5L13.5 15 M12 13.5L15 10.5L20 15.5 M15.5 7.6A0.9 0.9 0 1 1 15.49 7.6</StreamGeometry>
@@ -377,8 +389,9 @@
 
 	<!-- ───────────── Scene cards on the canvas ───────────── -->
 
-	<!-- An index card with a heavier top edge, lit brass under the pointer. Drag to move it, click to open it. -->
-	<Style Selector="Border.SceneCard">
+	<!-- An index card with a heavier top edge, lit under the pointer. Drag to move it, click to open it. A character's
+	     card is rounder and edged in verdigris. -->
+	<Style Selector="Border.Card">
 		<Setter Property="Background" Value="{StaticResource PaperBrush}" />
 		<Setter Property="BorderBrush" Value="{StaticResource StrongHairlineBrush}" />
 		<Setter Property="BorderThickness" Value="1,3,1,1" />
@@ -387,16 +400,26 @@
 		<Setter Property="BoxShadow" Value="0 4 12 0 #66000000" />
 		<Setter Property="Cursor" Value="Hand" />
 	</Style>
-	<Style Selector="Border.SceneCard TextBlock.CardTitle">
+	<Style Selector="Border.CharacterCard">
+		<Setter Property="Background" Value="#FF1A1E1B" />
+		<Setter Property="BorderBrush" Value="#FF3A4A43" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="CornerRadius" Value="20" />
+	</Style>
+	<Style Selector="Border.Card TextBlock.CardTitle">
 		<Setter Property="FontSize" Value="14" />
 	</Style>
-	<Style Selector="Border.SceneCard TextBlock.Caption">
+	<Style Selector="Border.Card TextBlock.Caption">
 		<Setter Property="FontSize" Value="11" />
 		<Setter Property="LineHeight" Value="16" />
 	</Style>
 	<Style Selector="Panel.SceneNode:pointerover > Border.SceneCard, Panel.SceneNode.target > Border.SceneCard, Border.SceneCard:focus">
 		<Setter Property="Background" Value="{StaticResource RaisedBrush}" />
 		<Setter Property="BorderBrush" Value="{StaticResource BrassBrush}" />
+	</Style>
+	<Style Selector="Panel.CharacterNode:pointerover > Border.CharacterCard, Panel.CharacterNode.target > Border.CharacterCard, Border.CharacterCard:focus">
+		<Setter Property="Background" Value="#FF212924" />
+		<Setter Property="BorderBrush" Value="{StaticResource CharacterBrush}" />
 	</Style>
 
 	<!-- The feather at the card's left: brass in a fine ring at rest, struck on a gold seal under the pointer. -->
@@ -425,6 +448,32 @@
 		<Setter Property="Fill" Value="{StaticResource OnBrassBrush}" />
 	</Style>
 
+	<!-- The mask at a character's left, the same way in verdigris. -->
+	<Style Selector="Border.CharacterSeal">
+		<Setter Property="Width" Value="28" />
+		<Setter Property="Height" Value="28" />
+		<Setter Property="CornerRadius" Value="14" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+		<Setter Property="Background" Value="{StaticResource CharacterTintBrush}" />
+		<Setter Property="BorderBrush" Value="#738FBBA9" />
+		<Setter Property="BorderThickness" Value="1" />
+	</Style>
+	<Style Selector="Path.Mask">
+		<Setter Property="Width" Value="15" />
+		<Setter Property="Height" Value="15" />
+		<Setter Property="Stretch" Value="Uniform" />
+		<Setter Property="HorizontalAlignment" Value="Center" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+		<Setter Property="Fill" Value="{StaticResource CharacterBrush}" />
+	</Style>
+	<Style Selector="Panel.CharacterNode:pointerover Border.CharacterSeal, Panel.CharacterNode.target Border.CharacterSeal, Border.CharacterCard:focus Border.CharacterSeal">
+		<Setter Property="Background" Value="{StaticResource CharacterSealBrush}" />
+		<Setter Property="BorderBrush" Value="{StaticResource CharacterHoverBrush}" />
+	</Style>
+	<Style Selector="Panel.CharacterNode:pointerover Path.Mask, Panel.CharacterNode.target Path.Mask, Border.CharacterCard:focus Path.Mask">
+		<Setter Property="Fill" Value="{StaticResource InkBrush}" />
+	</Style>
+
 	<!-- ───────────── Anchors and arrows on the canvas ───────────── -->
 
 	<!-- Quiet pinholes at rest; ringed in brass on the card under the pointer, and on every card while an arrow is being
@@ -436,17 +485,24 @@
 		<Setter Property="Stroke" Value="{StaticResource FaintTextBrush}" />
 		<Setter Property="StrokeThickness" Value="1" />
 	</Style>
-	<Style Selector="Panel.SceneNode:pointerover Border.AnchorDot > Ellipse, Panel.drawing Border.AnchorDot > Ellipse">
+	<Style Selector="Panel.Node:pointerover Border.AnchorDot > Ellipse, Panel.drawing Panel.SceneNode Border.AnchorDot > Ellipse">
 		<Setter Property="Width" Value="8" />
 		<Setter Property="Height" Value="8" />
 		<Setter Property="Stroke" Value="{StaticResource BrassBrush}" />
 		<Setter Property="StrokeThickness" Value="1.5" />
 	</Style>
-	<Style Selector="Panel.SceneNode Border.AnchorDot:pointerover > Ellipse, Panel.SceneNode Border.AnchorDot.target > Ellipse">
+	<Style Selector="Panel.Node Border.AnchorDot:pointerover > Ellipse, Panel.Node Border.AnchorDot.target > Ellipse">
 		<Setter Property="Width" Value="11" />
 		<Setter Property="Height" Value="11" />
 		<Setter Property="Fill" Value="{StaticResource BrassBrush}" />
 		<Setter Property="Stroke" Value="{StaticResource BrassHoverBrush}" />
+	</Style>
+	<Style Selector="Panel.CharacterNode:pointerover Border.AnchorDot > Ellipse">
+		<Setter Property="Stroke" Value="{StaticResource CharacterBrush}" />
+	</Style>
+	<Style Selector="Panel.CharacterNode Border.AnchorDot:pointerover > Ellipse, Panel.CharacterNode Border.AnchorDot.target > Ellipse">
+		<Setter Property="Fill" Value="{StaticResource CharacterBrush}" />
+		<Setter Property="Stroke" Value="{StaticResource CharacterHoverBrush}" />
 	</Style>
 
 	<Style Selector="Path.ArrowLine">
@@ -470,6 +526,19 @@
 		<Setter Property="Fill" Value="{StaticResource BrassHoverBrush}" />
 	</Style>
 
+	<Style Selector="Canvas.Arrow.character > Path.ArrowLine">
+		<Setter Property="Stroke" Value="{StaticResource CharacterArrowBrush}" />
+	</Style>
+	<Style Selector="Canvas.Arrow.character > Path.ArrowHead">
+		<Setter Property="Fill" Value="{StaticResource CharacterArrowBrush}" />
+	</Style>
+	<Style Selector="Canvas.Arrow.character:pointerover > Path.ArrowLine, Canvas.Arrow.character.selected > Path.ArrowLine">
+		<Setter Property="Stroke" Value="{StaticResource CharacterHoverBrush}" />
+	</Style>
+	<Style Selector="Canvas.Arrow.character:pointerover > Path.ArrowHead, Canvas.Arrow.character.selected > Path.ArrowHead">
+		<Setter Property="Fill" Value="{StaticResource CharacterHoverBrush}" />
+	</Style>
+
 	<Style Selector="Path.ArrowPreviewLine">
 		<Setter Property="Stroke" Value="{StaticResource BrassBrush}" />
 		<Setter Property="StrokeThickness" Value="2" />
@@ -477,6 +546,13 @@
 	</Style>
 	<Style Selector="Path.ArrowPreviewHead">
 		<Setter Property="Fill" Value="{StaticResource BrassBrush}" />
+	</Style>
+
+	<Style Selector="Canvas.character > Path.ArrowPreviewLine">
+		<Setter Property="Stroke" Value="{StaticResource CharacterBrush}" />
+	</Style>
+	<Style Selector="Canvas.character > Path.ArrowPreviewHead">
+		<Setter Property="Fill" Value="{StaticResource CharacterBrush}" />
 	</Style>
 
 	<!-- Sits on the picked arrow, half way along. -->
@@ -734,6 +810,15 @@
 		<Setter Property="StrokeThickness" Value="1.8" />
 		<Setter Property="Stroke" Value="{StaticResource OnBrassBrush}" />
 	</Style>
+	<Style Selector="Border.Emblem.character">
+		<Setter Property="Background" Value="{StaticResource CharacterSealBrush}" />
+		<Setter Property="BoxShadow" Value="0 8 22 0 #595E8C7B, inset 0 1 0 0 #66E4FFF5" />
+	</Style>
+	<Style Selector="Border.Emblem > Path.Mask">
+		<Setter Property="Width" Value="24" />
+		<Setter Property="Height" Value="24" />
+		<Setter Property="Fill" Value="{StaticResource OnBrassBrush}" />
+	</Style>
 	<!-- Where the window's subject lives: "The Lantern Keeper · Draft 2". -->
 	<Style Selector="TextBlock.Breadcrumb">
 		<Setter Property="FontSize" Value="11.5" />
@@ -817,6 +902,14 @@
 	<Style Selector="TextBox.TitleInput.OnCard">
 		<Setter Property="FontSize" Value="30" />
 		<Setter Property="Margin" Value="24,18,24,12" />
+	</Style>
+	<!-- What a card is for, written small above its lines. -->
+	<Style Selector="TextBlock.CardLabel">
+		<Setter Property="FontSize" Value="11" />
+		<Setter Property="FontWeight" Value="SemiBold" />
+		<Setter Property="LetterSpacing" Value="1.2" />
+		<Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+		<Setter Property="Margin" Value="24,12,24,8" />
 	</Style>
 	<!-- The writing on the lines. -->
 	<Style Selector="TextBox.OnRules">
@@ -1167,9 +1260,9 @@
 		</Setter>
 	</Style>
 
-	<!-- Deleting a story or a draft takes its scenes with it, so say so. -->
+	<!-- Deleting a story or a draft takes what is on it, so say so. -->
 	<Style Selector="nrsforms|ConfirmDeleteButton.story /template/ TextBlock#Prompt, nrsforms|ConfirmDeleteButton.draft /template/ TextBlock#Prompt">
-		<Setter Property="Text" Value="Delete it and all its scenes?" />
+		<Setter Property="Text" Value="Delete it, scenes and cast too?" />
 	</Style>
 
 	<Style Selector="nrs|FormSpinnerControl TextBlock.spinner">

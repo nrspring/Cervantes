@@ -17,6 +17,107 @@ namespace Cervantes.Data.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.10");
 
+            modelBuilder.Entity("Cervantes.Data.Entities.Character", b =>
+                {
+                    b.Property<int>("CharacterId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Arc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<double>("CanvasX")
+                        .HasColumnType("REAL");
+
+                    b.Property<double>("CanvasY")
+                        .HasColumnType("REAL");
+
+                    b.Property<int>("DraftId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("InsertTimestamp")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Mannerisms")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Miscellaneous")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PhysicalDescription")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SpeakingStyle")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("UpdateTimestamp")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("CharacterId");
+
+                    b.HasIndex("DraftId");
+
+                    b.ToTable("Characters", t =>
+                        {
+                            t.HasCheckConstraint("CK_Characters_Arc", "\"Arc\" IS NULL OR (typeof(\"Arc\") = 'text' AND length(trim(\"Arc\", ' ' || char(9) || char(10) || char(13))) > 0)");
+
+                            t.HasCheckConstraint("CK_Characters_Mannerisms", "\"Mannerisms\" IS NULL OR (typeof(\"Mannerisms\") = 'text' AND length(trim(\"Mannerisms\", ' ' || char(9) || char(10) || char(13))) > 0)");
+
+                            t.HasCheckConstraint("CK_Characters_Miscellaneous", "\"Miscellaneous\" IS NULL OR (typeof(\"Miscellaneous\") = 'text' AND length(trim(\"Miscellaneous\", ' ' || char(9) || char(10) || char(13))) > 0)");
+
+                            t.HasCheckConstraint("CK_Characters_Name", "typeof(\"Name\") = 'text' AND length(trim(\"Name\", ' ' || char(9) || char(10) || char(13))) > 0 AND \"Name\" = trim(\"Name\") AND instr(\"Name\", char(9)) = 0 AND instr(\"Name\", char(10)) = 0 AND instr(\"Name\", char(13)) = 0");
+
+                            t.HasCheckConstraint("CK_Characters_PhysicalDescription", "\"PhysicalDescription\" IS NULL OR (typeof(\"PhysicalDescription\") = 'text' AND length(trim(\"PhysicalDescription\", ' ' || char(9) || char(10) || char(13))) > 0)");
+
+                            t.HasCheckConstraint("CK_Characters_Position", "\"CanvasX\" >= 0 AND \"CanvasY\" >= 0");
+
+                            t.HasCheckConstraint("CK_Characters_SpeakingStyle", "\"SpeakingStyle\" IS NULL OR (typeof(\"SpeakingStyle\") = 'text' AND length(trim(\"SpeakingStyle\", ' ' || char(9) || char(10) || char(13))) > 0)");
+                        });
+                });
+
+            modelBuilder.Entity("Cervantes.Data.Entities.CharacterLink", b =>
+                {
+                    b.Property<int>("CharacterLinkId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("CharacterId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("FromAnchor")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("InsertTimestamp")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SceneId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ToAnchor")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("UpdateTimestamp")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("CharacterLinkId");
+
+                    b.HasIndex("SceneId");
+
+                    b.HasIndex("CharacterId", "SceneId")
+                        .IsUnique();
+
+                    b.ToTable("CharacterLinks", t =>
+                        {
+                            t.HasCheckConstraint("CK_CharacterLinks_FromAnchor", "\"FromAnchor\" >= 0 AND \"FromAnchor\" < 12");
+
+                            t.HasCheckConstraint("CK_CharacterLinks_ToAnchor", "\"ToAnchor\" >= 0 AND \"ToAnchor\" < 12");
+                        });
+                });
+
             modelBuilder.Entity("Cervantes.Data.Entities.Draft", b =>
                 {
                     b.Property<int>("DraftId")
@@ -172,6 +273,30 @@ namespace Cervantes.Data.Migrations
 
                             t.HasCheckConstraint("CK_Stories_Status", "\"Status\" IN ('Idea', 'Drafting', 'Revising', 'Complete', 'OnHold')");
                         });
+                });
+
+            modelBuilder.Entity("Cervantes.Data.Entities.Character", b =>
+                {
+                    b.HasOne("Cervantes.Data.Entities.Draft", null)
+                        .WithMany()
+                        .HasForeignKey("DraftId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Cervantes.Data.Entities.CharacterLink", b =>
+                {
+                    b.HasOne("Cervantes.Data.Entities.Character", null)
+                        .WithMany()
+                        .HasForeignKey("CharacterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Cervantes.Data.Entities.Scene", null)
+                        .WithMany()
+                        .HasForeignKey("SceneId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Cervantes.Data.Entities.Draft", b =>

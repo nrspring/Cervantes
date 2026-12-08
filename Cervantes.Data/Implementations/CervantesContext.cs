@@ -11,6 +11,8 @@ public class CervantesContext(DbContextOptions<CervantesContext> options) : DbCo
     public DbSet<Draft> Drafts { get; set; }
     public DbSet<Scene> Scenes { get; set; }
     public DbSet<SceneLink> SceneLinks { get; set; }
+    public DbSet<Character> Characters { get; set; }
+    public DbSet<CharacterLink> CharacterLinks { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
@@ -76,6 +78,38 @@ public class CervantesContext(DbContextOptions<CervantesContext> options) : DbCo
                 t.HasCheckConstraint("CK_SceneLinks_Ends", "\"FromSceneId\" <> \"ToSceneId\"");
                 t.HasCheckConstraint("CK_SceneLinks_FromAnchor", Anchor("FromAnchor"));
                 t.HasCheckConstraint("CK_SceneLinks_ToAnchor", Anchor("ToAnchor"));
+            });
+        });
+
+        modelBuilder.Entity<Character>(entity =>
+        {
+            entity.Property(x => x.Name).IsRequired();
+            entity.HasOne<Draft>().WithMany().HasForeignKey(x => x.DraftId).OnDelete(DeleteBehavior.Cascade);
+
+            entity.ToTable(t =>
+            {
+                t.HasCheckConstraint("CK_Characters_Name", CervantesSqlRules.Trimmed("Name"));
+                t.HasCheckConstraint("CK_Characters_PhysicalDescription", CervantesSqlRules.NullOrNotBlank("PhysicalDescription"));
+                t.HasCheckConstraint("CK_Characters_SpeakingStyle", CervantesSqlRules.NullOrNotBlank("SpeakingStyle"));
+                t.HasCheckConstraint("CK_Characters_Mannerisms", CervantesSqlRules.NullOrNotBlank("Mannerisms"));
+                t.HasCheckConstraint("CK_Characters_Arc", CervantesSqlRules.NullOrNotBlank("Arc"));
+                t.HasCheckConstraint("CK_Characters_Miscellaneous", CervantesSqlRules.NullOrNotBlank("Miscellaneous"));
+                t.HasCheckConstraint("CK_Characters_Position", "\"CanvasX\" >= 0 AND \"CanvasY\" >= 0");
+            });
+        });
+
+        modelBuilder.Entity<CharacterLink>(entity =>
+        {
+            entity.HasOne<Character>().WithMany().HasForeignKey(x => x.CharacterId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<Scene>().WithMany().HasForeignKey(x => x.SceneId).OnDelete(DeleteBehavior.Cascade);
+
+            // A character is joined to a scene once, at most.
+            entity.HasIndex(x => new { x.CharacterId, x.SceneId }).IsUnique();
+
+            entity.ToTable(t =>
+            {
+                t.HasCheckConstraint("CK_CharacterLinks_FromAnchor", Anchor("FromAnchor"));
+                t.HasCheckConstraint("CK_CharacterLinks_ToAnchor", Anchor("ToAnchor"));
             });
         });
     }

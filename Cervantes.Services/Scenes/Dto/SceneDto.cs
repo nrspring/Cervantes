@@ -3,11 +3,12 @@ using NRS.Mvvm.DTO;
 using NRS.Mvvm.Interfaces;
 using NRS.Mvvm.Validation;
 using Cervantes.Data.Entities;
+using Cervantes.Services.Support;
 
 namespace Cervantes.Services.Scenes.Dto;
 
 public partial class SceneDto(List<ISendMessage> updateSubscribers)
-    : DtoBase<SceneDto, Scene>(updateSubscribers)
+    : DtoBase<SceneDto, Scene>(updateSubscribers), ICanvasCard
 {
     [ObservableProperty]
     private int sceneId;

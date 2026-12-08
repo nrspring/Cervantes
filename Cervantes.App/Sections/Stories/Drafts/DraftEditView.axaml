@@ -86,7 +86,7 @@
 					<TextBlock Classes="Caption"
 					           Margin="0,4,0,0"
 					           TextWrapping="Wrap"
-					           Text="Every scene in that draft is copied into the new one. Changing the copies leaves the originals alone." />
+					           Text="Every scene, character and arrow in that draft is copied into the new one. Changing the copies leaves the originals alone." />
 				</StackPanel>
 			</StackPanel>
 		</ScrollViewer>
