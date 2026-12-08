@@ -1,0 +1,114 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignWidth="600"
+             d:DesignHeight="520"
+             x:CompileBindings="False"
+             xmlns:nrs="clr-namespace:NRS.Mvvm.Controls;assembly=NRS.Mvvm"
+             xmlns:nrsforms="clr-namespace:NRS.Mvvm.Controls.FormControls;assembly=NRS.Mvvm"
+             x:Class="Cervantes.App.Sections.Stories.Drafts.CheckpointView">
+	<!-- A checkpoint, in a window over the canvas: being taken, or one taken before, which can only be read, imported
+	     or deleted. Its DataContext is the DraftsViewModel. -->
+	<Grid RowDefinitions="Auto,*,Auto">
+		<nrs:FormSpinnerControl Grid.RowSpan="3" IsVisible="{Binding IsSpinning}" ZIndex="10" />
+
+		<Grid Grid.Row="0"
+		      ColumnDefinitions="Auto,*,Auto"
+		      ColumnSpacing="14"
+		      Margin="28,26,20,20">
+			<Border Classes="Emblem">
+				<Path Classes="Icon" Data="{StaticResource IconFlag}" />
+			</Border>
+			<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+				<TextBlock Classes="Breadcrumb"
+				           Text="{Binding $parent[UserControl;1].DataContext.EditPanel.CurrentItem.Name, FallbackValue=''}" />
+				<Panel>
+					<TextBlock Classes="ModalTitle" Text="Checkpoint" IsVisible="{Binding !CurrentCheckpoint.IsNew, FallbackValue=False}" />
+					<TextBlock Classes="ModalTitle" Text="Save a checkpoint" IsVisible="{Binding CurrentCheckpoint.IsNew, FallbackValue=False}" />
+				</Panel>
+			</StackPanel>
+			<!-- IsCancel: Escape closes the window too. -->
+			<Button Grid.Column="2"
+			        Classes="IconButton"
+			        VerticalAlignment="Top"
+			        IsCancel="True"
+			        ToolTip.Tip="Close (Esc)"
+			        Command="{Binding CloseCheckpointCommand}">
+				<Path Classes="Icon" Width="14" Height="14" Data="{StaticResource IconClose}" />
+			</Button>
+		</Grid>
+
+		<ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+			<StackPanel Margin="28,0,28,26">
+				<Border Classes="IndexCard">
+					<Grid RowDefinitions="Auto,Auto,*">
+						<TextBox x:Name="NameBox"
+						         Classes="TitleInput OnCard"
+						         Text="{Binding CurrentCheckpoint.Name}"
+						         IsReadOnly="{Binding !CurrentCheckpoint.IsNew, FallbackValue=False}"
+						         PlaceholderText="Name the checkpoint" />
+						<Border Grid.Row="1" Classes="HeadRule" />
+						<Panel Grid.Row="2" MinHeight="98">
+							<Border Classes="Rules" />
+							<TextBox Classes="OnRules"
+							         Text="{Binding CurrentCheckpoint.Description}"
+							         IsReadOnly="{Binding !CurrentCheckpoint.IsNew, FallbackValue=False}"
+							         PlaceholderText="{Binding CurrentCheckpoint.IsNew, Converter={StaticResource BoolToStringConverter}, ConverterParameter='Why you are keeping it, if you like.|'}" />
+						</Panel>
+					</Grid>
+				</Border>
+				<TextBlock Classes="Error"
+				           Margin="4,10,0,0"
+				           Text="{Binding CurrentCheckpoint.Validations, Converter={StaticResource ValidationConverter}, ConverterParameter='Name'}"
+				           IsVisible="{Binding $self.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+				<TextBlock Classes="Caption"
+				           Margin="4,14,4,0"
+				           TextWrapping="Wrap"
+				           Text="{Binding CheckpointOfName, StringFormat='Every scene, character, chapter and arrow in “{0}” is kept as it is now. You carry on writing in it.'}"
+				           IsVisible="{Binding CurrentCheckpoint.IsNew, FallbackValue=False}" />
+				<StackPanel Margin="4,14,4,0"
+				            Spacing="4"
+				            IsVisible="{Binding !CurrentCheckpoint.IsNew, FallbackValue=False}">
+					<TextBlock Classes="Caption" Text="{Binding CurrentCheckpoint.TakenAt, StringFormat='Taken {0}.', FallbackValue=''}" />
+					<TextBlock Classes="Caption"
+					           TextWrapping="Wrap"
+					           Text="A checkpoint never changes. Importing it begins a new draft from it and leaves your other drafts as they are." />
+				</StackPanel>
+			</StackPanel>
+		</ScrollViewer>
+
+		<Border Grid.Row="2" Classes="ModalFooter">
+			<Panel>
+				<!-- Being taken. -->
+				<StackPanel Orientation="Horizontal"
+				            Spacing="10"
+				            HorizontalAlignment="Right"
+				            IsVisible="{Binding CurrentCheckpoint.IsNew, FallbackValue=False}">
+					<Button Classes="Quiet" Content="Cancel" Command="{Binding CloseCheckpointCommand}" />
+					<Button x:Name="Keep"
+					        Classes="Primary Glow"
+					        MinWidth="110"
+					        Content="Save checkpoint"
+					        Command="{Binding KeepCheckpointCommand}"
+					        IsEnabled="{Binding CurrentCheckpoint.IsSaveEnabled, FallbackValue=False}" />
+				</StackPanel>
+				<!-- Taken before. -->
+				<Grid ColumnDefinitions="Auto,*,Auto" IsVisible="{Binding !CurrentCheckpoint.IsNew, FallbackValue=False}">
+					<nrsforms:ConfirmDeleteButton Grid.Column="0"
+					                              Tag="Delete checkpoint"
+					                              Margin="-10,0,0,0"
+					                              Command="{Binding DeleteCheckpointCommand}"
+					                              IsInConfirmMode="{Binding IsConfirmingCheckpointDelete}" />
+					<Button x:Name="Import"
+					        Grid.Column="2"
+					        Classes="Primary"
+					        Content="Import as new draft"
+					        Command="{Binding ImportCheckpointCommand}" />
+				</Grid>
+			</Panel>
+		</Border>
+	</Grid>
+</UserControl>

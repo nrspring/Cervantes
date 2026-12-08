@@ -29,6 +29,7 @@ public partial class DraftsViewModel(
     private sealed class StoryDrafts
     {
         public required ObservableCollection<DraftDto> Drafts { get; init; }
+        public required ObservableCollection<DraftDto> Checkpoints { get; init; }
         public DraftDto? Chosen { get; set; }
     }
 
@@ -102,7 +103,9 @@ public partial class DraftsViewModel(
     {
         _story = story;
         CurrentItem = null;
+        CurrentCheckpoint = null;
         Drafts = [];
+        Checkpoints = [];
         await Choose(null);
 
         if (story is null || story.IsNew)
@@ -125,6 +128,7 @@ public partial class DraftsViewModel(
         }
 
         Drafts = set.Drafts;
+        Checkpoints = set.Checkpoints;
         await Choose(set.Chosen);
     }
 
@@ -133,7 +137,8 @@ public partial class DraftsViewModel(
         var drafts = await draftService.GetDrafts(story.StoryId, []);
 
         // The newest draft is the one most likely being worked on.
-        var set = new StoryDrafts { Drafts = new(drafts), Chosen = drafts.LastOrDefault() };
+        var checkpoints = await draftService.GetCheckpoints(story.StoryId, []);
+        var set = new StoryDrafts { Drafts = new(drafts), Checkpoints = new(checkpoints), Chosen = drafts.LastOrDefault() };
         unsaved.Watch(set.Drafts);
         return set;
     }
@@ -163,6 +168,8 @@ public partial class DraftsViewModel(
 
             ChooseDraftCommand.NotifyCanExecuteChanged();
             NewDraftCommand.NotifyCanExecuteChanged();
+            NewCheckpointCommand.NotifyCanExecuteChanged();
+            ImportCheckpointCommand.NotifyCanExecuteChanged();
         };
 
         return base.Initialize();

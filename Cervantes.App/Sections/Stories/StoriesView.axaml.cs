@@ -19,12 +19,14 @@ public partial class StoriesView : UserControl
 
         var details = this.FindControl<StoryEditView>("Details")!;
         var draft = this.FindControl<DraftEditView>("Draft")!;
+        var checkpoint = this.FindControl<CheckpointView>("Checkpoint")!;
         var scene = this.FindControl<SceneEditView>("Scene")!;
         var character = this.FindControl<CharacterEditView>("Character")!;
         var chapter = this.FindControl<ChapterEditView>("Chapter")!;
 
         Wire("DetailsBackdrop", details.FocusTitle, page => page.EditPanel.CloseDetailsCommand);
         Wire("DraftBackdrop", draft.FocusName, page => page.DraftsPanel.DismissDraftCommand);
+        Wire("CheckpointBackdrop", checkpoint.FocusName, page => page.DraftsPanel.DismissCheckpointCommand);
         Wire("SceneBackdrop", scene.FocusName, page => page.CanvasPanel.CloseSceneCommand);
         Wire("CharacterBackdrop", character.FocusName, page => page.CharactersPanel.CloseCharacterCommand);
         Wire("ChapterBackdrop", chapter.FocusName, page => page.ChaptersPanel.CloseChapterCommand);

@@ -98,6 +98,25 @@
 			</Border>
 		</Border>
 
+		<Border x:Name="CheckpointBackdrop"
+		        ZIndex="5"
+		        Classes="Backdrop"
+		        IsEnabled="{Binding !Unsaved.IsAsking, FallbackValue=True}"
+		        IsVisible="{Binding DraftsPanel.CurrentCheckpoint, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
+			<!-- Tab stays inside the window while it is up (Border.Modal). -->
+			<Border Classes="Modal" MaxWidth="600">
+				<Border.RenderTransform>
+					<TranslateTransform />
+				</Border.RenderTransform>
+				<Border Classes="ModalSurface">
+					<Panel>
+						<Border Classes="ModalGlow" />
+						<drafts:CheckpointView x:Name="Checkpoint" DataContext="{Binding DraftsPanel}" />
+					</Panel>
+				</Border>
+			</Border>
+		</Border>
+
 		<Border x:Name="SceneBackdrop"
 		        ZIndex="5"
 		        Classes="Backdrop"

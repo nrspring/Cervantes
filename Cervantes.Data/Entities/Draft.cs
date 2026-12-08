@@ -22,6 +22,12 @@ public class Draft : ITimestamp, IHasId
     public string Name { get; set; } = string.Empty;
     public string? Description { get; set; }
 
+    /// <summary>
+    /// A frozen copy of a draft as it was when it was taken, not a draft to work in. It is never shown on the canvas;
+    /// a new draft can be begun from it.
+    /// </summary>
+    public bool IsCheckpoint { get; set; }
+
     public DateTime InsertTimestamp { get; set; }
     public DateTime? UpdateTimestamp { get; set; }
 

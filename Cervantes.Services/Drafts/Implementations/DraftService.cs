@@ -25,13 +25,29 @@ public class DraftService(
 {
     public async Task<List<DraftDto>> GetDrafts(int storyId, List<ISendMessage> updateSubscribers)
     {
-        var drafts = await Stored(storyId);
+        var drafts = await Working(storyId);
         if (drafts.Count == 0)
         {
             var first = await CreateNew(storyId, 0, updateSubscribers);
             return (await SaveItem(first)).Succeeded ? [first] : [];
         }
 
+        return await ToDtos(drafts, updateSubscribers);
+    }
+
+    public async Task<List<DraftDto>> GetCheckpoints(int storyId, List<ISendMessage> updateSubscribers) =>
+        await ToDtos((await Stored(storyId)).Where(x => x.IsCheckpoint).Reverse(), updateSubscribers);
+
+    public async Task<DraftDto> CreateNewCheckpoint(int storyId, string draftName, List<ISendMessage> updateSubscribers)
+    {
+        var dto = new DraftDto(updateSubscribers);
+        await dto.InitializeFromEntity(
+            new Draft { StoryId = storyId, Name = $"{draftName}, {DateTime.Now:g}", IsCheckpoint = true }, true);
+        return dto;
+    }
+
+    private static async Task<List<DraftDto>> ToDtos(IEnumerable<Draft> drafts, List<ISendMessage> updateSubscribers)
+    {
         var dtos = new List<DraftDto>();
         foreach (var draft in drafts)
         {
@@ -87,7 +103,7 @@ public class DraftService(
         if (item.IsNew)
             return OperationResult.Success();
 
-        if ((await Stored(item.StoryId)).Count <= 1)
+        if (!item.IsCheckpoint && (await Working(item.StoryId)).Count <= 1)
             return OperationResult.Refused("This is the story's only draft. A story always keeps at least one.");
 
         try
@@ -108,6 +124,9 @@ public class DraftService(
 
     private async Task<List<Draft>> Stored(int storyId) =>
         (await draftRepository.GetAllItems()).Where(x => x.StoryId == storyId).OrderBy(x => x.DraftId).ToList();
+
+    /// <summary>The drafts that are worked in.</summary>
+    private async Task<List<Draft>> Working(int storyId) => (await Stored(storyId)).Where(x => !x.IsCheckpoint).ToList();
 
     /// <summary>The repositories save one table at a time, so this uses a context of its own for one transaction.</summary>
     private async Task InsertAsCopy(Draft draft, int sourceDraftId)

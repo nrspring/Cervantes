@@ -19,12 +19,18 @@ public partial class DraftDto(List<ISendMessage> updateSubscribers)
     [ObservableProperty]
     private string? description;
     [ObservableProperty]
+    private bool isCheckpoint;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TakenAt))]
     private DateTime insertTimestamp;
     [ObservableProperty]
     private DateTime? updateTimestamp;
 
     /// <summary>What the draft menu shows.</summary>
     public string DisplayName => string.IsNullOrWhiteSpace(Name) ? "(unnamed draft)" : Name;
+
+    /// <summary>When it was stored, in the user's own time. For a checkpoint, when it was taken.</summary>
+    public string TakenAt => DateTime.SpecifyKind(InsertTimestamp, DateTimeKind.Utc).ToLocalTime().ToString("g");
 
     protected override Task<List<ValidationItemViewModel>> ImplementValidate()
     {

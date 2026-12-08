@@ -353,6 +353,34 @@
 								<Button Classes="MenuRow" Content="New draft…"
 								        Command="{Binding DraftsPanel.NewDraftCommand}"
 								        Click="OnDraftMenuClick" />
+								<Button x:Name="SaveCheckpoint"
+								        Classes="MenuRow" Content="Save checkpoint…"
+								        Command="{Binding DraftsPanel.NewCheckpointCommand}"
+								        Click="OnDraftMenuClick" />
+								<!-- Frozen copies, newest first. Each opens to be imported or deleted. -->
+								<StackPanel IsVisible="{Binding DraftsPanel.Checkpoints.Count, FallbackValue=False}">
+									<Border Classes="Hairline" Margin="8,6" />
+									<TextBlock Classes="Overline" Text="CHECKPOINTS" Margin="12,4,12,6" />
+									<ScrollViewer MaxHeight="190"
+									              AllowAutoHide="False"
+									              HorizontalScrollBarVisibility="Disabled">
+										<ItemsControl x:Name="Checkpoints" ItemsSource="{Binding DraftsPanel.Checkpoints}">
+											<ItemsControl.ItemTemplate>
+												<DataTemplate>
+													<Button Classes="MenuRow"
+													        Command="{Binding $parent[UserControl].DataContext.DraftsPanel.OpenCheckpointCommand}"
+													        CommandParameter="{Binding .}"
+													        Click="OnDraftMenuClick">
+														<StackPanel>
+															<TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" />
+															<TextBlock Classes="Caption" Text="{Binding TakenAt}" />
+														</StackPanel>
+													</Button>
+												</DataTemplate>
+											</ItemsControl.ItemTemplate>
+										</ItemsControl>
+									</ScrollViewer>
+								</StackPanel>
 							</StackPanel>
 						</Flyout>
 					</Button.Flyout>

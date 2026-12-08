@@ -96,6 +96,7 @@
 			<StreamGeometry x:Key="IconImage">M4 5H20V19H4Z M4 15.5L9 10.5L13.5 15 M12 13.5L15 10.5L20 15.5 M15.5 7.6A0.9 0.9 0 1 1 15.49 7.6</StreamGeometry>
 			<StreamGeometry x:Key="IconChevronRight">M9.5 6L15.5 12L9.5 18</StreamGeometry>
 			<StreamGeometry x:Key="IconChevronLeft">M14.5 6L8.5 12L14.5 18</StreamGeometry>
+			<StreamGeometry x:Key="IconFlag">M6 21V4 M6 4.5H18.5L15.5 9L18.5 13.5H6</StreamGeometry>
 			<StreamGeometry x:Key="IconDraft">M6 3.5H14L18.5 8V20.5H6Z M14 3.5V8H18.5 M9 12.5H15.5 M9 16H15.5</StreamGeometry>
 			<StreamGeometry x:Key="IconChevronDown">M6 9.5L12 15.5L18 9.5</StreamGeometry>
 			<StreamGeometry x:Key="IconPencil">M4 20L5 15.5L15.5 5L19 8.5L8.5 19Z M13.5 7L17 10.5</StreamGeometry>
