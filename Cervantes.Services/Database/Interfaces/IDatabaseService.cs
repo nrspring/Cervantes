@@ -10,4 +10,14 @@ public interface IDatabaseService
     /// A file that is not a Cervantes database, or is from a newer version, is refused. The folder must already exist.
     /// </summary>
     OperationResult CreateOrUpdate(string databasePath);
+
+    /// <summary>
+    /// Copies the database into the Backups folder beside it, once a day: does nothing if today's copy is already
+    /// there. Only the newest <see cref="DailyBackupsKept"/> daily copies are kept. The copies made before an update
+    /// are left alone.
+    /// </summary>
+    OperationResult BackUpDaily(string databasePath);
+
+    /// <summary>How many days' copies <see cref="BackUpDaily"/> keeps.</summary>
+    const int DailyBackupsKept = 14;
 }

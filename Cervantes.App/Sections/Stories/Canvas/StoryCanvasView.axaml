@@ -101,9 +101,6 @@
 												           TextTrimming="CharacterEllipsis" />
 												<Panel Grid.Column="1" VerticalAlignment="Center">
 													<Ellipse Classes="StatusDot"
-													         Fill="{StaticResource BrassBrush}"
-													         IsVisible="{Binding HasChanges}" />
-													<Ellipse Classes="StatusDot"
 													         Fill="{StaticResource TerracottaBrush}"
 													         IsVisible="{Binding HasErrors}" />
 												</Panel>
@@ -145,9 +142,6 @@
 												           TextTrimming="CharacterEllipsis" />
 												<Panel Grid.Column="1" VerticalAlignment="Center">
 													<Ellipse Classes="StatusDot"
-													         Fill="{StaticResource BrassBrush}"
-													         IsVisible="{Binding HasChanges}" />
-													<Ellipse Classes="StatusDot"
 													         Fill="{StaticResource TerracottaBrush}"
 													         IsVisible="{Binding HasErrors}" />
 												</Panel>
@@ -188,9 +182,6 @@
 												           Text="{Binding DisplayName}"
 												           TextTrimming="CharacterEllipsis" />
 												<Panel Grid.Column="1" VerticalAlignment="Center">
-													<Ellipse Classes="StatusDot"
-													         Fill="{StaticResource BrassBrush}"
-													         IsVisible="{Binding HasChanges}" />
 													<Ellipse Classes="StatusDot"
 													         Fill="{StaticResource TerracottaBrush}"
 													         IsVisible="{Binding HasErrors}" />
@@ -248,24 +239,25 @@
 				        Command="{Binding EditPanel.CloseStoryCommand}">
 					<Path Classes="Icon" Width="7" Height="13" Data="{StaticResource IconChevronLeft}" />
 				</Button>
-				<!-- For everything unsaved, in this story or another. Hover either to see what. -->
+				<!-- What cannot be saved yet, in this story or another. Hover the notice to see what. -->
 				<StackPanel Orientation="Horizontal"
 				            Spacing="6"
 				            VerticalAlignment="Center"
 				            IsVisible="{Binding Unsaved.HasUnsaved, FallbackValue=False}">
-					<Button x:Name="SaveAll"
-					        Classes="Primary SavePill"
-					        Content="Save all"
+					<Border Classes="Badge Stuck"
 					        ToolTip.Placement="BottomEdgeAlignedLeft"
 					        ToolTip.HorizontalOffset="-12"
-					        ToolTip.VerticalOffset="-4"
-					        Command="{Binding Unsaved.SaveAllCommand}">
+					        ToolTip.VerticalOffset="-4">
 						<ToolTip.Tip>
 							<ToolTip Classes="Sheet">
 								<unsaved:UnsavedCard DataContext="{Binding Unsaved}" />
 							</ToolTip>
 						</ToolTip.Tip>
-					</Button>
+						<StackPanel Orientation="Horizontal" Spacing="7">
+							<Ellipse Classes="StatusDot" Fill="{StaticResource TerracottaBrush}" />
+							<TextBlock Text="{Binding Unsaved.Summary}" Foreground="{StaticResource TerracottaBrush}" />
+						</StackPanel>
+					</Border>
 					<Button x:Name="DiscardAll"
 					        Classes="Ghost SavePill"
 					        Content="Discard all"
@@ -291,10 +283,10 @@
 					<StackPanel Orientation="Horizontal" Spacing="8">
 						<Path Classes="Icon" Width="15" Height="15" Data="{StaticResource IconDetails}" />
 						<TextBlock Text="Details" VerticalAlignment="Center" />
-						<!-- Changes made in the details and not yet saved. -->
+						<!-- The details need attention before they can be saved. -->
 						<Ellipse Classes="StatusDot"
-						         Fill="{StaticResource BrassBrush}"
-						         IsVisible="{Binding EditPanel.CurrentItem.HasChanges, FallbackValue=False}" />
+						         Fill="{StaticResource TerracottaBrush}"
+						         IsVisible="{Binding EditPanel.CurrentItem.HasErrors, FallbackValue=False}" />
 					</StackPanel>
 				</Button>
 				<!-- Which draft the canvas shows. -->
@@ -309,8 +301,8 @@
 						           TextTrimming="CharacterEllipsis"
 						           VerticalAlignment="Center" />
 						<Ellipse Classes="StatusDot"
-						         Fill="{StaticResource BrassBrush}"
-						         IsVisible="{Binding DraftsPanel.SelectedDraft.HasChanges, FallbackValue=False}" />
+						         Fill="{StaticResource TerracottaBrush}"
+						         IsVisible="{Binding DraftsPanel.SelectedDraft.HasErrors, FallbackValue=False}" />
 						<Path Classes="Icon" Width="10" Height="6" Data="{StaticResource IconChevronDown}" />
 					</StackPanel>
 					<Button.Flyout>
@@ -335,8 +327,8 @@
 														<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
 															<TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" />
 															<Ellipse Grid.Column="1" Classes="StatusDot"
-															         Fill="{StaticResource BrassBrush}"
-															         IsVisible="{Binding HasChanges}" />
+															         Fill="{StaticResource TerracottaBrush}"
+															         IsVisible="{Binding HasErrors}" />
 														</Grid>
 													</Button>
 													<Button Grid.Column="1"
@@ -356,7 +348,7 @@
 								<TextBlock Classes="Caption"
 								           Margin="12,2,12,6"
 								           TextWrapping="Wrap"
-								           Text="Save or discard your changes to switch or add drafts."
+								           Text="Fix or discard what can't be saved to switch or add drafts."
 								           IsVisible="{Binding Unsaved.HasUnsaved, FallbackValue=False}" />
 								<Button Classes="MenuRow" Content="New draft…"
 								        Command="{Binding DraftsPanel.NewDraftCommand}"

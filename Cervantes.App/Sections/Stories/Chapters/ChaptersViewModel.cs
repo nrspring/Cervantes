@@ -131,8 +131,8 @@ public partial class ChaptersViewModel(
     private void OpenChapter(ChapterDto chapter) => CurrentItem = chapter;
 
     /// <summary>
-    /// Closes the window. Unsaved changes stay on the card, which stays marked. A new card that nothing was typed
-    /// into is dropped.
+    /// Closes the window. What was written is saved by itself; if it cannot be yet, it waits on the card, which is marked.
+    /// A new card that nothing was typed into is dropped.
     /// </summary>
     [RelayCommand]
     private void CloseChapter()
@@ -178,20 +178,6 @@ public partial class ChaptersViewModel(
         {
             IsSpinning = false;
         }
-    }
-
-    [RelayCommand]
-    private async Task Cancel()
-    {
-        var chapter = CurrentItem;
-        if (chapter is null)
-            return;
-
-        // A brand-new chapter has no saved state to revert to, so discard it.
-        if (chapter.IsNew)
-            Forget(chapter);
-        else
-            await chapter.RollBackChaneges();
     }
 
     [RelayCommand]

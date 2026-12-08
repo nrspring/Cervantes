@@ -56,21 +56,6 @@
 			<Border Grid.Column="3"
 			        Classes="Badge"
 			        VerticalAlignment="Center"
-			        Background="{StaticResource BrassTintBrush}">
-				<Border.IsVisible>
-					<MultiBinding Converter="{x:Static BoolConverters.And}">
-						<Binding Path="CurrentItem.HasChanges" FallbackValue="False" />
-						<Binding Path="!LookBack.IsLookingBack" FallbackValue="False" />
-					</MultiBinding>
-				</Border.IsVisible>
-				<StackPanel Orientation="Horizontal" Spacing="7">
-					<Ellipse Classes="StatusDot" Fill="{StaticResource BrassBrush}" />
-					<TextBlock Text="Unsaved" Foreground="{StaticResource BrassBrush}" />
-				</StackPanel>
-			</Border>
-			<Border Grid.Column="3"
-			        Classes="Badge"
-			        VerticalAlignment="Center"
 			        Background="{StaticResource HoverBrush}"
 			        IsVisible="{Binding LookBack.IsLookingBack, FallbackValue=False}">
 				<StackPanel Orientation="Horizontal" Spacing="7">
@@ -182,17 +167,14 @@
 					                              Command="{Binding DeleteCommand}"
 					                              IsInConfirmMode="{Binding IsConfirmingDelete}"
 					                              IsVisible="{Binding !CurrentItem.IsNew, FallbackValue=False}" />
-					<Button Grid.Column="2"
-					        Classes="Quiet"
-					        Content="Discard"
-					        Command="{Binding CancelCommand}"
-					        IsVisible="{Binding CurrentItem.HasChanges, FallbackValue=False}" />
+					<TextBlock Grid.Column="2"
+					           Classes="SaveState"
+					           Classes.stuck="{Binding CurrentItem.HasErrors, FallbackValue=False}" />
 					<Button Grid.Column="3"
-					        Classes="Primary Glow"
-					        MinWidth="110"
-					        Content="Save character"
-					        Command="{Binding SaveItemCommand}"
-					        IsEnabled="{Binding CurrentItem.IsSaveEnabled, FallbackValue=False}" />
+					        Classes="Primary"
+					        MinWidth="96"
+					        Content="Done"
+					        Command="{Binding CloseCharacterCommand}" />
 				</Grid>
 			</Panel>
 		</Border>

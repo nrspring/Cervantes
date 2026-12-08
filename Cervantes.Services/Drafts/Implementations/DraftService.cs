@@ -57,10 +57,11 @@ public class DraftService(
 
     public async Task<OperationResult> SaveItem(DraftDto item, int? copyScenesFromDraftId = null)
     {
-        item.Name = item.Name?.Trim();
-        item.Description = string.IsNullOrWhiteSpace(item.Description) ? null : item.Description.Trim();
-
+        // What is stored is tidied, not the fields: this runs while the user pauses typing, and must not take away
+        // the space they have just typed. A blank description is stored as "none".
         var entity = item.ToEntity();
+        entity.Name = item.Name?.Trim() ?? string.Empty;
+        entity.Description = string.IsNullOrWhiteSpace(item.Description) ? null : item.Description.Trim();
         try
         {
             if (item.IsNew && copyScenesFromDraftId is { } source)

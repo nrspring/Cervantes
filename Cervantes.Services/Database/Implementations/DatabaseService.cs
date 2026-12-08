@@ -13,6 +13,9 @@ public class DatabaseService(INrsDbContextFactory<CervantesContext> contextFacto
     private const string BACKUP_FOLDER = "Backups";
     private const string HISTORY_TABLE = "__EFMigrationsHistory";
 
+    /// <summary>Between the database's name and the date, in a daily copy's name.</summary>
+    private const string DAILY = "_daily_";
+
     public OperationResult CreateOrUpdate(string databasePath)
     {
         string? backupPath = null;
@@ -33,7 +36,8 @@ public class DatabaseService(INrsDbContextFactory<CervantesContext> contextFacto
 
                 // A database with no migrations and no tables is empty, so there is nothing in it to keep.
                 if (applied.Count > 0 && known.Except(applied).Any())
-                    backupPath = Backup(databasePath);
+                    backupPath = Backup(databasePath, Path.Combine(BackupFolder(databasePath),
+                        $"{Path.GetFileNameWithoutExtension(databasePath)}_{DateTime.Now:yyyy-MM-dd_HHmmss_fff}{Path.GetExtension(databasePath)}"));
             }
 
             using var context = contextFactory.CreateDbContextAsync(ConnectionStrings.ForFile(databasePath));
@@ -49,6 +53,34 @@ public class DatabaseService(INrsDbContextFactory<CervantesContext> contextFacto
                 reason += $"\nA copy from before the update is in {backupPath}";
 
             return OperationResult.Refused(reason);
+        }
+    }
+
+    public OperationResult BackUpDaily(string databasePath)
+    {
+        try
+        {
+            var stem = Path.GetFileNameWithoutExtension(databasePath);
+            var extension = Path.GetExtension(databasePath);
+            var folder = BackupFolder(databasePath);
+            var today = Path.Combine(folder, $"{stem}{DAILY}{DateTime.Now:yyyy-MM-dd}{extension}");
+
+            if (!File.Exists(today))
+                Backup(databasePath, today);
+
+            // Named by date, so newest last.
+            // Windows' patterns would also match a copy's -wal and -shm files.
+            foreach (var old in Directory.GetFiles(folder, $"{stem}{DAILY}*{extension}")
+                         .Where(x => Path.GetExtension(x).Equals(extension, StringComparison.OrdinalIgnoreCase))
+                         .OrderDescending(StringComparer.Ordinal)
+                         .Skip(IDatabaseService.DailyBackupsKept))
+                File.Delete(old);
+
+            return OperationResult.Success();
+        }
+        catch (Exception ex) when (ex is SqliteException or IOException or UnauthorizedAccessException)
+        {
+            return OperationResult.Refused($"Today's backup of your database couldn't be made: {ex.Message}");
         }
     }
 
@@ -86,20 +118,31 @@ public class DatabaseService(INrsDbContextFactory<CervantesContext> contextFacto
         return (applied, hasOtherTables);
     }
 
-    /// <summary>Copies the database into a Backups folder beside it and returns the copy's path.</summary>
-    private static string Backup(string databasePath)
+    /// <summary>The Backups folder beside the database, made if it is not there.</summary>
+    private static string BackupFolder(string databasePath)
     {
         var folder = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(databasePath))!, BACKUP_FOLDER);
         Directory.CreateDirectory(folder);
+        return folder;
+    }
 
-        var name = $"{Path.GetFileNameWithoutExtension(databasePath)}_{DateTime.Now:yyyy-MM-dd_HHmmss_fff}{Path.GetExtension(databasePath)}";
-        var backupPath = Path.Combine(folder, name);
+    /// <summary>Copies the database to <paramref name="backupPath"/> and returns it.</summary>
+    private static string Backup(string databasePath, string backupPath)
+    {
         var partialPath = backupPath + ".partial";
 
         // SQLite's own backup rather than a file copy: recent changes can still be in the -wal file beside the database.
         using (var source = Open(databasePath, SqliteOpenMode.ReadWrite))
         using (var target = Open(partialPath, SqliteOpenMode.ReadWriteCreate))
+        {
             source.BackupDatabase(target);
+
+            // The copy takes the database's write-ahead log mode, and would leave -wal and -shm files beside it once
+            // opened. As a single file it can be copied or opened anywhere.
+            using var command = target.CreateCommand();
+            command.CommandText = "PRAGMA journal_mode = DELETE";
+            command.ExecuteNonQuery();
+        }
 
         // Named as a backup only once it is complete.
         File.Move(partialPath, backupPath);

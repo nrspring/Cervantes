@@ -375,8 +375,8 @@ public partial class StoryCanvasViewModel(
     private void OpenScene(SceneDto scene) => CurrentItem = scene;
 
     /// <summary>
-    /// Closes the window. Unsaved changes stay on the card, which stays marked. A new card that nothing was typed
-    /// into is dropped.
+    /// Closes the window. What was written is saved by itself; if it cannot be yet, it waits on the card, which is marked.
+    /// A new card that nothing was typed into is dropped.
     /// </summary>
     [RelayCommand]
     private void CloseScene()
@@ -513,25 +513,6 @@ public partial class StoryCanvasViewModel(
         finally
         {
             IsSpinning = false;
-        }
-    }
-
-    [RelayCommand]
-    private async Task Cancel()
-    {
-        var scene = CurrentItem;
-        if (scene is null)
-            return;
-
-        if (scene.IsNew)
-        {
-            // A brand-new scene has no saved state to revert to, so discard it.
-            CurrentItem = null;
-            Forget(scene);
-        }
-        else
-        {
-            await scene.RollBackChaneges();
         }
     }
 

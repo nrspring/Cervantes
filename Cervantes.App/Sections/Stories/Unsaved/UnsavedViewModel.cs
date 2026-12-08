@@ -4,6 +4,7 @@ using Avalonia.Controls.Notifications;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using NRS.Mvvm.Interfaces;
 using NRS.Mvvm.Support.Constants;
 using NRS.Mvvm.ViewModels;
 using Cervantes.App.Sections.Stories.Canvas;
@@ -28,8 +29,9 @@ using Cervantes.Services.Support;
 namespace Cervantes.App.Sections.Stories.Unsaved;
 
 /// <summary>
-/// Everything on the page that has not been saved: "Save all" and "Discard all" at the top, and the question asked
-/// before discarding, reloading the library or closing the app.
+/// Saves as the user writes: whatever is changed is stored once they pause, or every little while if they do not.
+/// What cannot be saved yet, such as a card with no name, waits, and is named at the top of the page with "Discard all"
+/// beside it; it is asked about before reloading the library or closing the app.
 /// </summary>
 public partial class UnsavedViewModel(
     PageViewModel page,
@@ -45,6 +47,19 @@ public partial class UnsavedViewModel(
     /// <summary>How many unsaved things are named before the rest are only counted.</summary>
     private const int NAMED = 8;
 
+    /// <summary>A pause in the writing this long, and it is saved.</summary>
+    private static readonly TimeSpan Quiet = TimeSpan.FromSeconds(1.5);
+
+    /// <summary>Writing on without a pause is still saved this often.</summary>
+    private static readonly TimeSpan LongestWait = TimeSpan.FromSeconds(10);
+
+    /// <summary>
+    /// The fields the user writes in, across stories, drafts and cards. Saving sets others (ids, timestamps), which must
+    /// not ask for another save. A field added to any of them belongs here too, or it is saved only along with another.
+    /// </summary>
+    private static readonly HashSet<string> Written =
+        ["Name", "Description", "Status", "Image", "PhysicalDescription", "SpeakingStyle", "Mannerisms", "Arc", "Miscellaneous", "Text"];
+
     /// <summary>One thing waiting to be saved. <c>Place</c> is the story and draft it is in, if it is in one.</summary>
     private sealed record Pending(
         string Kind, string Name, string? Place, bool HasErrors, Func<Task<OperationResult>> Save, Func<Task> Discard)
@@ -59,6 +74,15 @@ public partial class UnsavedViewModel(
     private ChaptersViewModel? _chapters;
     private TaskCompletionSource<Answer>? _answer;
     private bool _recountQueued;
+
+    // Changed since their last save began. A change made while it was being saved comes after the snapshot that was
+    // stored, though the saved item no longer counts it as a change, so it is saved again from here.
+    private readonly HashSet<object> _dirty = new(ReferenceEqualityComparer.Instance);
+    private readonly SemaphoreSlim _saving = new(1, 1);
+    private DispatcherTimer? _timer;
+    private DateTime _firstChange;
+    private DateTime _lastChange;
+    private string? _lastFailure;
 
     [ObservableProperty]
     private bool hasUnsaved;
@@ -133,8 +157,71 @@ public partial class UnsavedViewModel(
 
     private void OnItemChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is "HasChanges" or "Name")
+        // Only what the user writes: a save sets the item's timestamps, which briefly count as a change, and must not
+        // ask for another save.
+        if (sender is not null && Written.Contains(e.PropertyName ?? string.Empty))
+            Changed(sender);
+
+        if (e.PropertyName is "HasChanges" or "HasErrors" or "Name")
             Recount();
+    }
+
+    private void Changed(object item)
+    {
+        _dirty.Add(item);
+        _lastChange = DateTime.UtcNow;
+
+        if (_timer is { IsEnabled: true })
+            return;
+
+        _firstChange = _lastChange;
+        _timer ??= CreateTimer();
+        _timer.Start();
+    }
+
+    private DispatcherTimer CreateTimer()
+    {
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
+        timer.Tick += (_, _) =>
+        {
+            var now = DateTime.UtcNow;
+            if (now - _lastChange >= Quiet || now - _firstChange >= LongestWait)
+                _ = SaveNow();
+        };
+        return timer;
+    }
+
+    /// <summary>
+    /// Stores everything that has changed and can be saved, without waiting for a pause. What cannot be saved is left
+    /// as it is. A refusal from the database is shown once, not at every pause.
+    /// </summary>
+    public async Task SaveNow()
+    {
+        _timer?.Stop();
+        await _saving.WaitAsync();
+        try
+        {
+            var pending = Everything().Where(x => !x.HasErrors).ToList();
+            _dirty.Clear();
+
+            var failures = new List<string>();
+            foreach (var item in pending)
+            {
+                var result = await item.Save();
+                if (!result.Succeeded)
+                    failures.Add($"{item.Kind} {item.Name}: {result.Reason}");
+            }
+
+            var failure = failures.Count == 0 ? null : string.Join(Environment.NewLine, failures);
+            if (failure is not null && failure != _lastFailure)
+                notificationManager.Show(new Notification("Not everything was saved", failure, NotificationType.Warning));
+            _lastFailure = failure;
+        }
+        finally
+        {
+            _saving.Release();
+            Recount();
+        }
     }
 
     /// <summary>Counts again once whatever is happening now has finished.</summary>
@@ -147,7 +234,7 @@ public partial class UnsavedViewModel(
         Dispatcher.UIThread.Post(() =>
         {
             _recountQueued = false;
-            var pending = Everything();
+            var pending = Everything().Where(x => x.HasErrors).ToList();
 
             HasUnsaved = pending.Count > 0;
             Summary = Describe(pending);
@@ -157,7 +244,11 @@ public partial class UnsavedViewModel(
         });
     }
 
-    /// <summary>Stories first, so that a new one exists before anything that belongs to it.</summary>
+    /// <summary>
+    /// Everything changed and not yet stored, waiting to be saved or unable to be. Stories first, so that a new one
+    /// exists before anything that belongs to it. A new card or story with nothing in it is not counted: closing it
+    /// drops it.
+    /// </summary>
     private List<Pending> Everything()
     {
         if (_catalog is null || _drafts is null || _canvas is null)
@@ -168,19 +259,24 @@ public partial class UnsavedViewModel(
 
         return
         [
-            .. _catalog.Catalog.Where(x => x.HasChanges).Select(PendingStory),
-            .. drafts.Where(x => x.Draft.HasChanges).Select(x => PendingDraft(x.Story, x.Draft)),
+            .. _catalog.Catalog.Where(x => Needs(x) && !(x.IsNew && IsBlank(x))).Select(PendingStory),
+            .. drafts.Where(x => Needs(x.Draft)).Select(x => PendingDraft(x.Story, x.Draft)),
             .. drafts.SelectMany(x => _canvas.ScenesOf(x.Draft)
-                .Where(scene => scene.HasChanges)
+                .Where(scene => Needs(scene) && !(scene.IsNew && scene.IsBlank))
                 .Select(scene => PendingScene(scene, $"{NameOf(x.Story)}, {x.Draft.DisplayName}"))),
             .. drafts.SelectMany(x => _canvas.CharactersOf(x.Draft)
-                .Where(character => character.HasChanges)
+                .Where(character => Needs(character) && !(character.IsNew && character.IsBlank))
                 .Select(character => PendingCharacter(character, $"{NameOf(x.Story)}, {x.Draft.DisplayName}"))),
             .. drafts.SelectMany(x => _canvas.ChaptersOf(x.Draft)
-                .Where(chapter => chapter.HasChanges)
+                .Where(chapter => Needs(chapter) && !(chapter.IsNew && chapter.IsBlank))
                 .Select(chapter => PendingChapter(chapter, $"{NameOf(x.Story)}, {x.Draft.DisplayName}")))
         ];
     }
+
+    private bool Needs(IDtoBase item) => item.HasChanges || _dirty.Contains(item);
+
+    private static bool IsBlank(StoryDto story) =>
+        story.Image is null && string.IsNullOrWhiteSpace(story.Name) && string.IsNullOrWhiteSpace(story.Description);
 
     private static string NameOf(StoryDto story) => string.IsNullOrWhiteSpace(story.Name) ? "(new story)" : story.Name;
 
@@ -239,7 +335,7 @@ public partial class UnsavedViewModel(
         if (pending.Count == 0)
             return string.Empty;
 
-        return $"{Count(pending)} {(pending.Count == 1 ? "has" : "have")} unsaved changes";
+        return $"{Count(pending)} can't be saved yet";
     }
 
     /// <summary>"1 scene and 2 chapters".</summary>
@@ -260,22 +356,14 @@ public partial class UnsavedViewModel(
         };
     }
 
-    [RelayCommand]
-    private async Task SaveAll()
-    {
-        var pending = Everything();
-        if (await Save(pending))
-        {
-            notificationManager.ShowSaved(
-                "All saved",
-                pending.Count == 1 ? "Your change is safely stored." : $"All {pending.Count} changes are safely stored.");
-        }
-    }
-
-    /// <summary>Puts everything back as it was last saved. There is no undoing this, so it asks first.</summary>
+    /// <summary>
+    /// Puts what cannot be saved back as it was last saved. There is no undoing this, so it asks first. Anything that can
+    /// be saved is saved first rather than lost.
+    /// </summary>
     [RelayCommand]
     private async Task DiscardAll()
     {
+        await SaveNow();
         var pending = Everything();
         if (pending.Count == 0)
             return;
@@ -311,35 +399,6 @@ public partial class UnsavedViewModel(
     private static string AndMore(IReadOnlyCollection<Pending> pending) =>
         pending.Count > NAMED ? $"and {pending.Count - NAMED} more" : string.Empty;
 
-    /// <summary>Saves what it can. What it cannot stays marked, and is named in a warning.</summary>
-    private async Task<bool> Save(IReadOnlyCollection<Pending> pending)
-    {
-        var failures = new List<string>();
-        foreach (var item in pending)
-        {
-            if (item.HasErrors)
-            {
-                failures.Add($"{item.Kind} {item.Name} needs attention.");
-                continue;
-            }
-
-            var result = await item.Save();
-            if (!result.Succeeded)
-                failures.Add($"{item.Kind} {item.Name}: {result.Reason}");
-        }
-
-        Recount();
-
-        if (failures.Count == 0)
-            return true;
-
-        notificationManager.Show(new Notification(
-            "Not everything was saved",
-            string.Join(Environment.NewLine, failures),
-            NotificationType.Warning));
-        return false;
-    }
-
     /// <summary>Something would be lost if the page's contents were thrown away now.</summary>
     public bool AnythingPending => Everything().Count > 0;
 
@@ -349,33 +408,24 @@ public partial class UnsavedViewModel(
     /// <summary>False means do not reload.</summary>
     public Task<bool> SettleBeforeReloading() => SettleEverything("reload");
 
-    /// <summary>For an action that throws away everything unsaved.</summary>
+    /// <summary>
+    /// For an action that throws away everything unsaved: saves what can be, and asks about what cannot. True means
+    /// carry on.
+    /// </summary>
     private async Task<bool> SettleEverything(string action)
     {
+        await SaveNow();
         var pending = Everything();
         if (pending.Count == 0)
             return true;
 
         var capitalised = char.ToUpperInvariant(action[0]) + action[1..];
-        return await Settle(
-            pending,
+        return await Ask(
             $"{Describe(pending)}.{Environment.NewLine}{Environment.NewLine}{Listed(pending)}",
-            $"If you {action} without saving, these changes are lost.",
-            $"Save all and {action}",
-            $"{capitalised} without saving",
-            skipLoses: true);
-    }
-
-    /// <summary>Asks, then saves if that was the answer. True means carry on.</summary>
-    private async Task<bool> Settle(
-        IReadOnlyCollection<Pending> pending, string what, string consequence, string save, string skip, bool skipLoses)
-    {
-        return await Ask(what, consequence, save, skip, skipLoses) switch
-        {
-            Answer.Save => await Save(pending),
-            Answer.Skip => true,
-            _ => false
-        };
+            $"Each needs attention before it can be saved. If you {action} now, these changes are lost.",
+            save: string.Empty,
+            skip: $"{capitalised} without them",
+            skipLoses: true) == Answer.Skip;
     }
 
     private async Task<Answer> Ask(string what, string consequence, string save, string skip, bool skipLoses)

@@ -22,26 +22,27 @@
 		<Panel IsVisible="{Binding !IsStoryOpen}">
 			<catalog:StoriesCatalogView DataContext="{Binding CatalogPanel}" />
 
-			<!-- Left unsaved on a canvas: saved or discarded from here too, at the same place. -->
+			<!-- What could not be saved on a canvas: named, and discarded from here too, at the same place. -->
 			<StackPanel Orientation="Horizontal"
 			            Spacing="6"
 			            Margin="16,24,0,0"
 			            HorizontalAlignment="Left"
 			            VerticalAlignment="Top"
 			            IsVisible="{Binding Unsaved.HasUnsaved, FallbackValue=False}">
-				<Button x:Name="LibrarySaveAll"
-				        Classes="Primary SavePill"
-				        Content="Save all"
+				<Border Classes="Badge Stuck"
 				        ToolTip.Placement="BottomEdgeAlignedLeft"
 				        ToolTip.HorizontalOffset="-12"
-				        ToolTip.VerticalOffset="-4"
-				        Command="{Binding Unsaved.SaveAllCommand}">
+				        ToolTip.VerticalOffset="-4">
 					<ToolTip.Tip>
 						<ToolTip Classes="Sheet">
 							<unsaved:UnsavedCard DataContext="{Binding Unsaved}" />
 						</ToolTip>
 					</ToolTip.Tip>
-				</Button>
+					<StackPanel Orientation="Horizontal" Spacing="7">
+						<Ellipse Classes="StatusDot" Fill="{StaticResource TerracottaBrush}" />
+						<TextBlock Text="{Binding Unsaved.Summary}" Foreground="{StaticResource TerracottaBrush}" />
+					</StackPanel>
+				</Border>
 				<Button Classes="Ghost SavePill"
 				        Content="Discard all"
 				        ToolTip.Placement="BottomEdgeAlignedLeft"
@@ -170,7 +171,7 @@
 						<Border Classes="ModalGlow" />
 						<Border Padding="32,26,24,22">
 							<StackPanel Spacing="16">
-								<TextBlock Classes="Overline" Text="UNSAVED CHANGES" />
+								<TextBlock Classes="Overline" Text="NOT SAVED" />
 								<TextBlock Classes="Body" TextWrapping="Wrap" Text="{Binding Unsaved.Question}" />
 								<WrapPanel HorizontalAlignment="Right">
 									<Button x:Name="AskCancel"

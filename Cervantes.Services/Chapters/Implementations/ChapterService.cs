@@ -42,13 +42,12 @@ public class ChapterService(
 
     public async Task<OperationResult> SaveItem(ChapterDto item)
     {
-        // Normalize before mapping so the entity, the change baseline and the fields the user is
-        // looking at all hold the same values. Blank text is stored as "none". Only the end of the text
-        // is trimmed: an indent on the first line is part of the writing.
-        item.Name = item.Name?.Trim();
-        item.Text = string.IsNullOrWhiteSpace(item.Text) ? null : item.Text.TrimEnd();
-
+        // What is stored is tidied, not the fields: this runs while the user pauses typing, and must not take away
+        // the space or new line they have just typed. Blank text is stored as "none". Only the end of the text is
+        // trimmed: an indent on the first line is part of the writing.
         var entity = item.ToEntity();
+        entity.Name = item.Name?.Trim() ?? string.Empty;
+        entity.Text = string.IsNullOrWhiteSpace(item.Text) ? null : item.Text.TrimEnd();
         entity.CanvasX = item.Left;
         entity.CanvasY = item.Top;
 

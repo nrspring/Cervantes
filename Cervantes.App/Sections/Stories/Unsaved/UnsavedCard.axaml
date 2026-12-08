@@ -2,11 +2,11 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:CompileBindings="False"
              x:Class="Cervantes.App.Sections.Stories.Unsaved.UnsavedCard">
-	<!-- What "Save all" and "Discard all" would act on: each unsaved thing by its mark, name and place. Goes in a
+	<!-- What cannot be saved yet, which "Discard all" acts on: each by its mark, name and place. Goes in a
 	     ToolTip.Sheet. The icons name their colours: otherwise they take the colour of the button hovered. -->
 	<StackPanel Width="300" Spacing="12">
 		<StackPanel Spacing="3">
-			<TextBlock Classes="Overline" Text="UNSAVED CHANGES" />
+			<TextBlock Classes="Overline" Text="CAN'T BE SAVED YET" />
 			<TextBlock Classes="CardTitle" TextWrapping="Wrap" Text="{Binding Counts}" />
 		</StackPanel>
 		<Border Classes="HeadRule" />
@@ -50,5 +50,9 @@
 		<TextBlock Classes="Caption"
 		           Text="{Binding More}"
 		           IsVisible="{Binding More, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+		<Border Classes="HeadRule" Opacity="0.4" />
+		<TextBlock Classes="Caption"
+		           TextWrapping="Wrap"
+		           Text="Each needs attention, such as a name, and then saves by itself. Discard all puts them back as they were last saved." />
 	</StackPanel>
 </UserControl>

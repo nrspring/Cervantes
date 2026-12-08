@@ -41,16 +41,15 @@ public class CharacterService(
 
     public async Task<OperationResult> SaveItem(CharacterDto item)
     {
-        // Normalize before mapping so the entity, the change baseline and the fields the user is
-        // looking at all hold the same values. A blank field is stored as "none".
-        item.Name = item.Name?.Trim();
-        item.PhysicalDescription = NoneIfBlank(item.PhysicalDescription);
-        item.SpeakingStyle = NoneIfBlank(item.SpeakingStyle);
-        item.Mannerisms = NoneIfBlank(item.Mannerisms);
-        item.Arc = NoneIfBlank(item.Arc);
-        item.Miscellaneous = NoneIfBlank(item.Miscellaneous);
-
+        // What is stored is tidied, not the fields: this runs while the user pauses typing, and must not take away
+        // the space they have just typed. A blank field is stored as "none".
         var entity = item.ToEntity();
+        entity.Name = item.Name?.Trim() ?? string.Empty;
+        entity.PhysicalDescription = NoneIfBlank(item.PhysicalDescription);
+        entity.SpeakingStyle = NoneIfBlank(item.SpeakingStyle);
+        entity.Mannerisms = NoneIfBlank(item.Mannerisms);
+        entity.Arc = NoneIfBlank(item.Arc);
+        entity.Miscellaneous = NoneIfBlank(item.Miscellaneous);
         entity.CanvasX = item.Left;
         entity.CanvasY = item.Top;
 

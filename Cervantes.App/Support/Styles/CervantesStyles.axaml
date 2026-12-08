@@ -1415,6 +1415,29 @@
 		<Setter Property="Cursor" Value="Arrow" />
 	</Style>
 
+	<!-- In a window's footer: that what is written is stored by itself, or that it cannot be yet. -->
+	<Style Selector="TextBlock.SaveState">
+		<Setter Property="FontSize" Value="12" />
+		<Setter Property="Foreground" Value="{StaticResource FaintTextBrush}" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+		<Setter Property="HorizontalAlignment" Value="Right" />
+		<Setter Property="Margin" Value="0,0,6,0" />
+		<Setter Property="Text" Value="Saved as you write" />
+	</Style>
+	<Style Selector="TextBlock.SaveState.stuck">
+		<Setter Property="Foreground" Value="{StaticResource TerracottaBrush}" />
+		<Setter Property="Text" Value="Not saved until it's fixed" />
+	</Style>
+
+	<!-- Over the page: what cannot be saved yet. Solid, so that cards scrolled beneath do not show through. -->
+	<Style Selector="Border.Badge.Stuck">
+		<Setter Property="Background" Value="#FF3B2820" />
+		<Setter Property="BorderBrush" Value="#80E07A62" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="CornerRadius" Value="14" />
+		<Setter Property="Padding" Value="12,5" />
+	</Style>
+
 	<!-- ───────────── Shared NRS controls, in Cervantes's colours ───────────── -->
 
 	<!-- Delete, then Delete / Keep to confirm. The PART_ names are the ones ConfirmDeleteButton wires up. -->

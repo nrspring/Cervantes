@@ -100,17 +100,16 @@
 				                              Command="{Binding DeleteCommand}"
 				                              IsInConfirmMode="{Binding IsConfirmingDelete}"
 				                              IsVisible="{Binding CanDelete}" />
-				<Button Grid.Column="2"
-				        Classes="Quiet"
-				        Content="Discard"
-				        Command="{Binding CancelCommand}"
-				        IsVisible="{Binding CurrentItem.HasChanges, FallbackValue=False}" />
+				<!-- A new draft is made by Create draft; changes to one that exists are saved as they are written. -->
+				<TextBlock Grid.Column="2"
+				           Classes="SaveState"
+				           Classes.stuck="{Binding CurrentItem.HasErrors, FallbackValue=False}"
+				           IsVisible="{Binding !CurrentItem.IsNew, FallbackValue=False}" />
 				<Panel Grid.Column="3">
-					<Button Classes="Primary Glow"
-					        MinWidth="110"
-					        Content="Save draft"
-					        Command="{Binding SaveItemCommand}"
-					        IsEnabled="{Binding CurrentItem.IsSaveEnabled, FallbackValue=False}"
+					<Button Classes="Primary"
+					        MinWidth="96"
+					        Content="Done"
+					        Command="{Binding CloseDraftCommand}"
 					        IsVisible="{Binding !CurrentItem.IsNew, FallbackValue=False}" />
 					<Button Classes="Primary Glow"
 					        MinWidth="110"

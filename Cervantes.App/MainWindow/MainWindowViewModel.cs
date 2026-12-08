@@ -1,6 +1,8 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Controls.Notifications;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NRS.Mvvm.Interfaces;
@@ -21,9 +23,12 @@ public partial class MainWindowViewModel(
     ISettingsService settingsService,
     IDatabaseService databaseService,
     IFolderPickerService folderPickerService,
-    IAppConfig appConfig) : SpinningViewModelBase, ISendMessage
+    IAppConfig appConfig,
+    INotificationManager notificationManager) : SpinningViewModelBase, ISendMessage
 {
     private readonly IPageFactory _pageFactory = pageFactory;
+    private DispatcherTimer? _backupTimer;
+    private string? _lastBackupFailure;
 
     [ObservableProperty]
     private PageViewModel? currentViewModel;
@@ -77,6 +82,8 @@ public partial class MainWindowViewModel(
             }
 
             IsDatabasePromptVisible = false;
+            await BackUpDaily();
+            StartDailyBackups();
             await _pageFactory.PopulatePageViewModelFactories(this);
             PopulatePageCatalog();
             await LoadPage(SectionConstants.STORIES);
@@ -85,6 +92,30 @@ public partial class MainWindowViewModel(
         {
             IsSpinning = false;
         }
+    }
+
+    /// <summary>Checks every hour, so that a session running past midnight gets the next day's copy too.</summary>
+    private void StartDailyBackups()
+    {
+        if (_backupTimer is not null)
+            return;
+
+        _backupTimer = new DispatcherTimer { Interval = TimeSpan.FromHours(1) };
+        _backupTimer.Tick += async (_, _) => await BackUpDaily();
+        _backupTimer.Start();
+    }
+
+    private async Task BackUpDaily()
+    {
+        if (settingsService.DatabasePath is not { } path)
+            return;
+
+        var result = await Task.Run(() => databaseService.BackUpDaily(path));
+
+        // Said once, not every hour.
+        if (!result.Succeeded && result.Reason != _lastBackupFailure)
+            notificationManager.Show(new Notification("No backup today", result.Reason, NotificationType.Warning));
+        _lastBackupFailure = result.Succeeded ? null : result.Reason;
     }
 
     private void ShowDatabasePrompt(string message, string? error = null)

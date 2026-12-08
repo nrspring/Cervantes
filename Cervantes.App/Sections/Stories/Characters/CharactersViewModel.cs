@@ -67,8 +67,8 @@ public partial class CharactersViewModel(
     private void OpenCharacter(CharacterDto character) => CurrentItem = character;
 
     /// <summary>
-    /// Closes the window. Unsaved changes stay on the card, which stays marked. A new card that nothing was typed
-    /// into is dropped.
+    /// Closes the window. What was written is saved by itself; if it cannot be yet, it waits on the card, which is marked.
+    /// A new card that nothing was typed into is dropped.
     /// </summary>
     [RelayCommand]
     private void CloseCharacter()
@@ -114,20 +114,6 @@ public partial class CharactersViewModel(
         {
             IsSpinning = false;
         }
-    }
-
-    [RelayCommand]
-    private async Task Cancel()
-    {
-        var character = CurrentItem;
-        if (character is null)
-            return;
-
-        // A brand-new character has no saved state to revert to, so discard it.
-        if (character.IsNew)
-            Forget(character);
-        else
-            await character.RollBackChaneges();
     }
 
     [RelayCommand]

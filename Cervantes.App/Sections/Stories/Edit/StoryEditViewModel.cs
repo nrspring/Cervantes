@@ -38,7 +38,7 @@ public partial class StoryEditViewModel(
     [RelayCommand]
     private void OpenDetails() => IsDetailsOpen = CurrentItem is not null;
 
-    /// <summary>Closes the window. Unsaved changes stay on the story, which stays marked as unsaved.</summary>
+    /// <summary>Closes the window. Changes are saved by themselves, or wait, marked, if they cannot be yet.</summary>
     [RelayCommand]
     private void CloseDetails() => IsDetailsOpen = false;
 
@@ -151,25 +151,6 @@ public partial class StoryEditViewModel(
     {
         if (CurrentItem is not null)
             CurrentItem.Image = null;
-    }
-
-    [RelayCommand]
-    private async Task Cancel()
-    {
-        if (CurrentItem is null)
-            return;
-
-        if (CurrentItem.IsNew)
-        {
-            // A brand-new story has no saved state to revert to, so discard it.
-            var removed = CurrentItem;
-            CurrentItem = null;
-            await Parent.SendMessage(this, MessageConstants.ITEM_DELETED, removed);
-        }
-        else
-        {
-            await CurrentItem.RollBackChaneges();
-        }
     }
 
     [RelayCommand]

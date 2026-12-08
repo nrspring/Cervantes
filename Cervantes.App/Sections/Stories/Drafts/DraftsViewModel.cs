@@ -170,8 +170,16 @@ public partial class DraftsViewModel(
 
     /// <summary>Choosing a draft is how it gets worked on.</summary>
     [RelayCommand(CanExecute = nameof(CanChooseDraft))]
-    private Task ChooseDraft(DraftDto draft) =>
-        draft == SelectedDraft || unsaved.AnythingPending ? Task.CompletedTask : Choose(draft);
+    private async Task ChooseDraft(DraftDto draft)
+    {
+        if (draft == SelectedDraft)
+            return;
+
+        // The last few words typed are stored before the canvas changes.
+        await unsaved.SaveNow();
+        if (!unsaved.AnythingPending)
+            await Choose(draft);
+    }
 
     // The one on show stays lit; choosing it does nothing anyway.
     private bool CanChooseDraft(DraftDto? draft) => !unsaved.HasUnsaved || draft == SelectedDraft;
@@ -183,6 +191,8 @@ public partial class DraftsViewModel(
     [RelayCommand(CanExecute = nameof(CanAddDraft))]
     private async Task NewDraft()
     {
+        // The draft is copied from what is stored, so that must be everything.
+        await unsaved.SaveNow();
         var story = _story;
         if (story is null || SelectedDraft is null || unsaved.AnythingPending)
             return;
@@ -199,7 +209,7 @@ public partial class DraftsViewModel(
     private bool CanAddDraft() => !unsaved.HasUnsaved;
 
     /// <summary>
-    /// Closes the window. A new draft is forgotten; changes to an existing one stay on it, marked as unsaved.
+    /// Closes the window. A new draft is forgotten; changes to an existing one are saved by themselves.
     /// </summary>
     [RelayCommand]
     private void CloseDraft() => CurrentItem = null;
@@ -256,19 +266,6 @@ public partial class DraftsViewModel(
         {
             IsSpinning = false;
         }
-    }
-
-    [RelayCommand]
-    private async Task Cancel()
-    {
-        var draft = CurrentItem;
-        if (draft is null)
-            return;
-
-        if (draft.IsNew)
-            CurrentItem = null;
-        else
-            await draft.RollBackChaneges();
     }
 
     [RelayCommand]

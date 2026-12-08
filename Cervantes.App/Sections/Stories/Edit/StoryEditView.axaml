@@ -27,15 +27,6 @@
 					<TextBlock Text="Needs attention" Foreground="{StaticResource TerracottaBrush}" />
 				</StackPanel>
 			</Border>
-			<Border Grid.Column="2"
-			        Classes="Badge"
-			        Background="{StaticResource BrassTintBrush}"
-			        IsVisible="{Binding CurrentItem.HasChanges}">
-				<StackPanel Orientation="Horizontal" Spacing="7">
-					<Ellipse Classes="StatusDot" Fill="{StaticResource BrassBrush}" />
-					<TextBlock Text="Unsaved changes" Foreground="{StaticResource BrassBrush}" />
-				</StackPanel>
-			</Border>
 			<!-- IsCancel: Escape closes the window too. -->
 			<Button Grid.Column="3"
 			        Classes="IconButton"
@@ -151,17 +142,14 @@
 				                              Command="{Binding DeleteCommand}"
 				                              IsInConfirmMode="{Binding IsConfirmingDelete}"
 				                              IsVisible="{Binding !CurrentItem.IsNew}" />
-				<Button Grid.Column="2"
-				        Classes="Quiet"
-				        Content="Discard"
-				        Command="{Binding CancelCommand}"
-				        IsVisible="{Binding CurrentItem.HasChanges}" />
+				<TextBlock Grid.Column="2"
+				           Classes="SaveState"
+				           Classes.stuck="{Binding CurrentItem.HasErrors, FallbackValue=False}" />
 				<Button Grid.Column="3"
 				        Classes="Primary"
 				        MinWidth="96"
-				        Content="Save"
-				        Command="{Binding SaveItemCommand}"
-				        IsEnabled="{Binding CurrentItem.IsSaveEnabled}" />
+				        Content="Done"
+				        Command="{Binding CloseDetailsCommand}" />
 			</Grid>
 		</Border>
 	</Grid>

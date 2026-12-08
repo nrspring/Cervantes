@@ -43,12 +43,11 @@ public class SceneService(
 
     public async Task<OperationResult> SaveItem(SceneDto item)
     {
-        // Normalize before mapping so the entity, the change baseline and the field the user is
-        // looking at all hold the same value. A blank description is stored as "none".
-        item.Name = item.Name?.Trim();
-        item.Description = string.IsNullOrWhiteSpace(item.Description) ? null : item.Description.Trim();
-
+        // What is stored is tidied, not the fields: this runs while the user pauses typing, and must not take away
+        // the space they have just typed. A blank description is stored as "none".
         var entity = item.ToEntity();
+        entity.Name = item.Name?.Trim() ?? string.Empty;
+        entity.Description = NoneIfBlank(item.Description);
         entity.CanvasX = item.Left;
         entity.CanvasY = item.Top;
 
@@ -119,6 +118,8 @@ public class SceneService(
         await context.Scenes.Where(x => x.SceneId == sceneId).ExecuteDeleteAsync();
         await transaction.CommitAsync();
     }
+
+    private static string? NoneIfBlank(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 
     private async Task<OperationResult> Store(Scene entity)
     {
