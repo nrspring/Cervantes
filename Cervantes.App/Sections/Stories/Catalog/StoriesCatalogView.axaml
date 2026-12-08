@@ -68,8 +68,10 @@
 			</StackPanel>
 
 			<ScrollViewer HorizontalScrollBarVisibility="Disabled">
-				<!-- The right margin is short by the gap that follows the last book in a row. -->
+				<!-- The right margin is short by the gap that follows the last book in a row.
+				     Not clipped, so a book in the top row has room to lift into the top margin. -->
 				<ItemsControl ItemsSource="{Binding SortedCatalog}"
+				              ClipToBounds="False"
 				              MaxWidth="1120"
 				              Margin="48,6,20,12">
 					<ItemsControl.ItemsPanel>
