@@ -293,6 +293,8 @@
 	<Style Selector="Button.Plain">
 		<Setter Property="Cursor" Value="Hand" />
 		<Setter Property="Padding" Value="0" />
+		<!-- Otherwise the lift carries the top of the content past the button's edge, where it is cut off. -->
+		<Setter Property="ClipToBounds" Value="False" />
 		<Setter Property="Template">
 			<ControlTemplate>
 				<ContentPresenter Content="{TemplateBinding Content}"
