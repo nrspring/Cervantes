@@ -391,7 +391,7 @@
 
 	<!-- An index card with a heavier top edge, lit under the pointer. Drag to move it, click to open it. A character's
 	     card is rounder and edged in verdigris. -->
-	<Style Selector="Border.Card">
+	<Style Selector="Border.CanvasCard">
 		<Setter Property="Background" Value="{StaticResource PaperBrush}" />
 		<Setter Property="BorderBrush" Value="{StaticResource StrongHairlineBrush}" />
 		<Setter Property="BorderThickness" Value="1,3,1,1" />
@@ -406,10 +406,10 @@
 		<Setter Property="BorderThickness" Value="1" />
 		<Setter Property="CornerRadius" Value="20" />
 	</Style>
-	<Style Selector="Border.Card TextBlock.CardTitle">
+	<Style Selector="Border.CanvasCard TextBlock.CardTitle">
 		<Setter Property="FontSize" Value="14" />
 	</Style>
-	<Style Selector="Border.Card TextBlock.Caption">
+	<Style Selector="Border.CanvasCard TextBlock.Caption">
 		<Setter Property="FontSize" Value="11" />
 		<Setter Property="LineHeight" Value="16" />
 	</Style>

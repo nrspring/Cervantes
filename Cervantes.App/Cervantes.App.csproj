@@ -3,6 +3,8 @@
 		<OutputType>WinExe</OutputType>
 		<BuiltInComInteropSupport>true</BuiltInComInteropSupport>
 		<ApplicationManifest>app.manifest</ApplicationManifest>
+		<!-- The icon of the program file itself; MainWindow names the same one for its window and taskbar button. -->
+		<ApplicationIcon>Assets\cervantes.ico</ApplicationIcon>
 		<AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
 	</PropertyGroup>
 

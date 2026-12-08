@@ -8,7 +8,7 @@
 		x:Class="Cervantes.App.MainWindow.MainWindow"
 		x:CompileBindings="False"
 		xmlns:section="clr-namespace:Cervantes.App.MainWindow"
-		Icon="/Assets/avalonia-logo.ico"
+		Icon="/Assets/cervantes.ico"
 		Title="Cervantes.App"
 		Background="{StaticResource CanvasBrush}"
 		WindowState="Maximized"
