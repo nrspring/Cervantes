@@ -1,0 +1,54 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:CompileBindings="False"
+             x:Class="Cervantes.App.Sections.Stories.Unsaved.UnsavedCard">
+	<!-- What "Save all" and "Discard all" would act on: each unsaved thing by its mark, name and place. Goes in a
+	     ToolTip.Sheet. The icons name their colours: otherwise they take the colour of the button hovered. -->
+	<StackPanel Width="300" Spacing="12">
+		<StackPanel Spacing="3">
+			<TextBlock Classes="Overline" Text="UNSAVED CHANGES" />
+			<TextBlock Classes="CardTitle" TextWrapping="Wrap" Text="{Binding Counts}" />
+		</StackPanel>
+		<Border Classes="HeadRule" />
+		<ItemsControl x:Name="List" ItemsSource="{Binding Items}">
+			<ItemsControl.ItemsPanel>
+				<ItemsPanelTemplate>
+					<StackPanel Spacing="10" />
+				</ItemsPanelTemplate>
+			</ItemsControl.ItemsPanel>
+			<ItemsControl.ItemTemplate>
+				<DataTemplate>
+					<Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+						<Panel VerticalAlignment="Center">
+							<Border Classes="SceneSeal" IsVisible="{Binding IsStory}">
+								<Path Classes="Icon" Width="14" Height="14" Stroke="{StaticResource BrassBrush}" Data="{StaticResource IconStories}" />
+							</Border>
+							<Border Classes="SceneSeal" IsVisible="{Binding IsDraft}">
+								<Path Classes="Icon" Width="14" Height="14" Stroke="{StaticResource BrassBrush}" Data="{StaticResource IconDraft}" />
+							</Border>
+							<Border Classes="SceneSeal" IsVisible="{Binding IsScene}">
+								<Path Classes="Feather" Data="{StaticResource IconFeather}" />
+							</Border>
+							<Border Classes="CharacterSeal" IsVisible="{Binding IsCharacter}">
+								<Path Classes="Mask" Data="{StaticResource IconMask}" />
+							</Border>
+							<Border Classes="ChapterSeal" IsVisible="{Binding IsChapter}">
+								<Path Classes="Bookmark" Data="{StaticResource IconBookmark}" />
+							</Border>
+						</Panel>
+						<StackPanel Grid.Column="1" VerticalAlignment="Center">
+							<TextBlock Classes="CardTitle" FontSize="14" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+							<TextBlock Classes="Caption"
+							           Text="{Binding Place}"
+							           TextTrimming="CharacterEllipsis"
+							           IsVisible="{Binding Place, Converter={x:Static ObjectConverters.IsNotNull}}" />
+						</StackPanel>
+					</Grid>
+				</DataTemplate>
+			</ItemsControl.ItemTemplate>
+		</ItemsControl>
+		<TextBlock Classes="Caption"
+		           Text="{Binding More}"
+		           IsVisible="{Binding More, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+	</StackPanel>
+</UserControl>

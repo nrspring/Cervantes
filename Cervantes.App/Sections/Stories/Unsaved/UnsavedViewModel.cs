@@ -42,6 +42,9 @@ public partial class UnsavedViewModel(
 {
     private enum Answer { Cancel, Skip, Save }
 
+    /// <summary>How many unsaved things are named before the rest are only counted.</summary>
+    private const int NAMED = 8;
+
     /// <summary>One thing waiting to be saved. <c>Place</c> is the story and draft it is in, if it is in one.</summary>
     private sealed record Pending(
         string Kind, string Name, string? Place, bool HasErrors, Func<Task<OperationResult>> Save, Func<Task> Discard)
@@ -64,13 +67,17 @@ public partial class UnsavedViewModel(
     [ObservableProperty]
     private string summary = string.Empty;
 
-    /// <summary>The unsaved things by name and where they are, one to a line.</summary>
+    /// <summary>"1 scene and 2 chapters", heading the card shown over the two buttons.</summary>
     [ObservableProperty]
-    private string details = string.Empty;
+    private string counts = string.Empty;
 
-    /// <summary>The summary and the names together, for the tooltips of the two buttons.</summary>
+    /// <summary>The first few unsaved things, for that card.</summary>
     [ObservableProperty]
-    private string hint = string.Empty;
+    private IReadOnlyList<UnsavedItem> items = [];
+
+    /// <summary>"and 3 more", when there are too many to name.</summary>
+    [ObservableProperty]
+    private string more = string.Empty;
 
     /// <summary>True while the question is up.</summary>
     [ObservableProperty]
@@ -144,8 +151,9 @@ public partial class UnsavedViewModel(
 
             HasUnsaved = pending.Count > 0;
             Summary = Describe(pending);
-            Details = string.Join(Environment.NewLine, pending.Select(x => x.Line));
-            Hint = $"{Summary}{Environment.NewLine}{Details}";
+            Counts = Count(pending);
+            Items = pending.Take(NAMED).Select(x => new UnsavedItem(x.Kind, x.Name, x.Place)).ToList();
+            More = AndMore(pending);
         });
     }
 
@@ -231,6 +239,12 @@ public partial class UnsavedViewModel(
         if (pending.Count == 0)
             return string.Empty;
 
+        return $"{Count(pending)} {(pending.Count == 1 ? "has" : "have")} unsaved changes";
+    }
+
+    /// <summary>"1 scene and 2 chapters".</summary>
+    private static string Count(IReadOnlyCollection<Pending> pending)
+    {
         var parts = pending
             .GroupBy(x => x.Kind)
             .Select(x => x.Count() == 1
@@ -238,8 +252,12 @@ public partial class UnsavedViewModel(
                 : $"{x.Count()} {(x.Key == "Story" ? "stories" : x.Key.ToLowerInvariant() + "s")}")
             .ToList();
 
-        var list = parts.Count == 1 ? parts[0] : $"{string.Join(", ", parts[..^1])} and {parts[^1]}";
-        return $"{list} {(pending.Count == 1 ? "has" : "have")} unsaved changes";
+        return parts.Count switch
+        {
+            0 => string.Empty,
+            1 => parts[0],
+            _ => $"{string.Join(", ", parts[..^1])} and {parts[^1]}"
+        };
     }
 
     [RelayCommand]
@@ -283,13 +301,15 @@ public partial class UnsavedViewModel(
     /// <summary>The first few unsaved things, for a question.</summary>
     private static string Listed(IReadOnlyCollection<Pending> pending)
     {
-        const int NAMED = 8;
         var lines = pending.Take(NAMED).Select(x => x.Line).ToList();
         if (pending.Count > NAMED)
-            lines.Add($"and {pending.Count - NAMED} more");
+            lines.Add(AndMore(pending));
 
         return string.Join(Environment.NewLine, lines);
     }
+
+    private static string AndMore(IReadOnlyCollection<Pending> pending) =>
+        pending.Count > NAMED ? $"and {pending.Count - NAMED} more" : string.Empty;
 
     /// <summary>Saves what it can. What it cannot stays marked, and is named in a warning.</summary>
     private async Task<bool> Save(IReadOnlyCollection<Pending> pending)

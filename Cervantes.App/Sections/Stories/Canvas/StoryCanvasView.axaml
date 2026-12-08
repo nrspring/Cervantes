@@ -6,6 +6,7 @@
              d:DesignWidth="1000"
              d:DesignHeight="700"
              x:CompileBindings="False"
+             xmlns:unsaved="using:Cervantes.App.Sections.Stories.Unsaved"
              xmlns:canvas="clr-namespace:Cervantes.App.Sections.Stories.Canvas"
              xmlns:sceneDto="clr-namespace:Cervantes.Services.Scenes.Dto;assembly=Cervantes.Services"
              xmlns:characterDto="clr-namespace:Cervantes.Services.Characters.Dto;assembly=Cervantes.Services"
@@ -255,13 +256,29 @@
 					<Button x:Name="SaveAll"
 					        Classes="Primary SavePill"
 					        Content="Save all"
-					        ToolTip.Tip="{Binding Unsaved.Hint}"
-					        Command="{Binding Unsaved.SaveAllCommand}" />
+					        ToolTip.Placement="BottomEdgeAlignedLeft"
+					        ToolTip.HorizontalOffset="-12"
+					        ToolTip.VerticalOffset="-4"
+					        Command="{Binding Unsaved.SaveAllCommand}">
+						<ToolTip.Tip>
+							<ToolTip Classes="Sheet">
+								<unsaved:UnsavedCard DataContext="{Binding Unsaved}" />
+							</ToolTip>
+						</ToolTip.Tip>
+					</Button>
 					<Button x:Name="DiscardAll"
 					        Classes="Ghost SavePill"
 					        Content="Discard all"
-					        ToolTip.Tip="{Binding Unsaved.Hint}"
-					        Command="{Binding Unsaved.DiscardAllCommand}" />
+					        ToolTip.Placement="BottomEdgeAlignedLeft"
+					        ToolTip.HorizontalOffset="-12"
+					        ToolTip.VerticalOffset="-4"
+					        Command="{Binding Unsaved.DiscardAllCommand}">
+						<ToolTip.Tip>
+							<ToolTip Classes="Sheet">
+								<unsaved:UnsavedCard DataContext="{Binding Unsaved}" />
+							</ToolTip>
+						</ToolTip.Tip>
+					</Button>
 				</StackPanel>
 			</StackPanel>
 
