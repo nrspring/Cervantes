@@ -3,16 +3,18 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d"
-             d:DesignWidth="400"
-             d:DesignHeight="700"
+             d:DesignWidth="1200"
+             d:DesignHeight="800"
              x:CompileBindings="False"
              x:Class="Cervantes.App.Sections.Stories.Catalog.StoriesCatalogView">
+	<!-- Where the app opens: every story as a book, to pick one up or begin another. -->
 	<Grid RowDefinitions="Auto,*">
-		<!-- Heading. -->
+		<!-- Heading, in line with the books below: five across at its widest. -->
 		<Grid Grid.Row="0"
 		      ColumnDefinitions="*,Auto,Auto"
-		      ColumnSpacing="6"
-		      Margin="28,34,22,18">
+		      ColumnSpacing="8"
+		      MaxWidth="1092"
+		      Margin="48,64,48,30">
 			<StackPanel Grid.Column="0" Spacing="2">
 				<TextBlock Classes="Overline" Text="YOUR LIBRARY" />
 				<TextBlock Classes="PageTitle" Text="Stories" Margin="0,4,0,0" />
@@ -27,93 +29,118 @@
 			</Button>
 			<Button Grid.Column="2"
 			        Classes="Primary"
-			        Padding="12,8,16,8"
+			        Padding="14,9,18,9"
 			        VerticalAlignment="Bottom"
 			        Command="{Binding AddItemCommand}">
-				<StackPanel Orientation="Horizontal" Spacing="6">
+				<StackPanel Orientation="Horizontal" Spacing="7">
 					<Path Classes="Icon" Width="14" Height="14" StrokeThickness="2" Data="{StaticResource IconPlus}" />
 					<TextBlock Text="New story" />
 				</StackPanel>
 			</Button>
 		</Grid>
 
-		<!-- The shelf. -->
+		<!-- The shelves. -->
 		<Grid Grid.Row="1">
 			<StackPanel IsVisible="{Binding IsEmpty}"
-			            Margin="28,40"
-			            Spacing="10"
-			            VerticalAlignment="Top">
-				<TextBlock Classes="CardTitle"
+			            Margin="48,0,48,90"
+			            HorizontalAlignment="Center"
+			            VerticalAlignment="Center">
+				<Path Classes="Icon"
+				      Width="44" Height="44"
+				      StrokeThickness="1.2"
+				      Stroke="{StaticResource BrassBrush}"
+				      Opacity="0.8"
+				      HorizontalAlignment="Center"
+				      Data="{StaticResource IconQuill}" />
+				<TextBlock Classes="Display"
+				           Margin="0,24,0,0"
+				           FontSize="28"
 				           FontStyle="Italic"
-				           Foreground="{StaticResource BodyTextBrush}"
-				           Text="The shelf is bare." />
-				<TextBlock Classes="Caption"
+				           TextAlignment="Center"
 				           TextWrapping="Wrap"
+				           Text="Every story begins with a blank page." />
+				<TextBlock Classes="Body"
+				           Margin="0,12,0,0"
+				           TextAlignment="Center"
+				           TextWrapping="Wrap"
+				           Foreground="{StaticResource MutedTextBrush}"
 				           Text="Start a new story and it will wait for you here." />
 			</StackPanel>
 
-			<ScrollViewer HorizontalScrollBarVisibility="Disabled" Padding="14,0,14,20">
-				<ItemsControl ItemsSource="{Binding SortedCatalog}">
+			<ScrollViewer HorizontalScrollBarVisibility="Disabled">
+				<!-- The right margin is short by the gap that follows the last book in a row. -->
+				<ItemsControl ItemsSource="{Binding SortedCatalog}"
+				              MaxWidth="1120"
+				              Margin="48,6,20,12">
+					<ItemsControl.ItemsPanel>
+						<ItemsPanelTemplate>
+							<WrapPanel />
+						</ItemsPanelTemplate>
+					</ItemsControl.ItemsPanel>
 					<ItemsControl.ItemTemplate>
 						<DataTemplate>
-							<Button Classes="StoryCard"
+							<Button Classes="Plain Book"
+							        Margin="0,0,28,34"
+							        VerticalAlignment="Top"
+							        AutomationProperties.Name="{Binding DisplayName}"
 							        Command="{Binding $parent[UserControl].DataContext.HandleItemClickedCommand}"
 							        CommandParameter="{Binding .}">
-								<Classes.selected>
-									<MultiBinding Converter="{StaticResource SameObjectConverter}">
-										<Binding Path="." />
-										<Binding Path="$parent[UserControl;1].DataContext.EditPanel.CurrentItem" />
-									</MultiBinding>
-								</Classes.selected>
-
-								<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+								<StackPanel Width="196" Background="Transparent">
 									<!-- Cover: the picture, or cloth in the status's colour with the title's initial. -->
-									<Border Grid.Column="0" Classes="Cover" Width="56" Height="84">
-										<Panel>
-											<Border Background="{Binding Status, Converter={StaticResource StatusBrushConverter}}" Opacity="0.22" />
-											<Border Width="5" HorizontalAlignment="Left" Background="#33000000" />
-											<TextBlock Classes="CoverInitial"
-											           FontSize="28"
-											           Foreground="{Binding Status, Converter={StaticResource StatusBrushConverter}}"
-											           Text="{Binding Name, Converter={StaticResource InitialConverter}}" />
-											<Image Source="{Binding Image, Converter={StaticResource BytesToImageConverter}, ConverterParameter='168'}"
-											       Stretch="UniformToFill" />
+									<Panel Width="196" Height="272">
+										<Border Classes="Cover">
+											<Panel>
+												<Border Background="{Binding Status, Converter={StaticResource StatusBrushConverter}}" Opacity="0.2" />
+												<TextBlock Classes="CoverInitial"
+												           FontSize="84"
+												           Foreground="{Binding Status, Converter={StaticResource StatusBrushConverter}}"
+												           Text="{Binding Name, Converter={StaticResource InitialConverter}}" />
+												<Image Source="{Binding Image, Converter={StaticResource BytesToImageConverter}, ConverterParameter='392'}"
+												       Stretch="UniformToFill" />
+												<Border Width="12" HorizontalAlignment="Left" Background="#33000000" />
+											</Panel>
+										</Border>
+										<Border Classes="CoverEdge" />
+										<!-- Unsaved, or unsavable. -->
+										<Panel HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,10,0">
+											<Ellipse Width="11" Height="11"
+											         Fill="{StaticResource BrassBrush}"
+											         Stroke="{StaticResource InkBrush}"
+											         StrokeThickness="2"
+											         ToolTip.Tip="Unsaved changes"
+											         IsVisible="{Binding HasChanges}" />
+											<Ellipse Width="11" Height="11"
+											         Fill="{StaticResource TerracottaBrush}"
+											         Stroke="{StaticResource InkBrush}"
+											         StrokeThickness="2"
+											         ToolTip.Tip="Needs attention before it can be saved"
+											         IsVisible="{Binding HasErrors}" />
 										</Panel>
-									</Border>
-
-									<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="6">
-										<TextBlock Classes="CardTitle"
-										           Text="{Binding DisplayName}"
-										           TextTrimming="CharacterEllipsis" />
-										<StackPanel Orientation="Horizontal" Spacing="7">
-											<Ellipse Classes="StatusDot"
-											         Fill="{Binding Status, Converter={StaticResource StatusBrushConverter}}" />
-											<TextBlock Text="{Binding StatusLabel}"
-											           FontSize="12"
-											           FontWeight="SemiBold"
-											           Foreground="{StaticResource MutedTextBrush}" />
-										</StackPanel>
-										<TextBlock Classes="Caption"
-										           Text="{Binding Description}"
-										           Foreground="{StaticResource FaintTextBrush}"
-										           MaxLines="2"
-										           TextWrapping="Wrap"
-										           TextTrimming="CharacterEllipsis"
-										           IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-									</StackPanel>
-
-									<!-- Unsaved, or unsavable. -->
-									<Panel Grid.Column="2" VerticalAlignment="Top" Margin="0,4,0,0">
-										<Ellipse Width="7" Height="7"
-										         Fill="{StaticResource BrassBrush}"
-										         ToolTip.Tip="Unsaved changes"
-										         IsVisible="{Binding HasChanges}" />
-										<Ellipse Width="7" Height="7"
-										         Fill="{StaticResource TerracottaBrush}"
-										         ToolTip.Tip="Needs attention before it can be saved"
-										         IsVisible="{Binding HasErrors}" />
 									</Panel>
-								</Grid>
+
+									<TextBlock Classes="CardTitle"
+									           Margin="0,14,0,0"
+									           Text="{Binding DisplayName}"
+									           MaxLines="2"
+									           TextWrapping="Wrap"
+									           TextTrimming="CharacterEllipsis" />
+									<StackPanel Orientation="Horizontal" Spacing="7" Margin="0,6,0,0">
+										<Ellipse Classes="StatusDot"
+										         Fill="{Binding Status, Converter={StaticResource StatusBrushConverter}}" />
+										<TextBlock Text="{Binding StatusLabel}"
+										           FontSize="12"
+										           FontWeight="SemiBold"
+										           Foreground="{StaticResource MutedTextBrush}" />
+									</StackPanel>
+									<TextBlock Classes="Caption"
+									           Margin="0,6,0,0"
+									           Text="{Binding Description}"
+									           Foreground="{StaticResource FaintTextBrush}"
+									           MaxLines="2"
+									           TextWrapping="Wrap"
+									           TextTrimming="CharacterEllipsis"
+									           IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+								</StackPanel>
 							</Button>
 						</DataTemplate>
 					</ItemsControl.ItemTemplate>

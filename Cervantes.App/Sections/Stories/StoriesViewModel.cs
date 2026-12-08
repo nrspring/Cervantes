@@ -19,7 +19,7 @@ using Cervantes.Services.Stories.Interfaces;
 
 namespace Cervantes.App.Sections.Stories;
 
-/// <summary>The stories being written: a list on the left, the chosen one's canvas on the right.</summary>
+/// <summary>The stories being written: the library of them, or the canvas of the one that is open.</summary>
 public partial class StoriesViewModel(
     ISendMessage mainWindow,
     INotificationManager notificationManager,
@@ -32,6 +32,14 @@ public partial class StoriesViewModel(
     ICharacterService characterService,
     ICharacterLinkService characterLinkService) : PageViewModel(mainWindow)
 {
+    /// <summary>A story is open: its canvas has the whole window.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsMenu))]
+    private bool isStoryOpen;
+
+    /// <summary>The main window's menu is there on the library only.</summary>
+    public bool ShowsMenu => !IsStoryOpen;
+
     [ObservableProperty]
     private StoriesCatalogViewModel catalogPanel = null!;
 
@@ -69,6 +77,11 @@ public partial class StoriesViewModel(
         Unsaved = new(this, notificationManager, storyService, draftService, sceneService, characterService);
         CatalogPanel = new(this, notificationManager, storyService, Unsaved);
         EditPanel = new(this, notificationManager, storyService, imageService, fileDialogService);
+        EditPanel.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(EditPanel.CurrentItem))
+                IsStoryOpen = EditPanel.CurrentItem is not null;
+        };
 
         DraftsPanel = new(this, notificationManager, draftService, Unsaved);
         CanvasPanel = new(this, notificationManager, sceneService, sceneLinkService, characterService, characterLinkService, Unsaved);

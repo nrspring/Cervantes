@@ -42,6 +42,23 @@ public partial class StoryEditViewModel(
     [RelayCommand]
     private void CloseDetails() => IsDetailsOpen = false;
 
+    /// <summary>
+    /// Leaves the story for the library. Unsaved changes stay on it; a new story with nothing put into it is dropped.
+    /// </summary>
+    [RelayCommand]
+    private async Task CloseStory()
+    {
+        var story = CurrentItem;
+        if (story is null)
+            return;
+
+        CurrentItem = null;
+
+        var isBlank = story.IsNew && story.Image is null
+            && string.IsNullOrWhiteSpace(story.Name) && string.IsNullOrWhiteSpace(story.Description);
+        await Parent.SendMessage(this, isBlank ? MessageConstants.ITEM_DELETED : AppMessageConstants.STORY_CLOSED, story);
+    }
+
     // A half-answered "delete?" must not be waiting the next time the window opens, perhaps on another story.
     partial void OnIsDetailsOpenChanged(bool value) => IsConfirmingDelete = false;
 

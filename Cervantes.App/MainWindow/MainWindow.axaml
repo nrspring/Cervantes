@@ -9,17 +9,17 @@
 		x:CompileBindings="False"
 		xmlns:section="clr-namespace:Cervantes.App.MainWindow"
 		Icon="/Assets/cervantes.ico"
-		Title="Cervantes.App"
 		Background="{StaticResource CanvasBrush}"
 		WindowState="Maximized"
 		MinWidth="1100">
 	<Grid ColumnDefinitions="Auto,*">
-		<!-- The menu rail. -->
+		<!-- The menu rail. A page can take the whole window for itself. -->
 		<Border Grid.Column="0"
 				Background="{StaticResource InkBrush}"
 				BorderBrush="{StaticResource HairlineBrush}"
 				BorderThickness="0,0,1,0"
-				IsEnabled="{Binding !IsSpinning}">
+				IsEnabled="{Binding !IsSpinning}"
+				IsVisible="{Binding CurrentViewModel.ShowsMenu, FallbackValue=True}">
 			<section:SectionMenu />
 		</Border>
 

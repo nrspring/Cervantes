@@ -352,11 +352,26 @@
 		<Setter Property="Foreground" Value="{StaticResource FaintTextBrush}" />
 	</Style>
 
+	<!-- A round pill holding just an icon. -->
+	<Style Selector="Button.Pill.Round">
+		<Setter Property="Width" Value="40" />
+		<Setter Property="Height" Value="40" />
+		<Setter Property="Padding" Value="0" />
+		<Setter Property="CornerRadius" Value="20" />
+	</Style>
+
 	<!-- The small pills for saving or discarding everything. Used with Primary or Ghost. -->
 	<Style Selector="Button.SavePill">
 		<Setter Property="CornerRadius" Value="14" />
 		<Setter Property="Padding" Value="12,5" />
 		<Setter Property="FontSize" Value="12" />
+	</Style>
+	<!-- Solid, so that cards scrolled beneath do not show through. -->
+	<Style Selector="Button.Ghost.SavePill">
+		<Setter Property="Background" Value="{StaticResource PaperBrush}" />
+	</Style>
+	<Style Selector="Button.Ghost.SavePill:pointerover">
+		<Setter Property="Background" Value="{StaticResource RaisedBrush}" />
 	</Style>
 
 	<!-- A menu dropped from a pill: FlyoutPresenter.Menu holding MenuRow buttons. -->
@@ -648,51 +663,16 @@
 		<Setter Property="BorderThickness" Value="1" />
 	</Style>
 
-	<!-- ───────────── The library: story cards ───────────── -->
+	<!-- ───────────── The library: stories as books ───────────── -->
 
-	<Style Selector="Button.StoryCard">
-		<Setter Property="Cursor" Value="Hand" />
-		<Setter Property="Background" Value="Transparent" />
-		<Setter Property="HorizontalAlignment" Value="Stretch" />
-		<Setter Property="HorizontalContentAlignment" Value="Stretch" />
-		<Setter Property="Padding" Value="12,10" />
-		<Setter Property="Margin" Value="0,0,0,4" />
-		<Setter Property="Template">
-			<ControlTemplate>
-				<Grid>
-					<Border Name="Face"
-					        Background="{TemplateBinding Background}"
-					        CornerRadius="12"
-					        Padding="{TemplateBinding Padding}">
-						<Border.Transitions>
-							<Transitions>
-								<BrushTransition Property="Background" Duration="0:0:0.12" />
-							</Transitions>
-						</Border.Transitions>
-						<ContentPresenter Content="{TemplateBinding Content}"
-						                  ContentTemplate="{TemplateBinding ContentTemplate}"
-						                  HorizontalContentAlignment="Stretch" />
-					</Border>
-					<!-- A brass ribbon marks the open story. -->
-					<Border Name="Ribbon"
-					        Width="3"
-					        Margin="0,14"
-					        CornerRadius="2"
-					        HorizontalAlignment="Left"
-					        Background="{StaticResource BrassBrush}"
-					        IsVisible="False" />
-				</Grid>
-			</ControlTemplate>
-		</Setter>
+	<!-- Used with Plain, which lifts the book under the pointer. Its cover also takes a brass edge. -->
+	<Style Selector="Border.CoverEdge">
+		<Setter Property="CornerRadius" Value="3,6,6,3" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="BorderBrush" Value="{StaticResource StrongHairlineBrush}" />
 	</Style>
-	<Style Selector="Button.StoryCard:pointerover">
-		<Setter Property="Background" Value="{StaticResource HoverBrush}" />
-	</Style>
-	<Style Selector="Button.StoryCard.selected">
-		<Setter Property="Background" Value="{StaticResource RaisedBrush}" />
-	</Style>
-	<Style Selector="Button.StoryCard.selected /template/ Border#Ribbon">
-		<Setter Property="IsVisible" Value="True" />
+	<Style Selector="Button.Book:pointerover Border.CoverEdge">
+		<Setter Property="BorderBrush" Value="{StaticResource BrassBrush}" />
 	</Style>
 
 	<!-- A book cover: a picture, or a clothbound spine with the title's initial. -->

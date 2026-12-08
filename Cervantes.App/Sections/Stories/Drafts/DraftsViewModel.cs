@@ -83,6 +83,9 @@ public partial class DraftsViewModel(
             case AppMessageConstants.ITEM_SAVED when data is StoryDto saved && saved == _story && SelectedDraft is null:
                 await ShowStory(saved);
                 break;
+            case AppMessageConstants.STORY_CLOSED:
+                await ShowStory(null);
+                break;
             case MessageConstants.ITEM_DELETED when data is StoryDto removed:
                 _byStory.Remove(removed);
                 if (removed == _story)

@@ -14,19 +14,34 @@
              xmlns:scenes="using:Cervantes.App.Sections.Stories.Scenes"
              xmlns:characters="using:Cervantes.App.Sections.Stories.Characters"
              x:Class="Cervantes.App.Sections.Stories.StoriesView">
-	<!-- The library on a shelf to the left; the open story's canvas to the right; its details, a draft, a scene or a character in a window over both. -->
-	<Grid ColumnDefinitions="400,*">
-		<Border Grid.Column="0"
-		        Background="{StaticResource ShelfBrush}"
-		        BorderBrush="{StaticResource HairlineBrush}"
-		        BorderThickness="0,0,1,0">
+	<!-- The library, or the open story's canvas, each with the whole page; a story's details, a draft, a scene or a
+	     character in a window over it. -->
+	<Grid>
+		<Panel IsVisible="{Binding !IsStoryOpen}">
 			<catalog:StoriesCatalogView DataContext="{Binding CatalogPanel}" />
-		</Border>
 
-		<canvas:StoryCanvasView Grid.Column="1" />
+			<!-- Left unsaved on a canvas: saved or discarded from here too, at the same place. -->
+			<StackPanel Orientation="Horizontal"
+			            Spacing="6"
+			            Margin="16,24,0,0"
+			            HorizontalAlignment="Left"
+			            VerticalAlignment="Top"
+			            IsVisible="{Binding Unsaved.HasUnsaved, FallbackValue=False}">
+				<Button x:Name="LibrarySaveAll"
+				        Classes="Primary SavePill"
+				        Content="Save all"
+				        ToolTip.Tip="{Binding Unsaved.Hint}"
+				        Command="{Binding Unsaved.SaveAllCommand}" />
+				<Button Classes="Ghost SavePill"
+				        Content="Discard all"
+				        ToolTip.Tip="{Binding Unsaved.Hint}"
+				        Command="{Binding Unsaved.DiscardAllCommand}" />
+			</StackPanel>
+		</Panel>
+
+		<canvas:StoryCanvasView IsVisible="{Binding IsStoryOpen}" />
 
 		<Border x:Name="DetailsBackdrop"
-		        Grid.ColumnSpan="2"
 		        ZIndex="5"
 		        Classes="Backdrop"
 		        IsEnabled="{Binding !Unsaved.IsAsking, FallbackValue=True}"
@@ -46,7 +61,6 @@
 		</Border>
 
 		<Border x:Name="DraftBackdrop"
-		        Grid.ColumnSpan="2"
 		        ZIndex="5"
 		        Classes="Backdrop"
 		        IsEnabled="{Binding !Unsaved.IsAsking, FallbackValue=True}"
@@ -66,7 +80,6 @@
 		</Border>
 
 		<Border x:Name="SceneBackdrop"
-		        Grid.ColumnSpan="2"
 		        ZIndex="5"
 		        Classes="Backdrop"
 		        IsEnabled="{Binding !Unsaved.IsAsking, FallbackValue=True}"
@@ -86,7 +99,6 @@
 		</Border>
 
 		<Border x:Name="CharacterBackdrop"
-		        Grid.ColumnSpan="2"
 		        ZIndex="5"
 		        Classes="Backdrop"
 		        IsEnabled="{Binding !Unsaved.IsAsking, FallbackValue=True}"
@@ -107,7 +119,6 @@
 
 		<!-- Asked before unsaved changes are left behind or lost. Above the other windows: any of them can be up. -->
 		<Border x:Name="AskBackdrop"
-		        Grid.ColumnSpan="2"
 		        ZIndex="6"
 		        Classes="Backdrop"
 		        IsVisible="{Binding Unsaved.IsAsking, FallbackValue=False}">
@@ -148,8 +159,7 @@
 			</Border>
 		</Border>
 
-		<nrs:FormSpinnerControl Grid.ColumnSpan="2"
-		                        IsVisible="{Binding IsSpinning}"
+		<nrs:FormSpinnerControl IsVisible="{Binding IsSpinning}"
 		                        ZIndex="10"
 		                        HorizontalAlignment="Center"
 		                        VerticalAlignment="Center" />

@@ -13,175 +13,10 @@
              Focusable="True"
              FocusAdorner="{x:Null}"
              IsTabStop="False">
-	<!-- The open story's canvas: its menu at the top, the chosen draft's scenes and characters as cards that can be
-	     dragged about and joined by arrows. -->
-	<Grid RowDefinitions="Auto,*">
-		<!-- Nothing open: an invitation. -->
-		<StackPanel Grid.RowSpan="2"
-		            HorizontalAlignment="Center"
-		            VerticalAlignment="Center"
-		            MaxWidth="560"
-		            Spacing="0"
-		            IsVisible="{Binding EditPanel.CurrentItem, Converter={x:Static ObjectConverters.IsNull}}">
-			<Path Classes="Icon"
-			      Width="44" Height="44"
-			      StrokeThickness="1.2"
-			      Stroke="{StaticResource BrassBrush}"
-			      Opacity="0.8"
-			      HorizontalAlignment="Center"
-			      Data="{StaticResource IconQuill}" />
-			<TextBlock Classes="Display"
-			           Margin="0,24,0,0"
-			           FontSize="28"
-			           FontStyle="Italic"
-			           TextAlignment="Center"
-			           TextWrapping="Wrap"
-			           Text="Every story begins with a blank page." />
-			<TextBlock Classes="Body"
-			           Margin="0,12,0,28"
-			           TextAlignment="Center"
-			           TextWrapping="Wrap"
-			           Foreground="{StaticResource MutedTextBrush}"
-			           Text="Open a story from your library, or start a new one." />
-			<Button Classes="Ghost"
-			        HorizontalAlignment="Center"
-			        Command="{Binding CatalogPanel.AddItemCommand}">
-				<StackPanel Orientation="Horizontal" Spacing="8">
-					<Path Classes="Icon" Width="14" Height="14" StrokeThickness="2" Data="{StaticResource IconPlus}" />
-					<TextBlock Text="Begin a new story" />
-				</StackPanel>
-			</Button>
-		</StackPanel>
-
-		<!-- Along the top: the story menu in the middle; saving and discarding at the left while anything is unsaved. -->
-		<canvas:TopBarPanel Grid.Row="0" Margin="16,22,8,0">
-			<!-- For everything unsaved, in this story or another. Hover either to see what. -->
-			<StackPanel Orientation="Horizontal"
-			            Spacing="6"
-			            HorizontalAlignment="Left"
-			            VerticalAlignment="Center"
-			            IsVisible="{Binding Unsaved.HasUnsaved, FallbackValue=False}">
-				<Button x:Name="SaveAll"
-				        Classes="Primary SavePill"
-				        Content="Save all"
-				        ToolTip.Tip="{Binding Unsaved.Hint}"
-				        Command="{Binding Unsaved.SaveAllCommand}" />
-				<Button x:Name="DiscardAll"
-				        Classes="Ghost SavePill"
-				        Content="Discard all"
-				        ToolTip.Tip="{Binding Unsaved.Hint}"
-				        Command="{Binding Unsaved.DiscardAllCommand}" />
-			</StackPanel>
-
-			<!-- The story menu. -->
-			<StackPanel Orientation="Horizontal"
-			            Spacing="10"
-			            IsVisible="{Binding EditPanel.CurrentItem, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
-				<Button Classes="Pill"
-				        Command="{Binding EditPanel.OpenDetailsCommand}">
-					<StackPanel Orientation="Horizontal" Spacing="8">
-						<Path Classes="Icon" Width="15" Height="15" Data="{StaticResource IconDetails}" />
-						<TextBlock Text="Details" VerticalAlignment="Center" />
-						<!-- Changes made in the details and not yet saved. -->
-						<Ellipse Classes="StatusDot"
-						         Fill="{StaticResource BrassBrush}"
-						         IsVisible="{Binding EditPanel.CurrentItem.HasChanges, FallbackValue=False}" />
-					</StackPanel>
-				</Button>
-				<!-- Which draft the canvas shows. -->
-				<Button x:Name="DraftButton"
-				        Classes="Pill"
-				        IsEnabled="{Binding DraftsPanel.SelectedDraft, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}"
-				        ToolTip.Tip="Switch, edit or add drafts">
-					<StackPanel Orientation="Horizontal" Spacing="8">
-						<Path Classes="Icon" Width="15" Height="15" Data="{StaticResource IconDraft}" />
-						<TextBlock Text="{Binding DraftsPanel.SelectedDraft.DisplayName, FallbackValue=Draft, TargetNullValue=Draft}"
-						           MaxWidth="180"
-						           TextTrimming="CharacterEllipsis"
-						           VerticalAlignment="Center" />
-						<Ellipse Classes="StatusDot"
-						         Fill="{StaticResource BrassBrush}"
-						         IsVisible="{Binding DraftsPanel.SelectedDraft.HasChanges, FallbackValue=False}" />
-						<Path Classes="Icon" Width="10" Height="6" Data="{StaticResource IconChevronDown}" />
-					</StackPanel>
-					<Button.Flyout>
-						<Flyout Placement="Bottom" FlyoutPresenterClasses="Menu">
-							<StackPanel Width="240">
-								<TextBlock Classes="Overline" Text="DRAFTS" Margin="12,8,12,8" />
-								<ScrollViewer MaxHeight="280" HorizontalScrollBarVisibility="Disabled">
-									<ItemsControl ItemsSource="{Binding DraftsPanel.Drafts}">
-										<ItemsControl.ItemTemplate>
-											<DataTemplate>
-												<Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
-													<Button Classes="MenuRow"
-													        Command="{Binding $parent[UserControl].DataContext.DraftsPanel.ChooseDraftCommand}"
-													        CommandParameter="{Binding .}"
-													        Click="OnDraftMenuClick">
-														<Classes.selected>
-															<MultiBinding Converter="{StaticResource SameObjectConverter}">
-																<Binding Path="." />
-																<Binding Path="$parent[UserControl].DataContext.DraftsPanel.SelectedDraft" />
-															</MultiBinding>
-														</Classes.selected>
-														<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-															<TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" />
-															<Ellipse Grid.Column="1" Classes="StatusDot"
-															         Fill="{StaticResource BrassBrush}"
-															         IsVisible="{Binding HasChanges}" />
-														</Grid>
-													</Button>
-													<Button Grid.Column="1"
-													        Classes="IconButton"
-													        ToolTip.Tip="Rename or delete this draft"
-													        Command="{Binding $parent[UserControl].DataContext.DraftsPanel.EditDraftCommand}"
-													        CommandParameter="{Binding .}"
-													        Click="OnDraftMenuClick">
-														<Path Classes="Icon" Width="13" Height="13" Data="{StaticResource IconPencil}" />
-													</Button>
-												</Grid>
-											</DataTemplate>
-										</ItemsControl.ItemTemplate>
-									</ItemsControl>
-								</ScrollViewer>
-								<Border Classes="Hairline" Margin="8,6" />
-								<TextBlock Classes="Caption"
-								           Margin="12,2,12,6"
-								           TextWrapping="Wrap"
-								           Text="Save or discard your changes to switch or add drafts."
-								           IsVisible="{Binding Unsaved.HasUnsaved, FallbackValue=False}" />
-								<Button Classes="MenuRow" Content="New draft…"
-								        Command="{Binding DraftsPanel.NewDraftCommand}"
-								        Click="OnDraftMenuClick" />
-							</StackPanel>
-						</Flyout>
-					</Button.Flyout>
-				</Button>
-				<Button Classes="Pill"
-				        Command="{Binding CanvasPanel.AddSceneCommand}"
-				        IsEnabled="{Binding DraftsPanel.SelectedDraft, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}"
-				        ToolTip.ShowOnDisabled="True"
-				        ToolTip.Tip="{Binding EditPanel.CurrentItem.IsNew, Converter={StaticResource BoolToStringConverter}, ConverterParameter='Save the story first|Add a scene to this draft'}">
-					<StackPanel Orientation="Horizontal" Spacing="8">
-						<Path Classes="Icon" Width="14" Height="14" Data="{StaticResource IconPlus}" />
-						<TextBlock Text="New scene" VerticalAlignment="Center" />
-					</StackPanel>
-				</Button>
-				<Button x:Name="NewCharacter"
-				        Classes="Pill"
-				        Command="{Binding CharactersPanel.AddCharacterCommand}"
-				        IsEnabled="{Binding DraftsPanel.SelectedDraft, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}"
-				        ToolTip.ShowOnDisabled="True"
-				        ToolTip.Tip="{Binding EditPanel.CurrentItem.IsNew, Converter={StaticResource BoolToStringConverter}, ConverterParameter='Save the story first|Add a character to this draft'}">
-					<StackPanel Orientation="Horizontal" Spacing="8">
-						<Path Classes="Icon" Width="14" Height="14" Data="{StaticResource IconPlus}" />
-						<TextBlock Text="New character" VerticalAlignment="Center" />
-					</StackPanel>
-				</Button>
-			</StackPanel>
-		</canvas:TopBarPanel>
-
-		<TextBlock Grid.Row="1"
-		           Classes="Display"
+	<!-- The open story's canvas, filling the window: the chosen draft's scenes and characters as cards that can be
+	     dragged about and joined by arrows. The way back and the story's menu float over its top edge. -->
+	<Panel>
+		<TextBlock Classes="Display"
 		           FontSize="20"
 		           FontStyle="Italic"
 		           Foreground="{StaticResource FaintTextBrush}"
@@ -191,16 +26,16 @@
 		           IsVisible="{Binding CanvasPanel.IsEmpty, FallbackValue=False}" />
 
 		<!-- The background takes presses, so that clicking beside everything lets go of a picked arrow. -->
-		<ScrollViewer Grid.Row="1"
-		              Background="Transparent"
+		<ScrollViewer Background="Transparent"
 		              PointerPressed="OnBackgroundPressed"
 		              HorizontalScrollBarVisibility="Auto"
 		              VerticalScrollBarVisibility="Auto">
 			<!-- Layers, bottom to top: arrows, cards, the arrow being drawn, the button on a picked arrow. None clips: the
 			     board is only resized once a drag ends, and what is carried past its edge must stay in sight. -->
-			<!-- The margin is room for arrows that bow past the board's top or left edge (ArrowGeometry). -->
+			<!-- The margin keeps the board's top clear of the bar until it is scrolled under it, and leaves room for
+			     arrows that bow past the board's top or left edge (ArrowGeometry). -->
 			<Panel x:Name="Surface"
-			       Margin="10,10,0,0"
+			       Margin="10,78,0,0"
 			       HorizontalAlignment="Left"
 			       VerticalAlignment="Top"
 			       Width="{Binding CanvasPanel.BoardWidth}"
@@ -349,5 +184,144 @@
 				</Canvas>
 			</Panel>
 		</ScrollViewer>
-	</Grid>
+
+		<!-- Along the top: the way back at the left, with saving and discarding beside it while anything is unsaved; the
+		     story menu in the middle. -->
+		<canvas:TopBarPanel VerticalAlignment="Top" Margin="16,18,16,0">
+			<StackPanel Orientation="Horizontal"
+			            Spacing="12"
+			            HorizontalAlignment="Left"
+			            VerticalAlignment="Center">
+				<Button x:Name="Back"
+				        Classes="Pill Round"
+				        AutomationProperties.Name="Back to your stories"
+				        ToolTip.Tip="Back to your stories"
+				        Command="{Binding EditPanel.CloseStoryCommand}">
+					<Path Classes="Icon" Width="7" Height="13" Data="{StaticResource IconChevronLeft}" />
+				</Button>
+				<!-- For everything unsaved, in this story or another. Hover either to see what. -->
+				<StackPanel Orientation="Horizontal"
+				            Spacing="6"
+				            VerticalAlignment="Center"
+				            IsVisible="{Binding Unsaved.HasUnsaved, FallbackValue=False}">
+					<Button x:Name="SaveAll"
+					        Classes="Primary SavePill"
+					        Content="Save all"
+					        ToolTip.Tip="{Binding Unsaved.Hint}"
+					        Command="{Binding Unsaved.SaveAllCommand}" />
+					<Button x:Name="DiscardAll"
+					        Classes="Ghost SavePill"
+					        Content="Discard all"
+					        ToolTip.Tip="{Binding Unsaved.Hint}"
+					        Command="{Binding Unsaved.DiscardAllCommand}" />
+				</StackPanel>
+			</StackPanel>
+
+			<!-- The story menu. -->
+			<StackPanel Orientation="Horizontal"
+			            Spacing="10"
+			            IsVisible="{Binding EditPanel.CurrentItem, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
+				<Button Classes="Pill"
+				        Command="{Binding EditPanel.OpenDetailsCommand}">
+					<StackPanel Orientation="Horizontal" Spacing="8">
+						<Path Classes="Icon" Width="15" Height="15" Data="{StaticResource IconDetails}" />
+						<TextBlock Text="Details" VerticalAlignment="Center" />
+						<!-- Changes made in the details and not yet saved. -->
+						<Ellipse Classes="StatusDot"
+						         Fill="{StaticResource BrassBrush}"
+						         IsVisible="{Binding EditPanel.CurrentItem.HasChanges, FallbackValue=False}" />
+					</StackPanel>
+				</Button>
+				<!-- Which draft the canvas shows. -->
+				<Button x:Name="DraftButton"
+				        Classes="Pill"
+				        IsEnabled="{Binding DraftsPanel.SelectedDraft, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}"
+				        ToolTip.Tip="Switch, edit or add drafts">
+					<StackPanel Orientation="Horizontal" Spacing="8">
+						<Path Classes="Icon" Width="15" Height="15" Data="{StaticResource IconDraft}" />
+						<TextBlock Text="{Binding DraftsPanel.SelectedDraft.DisplayName, FallbackValue=Draft, TargetNullValue=Draft}"
+						           MaxWidth="180"
+						           TextTrimming="CharacterEllipsis"
+						           VerticalAlignment="Center" />
+						<Ellipse Classes="StatusDot"
+						         Fill="{StaticResource BrassBrush}"
+						         IsVisible="{Binding DraftsPanel.SelectedDraft.HasChanges, FallbackValue=False}" />
+						<Path Classes="Icon" Width="10" Height="6" Data="{StaticResource IconChevronDown}" />
+					</StackPanel>
+					<Button.Flyout>
+						<Flyout Placement="Bottom" FlyoutPresenterClasses="Menu">
+							<StackPanel Width="240">
+								<TextBlock Classes="Overline" Text="DRAFTS" Margin="12,8,12,8" />
+								<ScrollViewer MaxHeight="280" HorizontalScrollBarVisibility="Disabled">
+									<ItemsControl ItemsSource="{Binding DraftsPanel.Drafts}">
+										<ItemsControl.ItemTemplate>
+											<DataTemplate>
+												<Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+													<Button Classes="MenuRow"
+													        Command="{Binding $parent[UserControl].DataContext.DraftsPanel.ChooseDraftCommand}"
+													        CommandParameter="{Binding .}"
+													        Click="OnDraftMenuClick">
+														<Classes.selected>
+															<MultiBinding Converter="{StaticResource SameObjectConverter}">
+																<Binding Path="." />
+																<Binding Path="$parent[UserControl].DataContext.DraftsPanel.SelectedDraft" />
+															</MultiBinding>
+														</Classes.selected>
+														<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+															<TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" />
+															<Ellipse Grid.Column="1" Classes="StatusDot"
+															         Fill="{StaticResource BrassBrush}"
+															         IsVisible="{Binding HasChanges}" />
+														</Grid>
+													</Button>
+													<Button Grid.Column="1"
+													        Classes="IconButton"
+													        ToolTip.Tip="Rename or delete this draft"
+													        Command="{Binding $parent[UserControl].DataContext.DraftsPanel.EditDraftCommand}"
+													        CommandParameter="{Binding .}"
+													        Click="OnDraftMenuClick">
+														<Path Classes="Icon" Width="13" Height="13" Data="{StaticResource IconPencil}" />
+													</Button>
+												</Grid>
+											</DataTemplate>
+										</ItemsControl.ItemTemplate>
+									</ItemsControl>
+								</ScrollViewer>
+								<Border Classes="Hairline" Margin="8,6" />
+								<TextBlock Classes="Caption"
+								           Margin="12,2,12,6"
+								           TextWrapping="Wrap"
+								           Text="Save or discard your changes to switch or add drafts."
+								           IsVisible="{Binding Unsaved.HasUnsaved, FallbackValue=False}" />
+								<Button Classes="MenuRow" Content="New draft…"
+								        Command="{Binding DraftsPanel.NewDraftCommand}"
+								        Click="OnDraftMenuClick" />
+							</StackPanel>
+						</Flyout>
+					</Button.Flyout>
+				</Button>
+				<Button Classes="Pill"
+				        Command="{Binding CanvasPanel.AddSceneCommand}"
+				        IsEnabled="{Binding DraftsPanel.SelectedDraft, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}"
+				        ToolTip.ShowOnDisabled="True"
+				        ToolTip.Tip="{Binding EditPanel.CurrentItem.IsNew, Converter={StaticResource BoolToStringConverter}, ConverterParameter='Save the story first|Add a scene to this draft'}">
+					<StackPanel Orientation="Horizontal" Spacing="8">
+						<Path Classes="Icon" Width="14" Height="14" Data="{StaticResource IconPlus}" />
+						<TextBlock Text="New scene" VerticalAlignment="Center" />
+					</StackPanel>
+				</Button>
+				<Button x:Name="NewCharacter"
+				        Classes="Pill"
+				        Command="{Binding CharactersPanel.AddCharacterCommand}"
+				        IsEnabled="{Binding DraftsPanel.SelectedDraft, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}"
+				        ToolTip.ShowOnDisabled="True"
+				        ToolTip.Tip="{Binding EditPanel.CurrentItem.IsNew, Converter={StaticResource BoolToStringConverter}, ConverterParameter='Save the story first|Add a character to this draft'}">
+					<StackPanel Orientation="Horizontal" Spacing="8">
+						<Path Classes="Icon" Width="14" Height="14" Data="{StaticResource IconPlus}" />
+						<TextBlock Text="New character" VerticalAlignment="Center" />
+					</StackPanel>
+				</Button>
+			</StackPanel>
+		</canvas:TopBarPanel>
+	</Panel>
 </UserControl>

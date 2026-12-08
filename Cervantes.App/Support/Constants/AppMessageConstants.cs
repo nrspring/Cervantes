@@ -9,6 +9,9 @@ public static class AppMessageConstants
     /// </summary>
     public const string ITEM_SAVED = "ItemSaved";
 
+    /// <summary>The open story was left for the library. Data is its DTO.</summary>
+    public const string STORY_CLOSED = "StoryClosed";
+
     /// <summary>The canvas should show another draft. Data is its DTO, or null for none.</summary>
     public const string DRAFT_CHOSEN = "DraftChosen";
 

@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Data;
 using Cervantes.App.Sections.Stories;
 
 namespace Cervantes.App.MainWindow;
@@ -10,7 +11,15 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        Title = $"Cervantes - {VersionInfo.VERSION}";
+
+        // The canvas has the whole window, so the title bar is what says which story is open.
+        var app = $"Cervantes - {VersionInfo.VERSION}";
+        Bind(TitleProperty, new Binding("CurrentViewModel.EditPanel.CurrentItem.DisplayName")
+        {
+            StringFormat = $"{{0}} - {app}",
+            FallbackValue = app,
+            TargetNullValue = app
+        });
     }
 
     /// <summary>Closing with unsaved changes asks first.</summary>
