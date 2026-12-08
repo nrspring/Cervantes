@@ -880,11 +880,16 @@
 		<Setter Property="Background" Value="{StaticResource PaperBrush}" />
 		<Setter Property="BorderBrush" Value="{StaticResource HairlineBrush}" />
 		<Setter Property="CornerRadius" Value="12" />
-		<Setter Property="Padding" Value="28,22" />
+		<Setter Property="Padding" Value="28,22,6,22" />
 		<Setter Property="AcceptsReturn" Value="True" />
 		<Setter Property="spelling:SpellCheck.IsEnabled" Value="True" />
 		<Setter Property="TextWrapping" Value="Wrap" />
 		<Setter Property="VerticalContentAlignment" Value="Top" />
+	</Style>
+	<!-- A text box's padding lies outside what scrolls, so most of it on the right is given to the writing instead: the
+	     scrollbar then has the edge of the sheet to itself. -->
+	<Style Selector="TextBox.Manuscript /template/ TextPresenter#PART_TextPresenter, TextBox.Manuscript /template/ TextBlock#PART_Placeholder">
+		<Setter Property="Margin" Value="0,0,22,0" />
 	</Style>
 	<Style Selector="TextBox.Manuscript:pointerover /template/ Border#PART_BorderElement">
 		<Setter Property="Background" Value="{StaticResource PaperBrush}" />
