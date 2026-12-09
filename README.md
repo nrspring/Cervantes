@@ -8,6 +8,8 @@ how it runs, write the chapters, and print the book to PDF.
 It is built with .NET and [Avalonia](https://avaloniaui.net/), and keeps everything in a SQLite database in a folder
 you choose. Nothing is sent anywhere.
 
+![A story on the canvas: characters on the left, scenes in the middle and chapters running down from Start](docs/images/canvas.png)
+
 ## What it does
 
 **Plan on a canvas**
@@ -26,11 +28,15 @@ you choose. Nothing is sent anywhere.
 - Chapters that Start doesn't lead to would be left out of the PDF. They glow on the canvas, and a note in the corner
   counts and lists them.
 
+![An arrow turning red because the chapter already leads elsewhere, beside a chapter that would be left out of the PDF](docs/images/path.png)
+
 **Write**
 
 - Changes are saved as you go: after a short pause, or every ten seconds if you don't stop.
 - A word and character count for the chapters of the current draft.
 - Spell checking with the Windows spell checker, which you can turn off for a single story in its details.
+
+![Writing a chapter, with its scenes and characters listed beside the text](docs/images/chapter.png)
 
 **Revise without losing work**
 
@@ -56,6 +62,8 @@ you choose. Nothing is sent anywhere.
 
   Chapters on the path from Start are numbered in reading order.
 
+![Making a PDF: page, type and decoration choices beside a preview of the first chapter](docs/images/pdf.png)
+
 ## Getting started
 
 You need the [.NET 11 SDK](https://dotnet.microsoft.com/download). The app is developed and used on Windows; it has not
@@ -74,6 +82,8 @@ dotnet run --project Cervantes.App
 ```
 
 The first time it runs, Cervantes asks where your stories should live and suggests `Documents\Cervantes`.
+
+![The library, with each story shown as a book cover](docs/images/library.png)
 
 On the canvas:
 
