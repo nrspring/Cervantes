@@ -3,6 +3,7 @@ using Cervantes.Services.Chapters.Dto;
 using Cervantes.Services.Characters.Dto;
 using Cervantes.Services.Export.Interfaces;
 using Cervantes.Services.Export.Models;
+using Cervantes.Services.Notes.Dto;
 using Cervantes.Services.Scenes.Dto;
 using Cervantes.Services.Support;
 
@@ -25,19 +26,20 @@ public class BookService : IBookService
         IEnumerable<ChapterDto> chapters,
         IEnumerable<SceneDto> scenes,
         IEnumerable<CharacterDto> characters,
+        IEnumerable<NoteDto> notes,
         IEnumerable<(ICanvasCard From, ICanvasCard To)> arrows)
     {
         var joins = arrows.ToList();
         var all = chapters.ToList();
-        var notes = new List<string>();
-        var ordered = first is null ? [] : Walk(first, joins, notes);
+        var warnings = new List<string>();
+        var ordered = first is null ? [] : Walk(first, joins, warnings);
         var number = ordered.Select((chapter, i) => (chapter, i)).ToDictionary(x => x.chapter, x => x.i + 1);
 
         // A blank card that was never written on is nothing to miss.
         var leftOut = all.Where(x => !number.ContainsKey(x) && !x.IsBlank).Select(x => x.DisplayName).ToList();
         if (first is not null && leftOut.Count > 0)
         {
-            notes.Insert(0, leftOut.Count == 1
+            warnings.Insert(0, leftOut.Count == 1
                 ? $"{Named(leftOut)} isn't joined to Start by arrows, so it is left out."
                 : $"{Named(leftOut)} aren't joined to Start by arrows, so they are left out.");
         }
@@ -49,6 +51,16 @@ public class BookService : IBookService
             .ToLookup(x => (CharacterDto)x.From, x => (SceneDto)x.To);
         var castOf = joins.Where(x => x is (CharacterDto, SceneDto))
             .ToLookup(x => (SceneDto)x.To, x => (CharacterDto)x.From);
+
+        // The notes attached to each card, in the order they lie on the canvas.
+        var notesOn = joins.Where(x => x.From is NoteDto)
+            .OrderBy(x => ((NoteDto)x.From).Top).ThenBy(x => ((NoteDto)x.From).Left)
+            .ToLookup(x => x.To, x => (NoteDto)x.From);
+
+        List<BookField> NotesOf(ICanvasCard card) => notesOn[card].Distinct()
+            .Where(x => !string.IsNullOrWhiteSpace(x.Text))
+            .Select(x => new BookField($"Note: {x.DisplayName}", x.Text!.Trim()))
+            .ToList();
 
         List<int> Numbers(IEnumerable<ChapterDto> of) =>
             of.Where(number.ContainsKey).Select(x => number[x]).Distinct().Order().ToList();
@@ -63,7 +75,7 @@ public class BookService : IBookService
                 ("Speech", x.Character.SpeakingStyle),
                 ("Mannerisms", x.Character.Mannerisms),
                 ("Arc", x.Character.Arc),
-                ("Also", x.Character.Miscellaneous))))
+                ("Also", x.Character.Miscellaneous)).Concat(NotesOf(x.Character)).ToList()))
             .ToList();
 
         var places = scenes.Where(x => !x.IsBlank)
@@ -74,7 +86,7 @@ public class BookService : IBookService
                 var cast = string.Join(", ", castOf[x.Scene].Select(c => c.DisplayName).Order(StringComparer.CurrentCultureIgnoreCase));
                 var where = string.Join(" · ", new[] { ChapterList(x.In), cast.Length > 0 ? $"With {cast}" : "" }
                     .Where(part => part.Length > 0));
-                return new BookEntry(x.Scene.DisplayName, where, Fields((null, x.Scene.Description)));
+                return new BookEntry(x.Scene.DisplayName, where, Fields((null, x.Scene.Description)).Concat(NotesOf(x.Scene)).ToList());
             })
             .ToList();
 
@@ -83,7 +95,20 @@ public class BookService : IBookService
                 string.IsNullOrWhiteSpace(x.Name) ? $"Chapter {i + 1}" : x.Name.Trim(), x.Text ?? string.Empty, x.WordCount))
             .ToList();
 
-        return new BookContent(title, cover, written, people, places, notes);
+        // Where a chapter has a number in the book, a note says which.
+        string Target(ICanvasCard card) => card is ChapterDto chapter && number.TryGetValue(chapter, out var n)
+            ? $"Chapter {n}, “{chapter.DisplayName}”"
+            : NoteText.Target(card);
+
+        var jottings = notes.Where(x => !x.IsBlank)
+            .OrderBy(x => x.Top).ThenBy(x => x.Left)
+            .Select(x => new BookEntry(
+                x.DisplayName,
+                NoteText.AttachedTo(joins.Where(j => j.From == x).Select(j => Target(j.To)).Distinct()),
+                Fields((null, x.Text))))
+            .ToList();
+
+        return new BookContent(title, cover, written, people, places, warnings, jottings);
     }
 
     public BookLayout Compose(BookContent content, BookOptions options) => new BookTypesetter(content, options, Typefaces).Set();

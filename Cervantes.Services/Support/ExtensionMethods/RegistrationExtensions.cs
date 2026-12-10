@@ -11,6 +11,8 @@ using Cervantes.Services.Export.Implementations;
 using Cervantes.Services.Export.Interfaces;
 using Cervantes.Services.Images.Implementations;
 using Cervantes.Services.Images.Interfaces;
+using Cervantes.Services.Notes.Implementations;
+using Cervantes.Services.Notes.Interfaces;
 using Cervantes.Services.Scenes.Implementations;
 using Cervantes.Services.Scenes.Interfaces;
 using Cervantes.Services.Settings.Implementations;
@@ -39,6 +41,8 @@ public static class RegistrationExtensions
         services.AddScoped<IChapterService, ChapterService>();
         services.AddScoped<IChapterLinkService, ChapterLinkService>();
         services.AddScoped<ISceneChapterLinkService, SceneChapterLinkService>();
+        services.AddScoped<INoteService, NoteService>();
+        services.AddScoped<INoteLinkService, NoteLinkService>();
         services.AddScoped<IStartNodeService, StartNodeService>();
         services.AddScoped<ITextExportService, TextExportService>();
         return services;

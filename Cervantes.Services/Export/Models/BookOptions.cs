@@ -15,6 +15,7 @@ public class BookOptions
     public bool ChapterNumbers { get; set; } = true;
     public bool AppendixCharacters { get; set; }
     public bool AppendixScenes { get; set; }
+    public bool AppendixNotes { get; set; }
 
     /// <summary>Wider margins at the binding, and every chapter starting on a right-hand page.</summary>
     public bool DoubleSided { get; set; }

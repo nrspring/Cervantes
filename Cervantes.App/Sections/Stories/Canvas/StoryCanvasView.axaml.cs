@@ -7,6 +7,7 @@ using Avalonia.VisualTree;
 using Cervantes.Data.Support.Constants;
 using Cervantes.Services.Chapters.Dto;
 using Cervantes.Services.Characters.Dto;
+using Cervantes.Services.Notes.Dto;
 using Cervantes.Services.Scenes.Dto;
 using Cervantes.Services.Support;
 
@@ -116,6 +117,8 @@ public partial class StoryCanvasView : UserControl
             Page?.CharactersPanel.OpenCharacterCommand.Execute(character);
         else if (item is ChapterDto chapter)
             Page?.ChaptersPanel.OpenChapterCommand.Execute(chapter);
+        else if (item is NoteDto note)
+            Page?.NotesPanel.OpenNoteCommand.Execute(note);
     }
 
     // The pointer was taken away mid-drag (another window came up): keep the card where it got to.
@@ -156,9 +159,12 @@ public partial class StoryCanvasView : UserControl
         Focus();
         // The cards the arrow could go to show their anchors.
         var surface = this.FindControl<Panel>("Surface")!;
-        surface.Classes.Set("toScenes", item is SceneDto or CharacterDto);
-        surface.Classes.Set("toChapters", item is SceneDto or ChapterDto or StartCard);
-        this.FindControl<Avalonia.Controls.Canvas>("Preview")!.Classes.Set("character", item is CharacterDto);
+        surface.Classes.Set("toScenes", item is SceneDto or CharacterDto or NoteDto);
+        surface.Classes.Set("toChapters", item is SceneDto or ChapterDto or StartCard or NoteDto);
+        surface.Classes.Set("toCharacters", item is NoteDto);
+        var preview = this.FindControl<Avalonia.Controls.Canvas>("Preview")!;
+        preview.Classes.Set("character", item is CharacterDto);
+        preview.Classes.Set("note", item is NoteDto);
         Mark(_from, true);
 
         e.Pointer.Capture(ring);
@@ -189,7 +195,7 @@ public partial class StoryCanvasView : UserControl
         this.FindControl<Avalonia.Controls.Shapes.Path>("PreviewHead")!.Data = shape.Head;
         // In the chapters' colour once it is on its way to or from one.
         var preview = this.FindControl<Avalonia.Controls.Canvas>("Preview")!;
-        preview.Classes.Set("chapter", from.Card is ChapterDto or StartCard || target?.Card is ChapterDto);
+        preview.Classes.Set("chapter", from.Card is not NoteDto && (from.Card is ChapterDto or StartCard || target?.Card is ChapterDto));
         Warn(target is { } over ? ViewModel?.WhyNot(from.Card, over.Card) : null, shape);
         preview.IsVisible = true;
     }
@@ -262,6 +268,7 @@ public partial class StoryCanvasView : UserControl
         var surface = this.FindControl<Panel>("Surface")!;
         surface.Classes.Remove("toScenes");
         surface.Classes.Remove("toChapters");
+        surface.Classes.Remove("toCharacters");
         this.FindControl<Avalonia.Controls.Canvas>("Preview")!.IsVisible = false;
     }
 

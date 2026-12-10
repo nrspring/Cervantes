@@ -214,6 +214,62 @@
 								</DataTemplate>
 							</ItemsControl.ItemTemplate>
 						</ItemsControl>
+
+						<TextBlock Classes="Overline" Text="NOTES" Margin="0,8,0,0" />
+						<TextBlock Classes="Caption"
+						           TextWrapping="Wrap"
+						           Text="{Binding LookBack.IsLookingBack, Converter={StaticResource BoolToStringConverter}, ConverterParameter='None in this draft.|None yet. On the canvas, draw an arrow from a note to this chapter.'}"
+						           IsVisible="{Binding !AttachedNotes.Count}" />
+						<ItemsControl x:Name="AttachedNotes" Margin="-8,-6,-6,0" ItemsSource="{Binding AttachedNotes}">
+							<ItemsControl.ItemTemplate>
+								<DataTemplate>
+									<Border Classes="HoverRow"
+									        ToolTip.Placement="LeftEdgeAlignedTop"
+									        ToolTip.VerticalOffset="-12">
+										<!-- The whole of it, beside the list, for the pointer resting anywhere on the row. -->
+										<ToolTip.Tip>
+											<ToolTip Classes="Sheet note">
+												<StackPanel Width="300" Spacing="12">
+													<Grid ColumnDefinitions="Auto,*" ColumnSpacing="11">
+														<Border Classes="NoteSeal">
+															<Path Classes="NoteMark" Data="{StaticResource IconNote}" />
+														</Border>
+														<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+															<TextBlock Classes="Overline" Text="NOTE" />
+															<TextBlock Classes="CardTitle" TextWrapping="Wrap" Text="{Binding DisplayName}" />
+														</StackPanel>
+													</Grid>
+													<Border Classes="HeadRule" />
+													<TextBlock Classes="Writing"
+													           Text="{Binding Text}"
+													           IsVisible="{Binding Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+													<TextBlock Classes="Writing blank"
+													           Text="Nothing written yet."
+													           IsVisible="{Binding Text, Converter={x:Static StringConverters.IsNullOrEmpty}}" />
+												</StackPanel>
+											</ToolTip>
+										</ToolTip.Tip>
+										<Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
+											<Border Classes="NoteSeal" VerticalAlignment="Top">
+												<Path Classes="NoteMark" Data="{StaticResource IconNote}" />
+											</Border>
+											<StackPanel Grid.Column="1" VerticalAlignment="Center">
+												<TextBlock Classes="CardTitle"
+												           FontSize="14"
+												           TextWrapping="Wrap"
+												           Text="{Binding DisplayName}" />
+												<TextBlock Classes="Caption"
+												           Text="{Binding Text, Converter={StaticResource OneLineConverter}}"
+												           TextWrapping="Wrap"
+												           MaxLines="2"
+												           TextTrimming="CharacterEllipsis"
+												           IsVisible="{Binding Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+											</StackPanel>
+										</Grid>
+									</Border>
+								</DataTemplate>
+							</ItemsControl.ItemTemplate>
+						</ItemsControl>
 					</StackPanel>
 				</ScrollViewer>
 			</Border>

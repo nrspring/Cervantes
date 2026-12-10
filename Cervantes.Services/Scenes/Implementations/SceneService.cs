@@ -16,6 +16,7 @@ public class SceneService(
     ISceneLinkRepository linkRepository,
     ICharacterLinkRepository characterLinkRepository,
     ISceneChapterLinkRepository chapterLinkRepository,
+    INoteLinkRepository noteLinkRepository,
     INrsDbContextFactory<CervantesContext> contextFactory,
     IDbSettings dbSettings) : ISceneService
 {
@@ -100,6 +101,7 @@ public class SceneService(
             linkRepository.ClearCache();
             characterLinkRepository.ClearCache();
             chapterLinkRepository.ClearCache();
+            noteLinkRepository.ClearCache();
         }
         catch (Exception ex) when (ex is DbUpdateException or SqliteException)
         {

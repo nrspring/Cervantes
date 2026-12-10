@@ -15,6 +15,7 @@
              xmlns:scenes="using:Cervantes.App.Sections.Stories.Scenes"
              xmlns:characters="using:Cervantes.App.Sections.Stories.Characters"
              xmlns:chapters="using:Cervantes.App.Sections.Stories.Chapters"
+             xmlns:notes="using:Cervantes.App.Sections.Stories.Notes"
              xmlns:export="using:Cervantes.App.Sections.Stories.Export"
              x:Class="Cervantes.App.Sections.Stories.StoriesView">
 	<!-- The library, or the open story's canvas, each with the whole page; a story's details, a draft, a scene, a
@@ -151,6 +152,25 @@
 					<Panel>
 						<Border Classes="ModalGlow" />
 						<characters:CharacterEditView x:Name="Character" DataContext="{Binding CharactersPanel}" />
+					</Panel>
+				</Border>
+			</Border>
+		</Border>
+
+		<Border x:Name="NoteBackdrop"
+		        ZIndex="5"
+		        Classes="Backdrop"
+		        IsEnabled="{Binding !Unsaved.IsAsking, FallbackValue=True}"
+		        IsVisible="{Binding NotesPanel.CurrentItem, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
+			<!-- Tab stays inside the window while it is up (Border.Modal). -->
+			<Border Classes="Modal" MaxWidth="640">
+				<Border.RenderTransform>
+					<TranslateTransform />
+				</Border.RenderTransform>
+				<Border Classes="ModalSurface">
+					<Panel>
+						<Border Classes="ModalGlow" />
+						<notes:NoteEditView x:Name="Note" DataContext="{Binding NotesPanel}" />
 					</Panel>
 				</Border>
 			</Border>

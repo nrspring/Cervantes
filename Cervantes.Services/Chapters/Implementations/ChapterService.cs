@@ -16,6 +16,7 @@ public class ChapterService(
     IChapterRepository chapterRepository,
     IChapterLinkRepository linkRepository,
     ISceneChapterLinkRepository sceneLinkRepository,
+    INoteLinkRepository noteLinkRepository,
     IStartNodeRepository startNodeRepository,
     IStartNodeService startNodeService,
     INrsDbContextFactory<CervantesContext> contextFactory,
@@ -108,6 +109,7 @@ public class ChapterService(
             linkRepository.ClearCache();
             sceneLinkRepository.ClearCache();
             startNodeRepository.ClearCache();
+            noteLinkRepository.ClearCache();
         }
         catch (Exception ex) when (ex is DbUpdateException or SqliteException)
         {

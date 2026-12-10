@@ -9,6 +9,7 @@ using Cervantes.App.Support.Constants;
 using Cervantes.App.Support.ExtensionMethods;
 using Cervantes.Data.Entities;
 using Cervantes.Services.Chapters.Dto;
+using Cervantes.Services.Notes.Dto;
 using Cervantes.Services.Chapters.Interfaces;
 using Cervantes.Services.Characters.Dto;
 using Cervantes.Services.Scenes.Dto;
@@ -37,6 +38,10 @@ public partial class ChaptersViewModel(
     /// <summary>The characters with an arrow to any of those scenes, by name.</summary>
     [ObservableProperty]
     private IReadOnlyList<ChapterCharacter> attachedCharacters = [];
+
+    /// <summary>The notes with an arrow to the chapter, by name.</summary>
+    [ObservableProperty]
+    private IReadOnlyList<NoteDto> attachedNotes = [];
 
     /// <summary>The chapter with an arrow to this one, if any.</summary>
     [ObservableProperty]
@@ -98,6 +103,12 @@ public partial class ChaptersViewModel(
             .ToList();
 
         AttachedScenes = scenes;
+        AttachedNotes = arrows
+            .Where(x => x.To == shown)
+            .Select(x => x.From)
+            .OfType<NoteDto>()
+            .OrderBy(x => x.DisplayName, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
         AttachedCharacters = arrows
             .Where(x => x.From is CharacterDto && x.To is SceneDto scene && scenes.Contains(scene))
             .GroupBy(x => (CharacterDto)x.From, x => (SceneDto)x.To)

@@ -11,4 +11,5 @@ public sealed record UnsavedItem(string Kind, string Name, string? Place)
     public bool IsScene => Kind == "Scene";
     public bool IsCharacter => Kind == "Character";
     public bool IsChapter => Kind == "Chapter";
+    public bool IsNote => Kind == "Note";
 }

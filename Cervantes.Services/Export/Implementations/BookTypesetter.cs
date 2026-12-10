@@ -77,6 +77,8 @@ internal sealed class BookTypesetter
             appendix.Add(("Characters", Appendix("Characters", _content.Characters)));
         if (_options.AppendixScenes && _content.Scenes.Count > 0)
             appendix.Add(("Scenes", Appendix("Scenes", _content.Scenes)));
+        if (_options.AppendixNotes && _content.NoteEntries.Count > 0)
+            appendix.Add(("Notes", Appendix("Notes", _content.NoteEntries)));
 
         for (var i = 0; i < body.Count; i++)
         {

@@ -35,6 +35,9 @@
 							<Border Classes="ChapterSeal" IsVisible="{Binding IsChapter}">
 								<Path Classes="Bookmark" Data="{StaticResource IconBookmark}" />
 							</Border>
+							<Border Classes="NoteSeal" IsVisible="{Binding IsNote}">
+								<Path Classes="NoteMark" Data="{StaticResource IconNote}" />
+							</Border>
 						</Panel>
 						<StackPanel Grid.Column="1" VerticalAlignment="Center">
 							<TextBlock Classes="CardTitle" FontSize="14" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />

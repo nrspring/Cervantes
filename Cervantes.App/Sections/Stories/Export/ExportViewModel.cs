@@ -199,6 +199,12 @@ public partial class ExportViewModel(
         set => Choose(_options.AppendixScenes, value, x => _options.AppendixScenes = x);
     }
 
+    public bool AppendixNotes
+    {
+        get => _options.AppendixNotes;
+        set => Choose(_options.AppendixNotes, value, x => _options.AppendixNotes = x);
+    }
+
     public bool DoubleSided
     {
         get => _options.DoubleSided;
@@ -245,6 +251,7 @@ public partial class ExportViewModel(
             canvas.Chapters,
             canvas.Scenes,
             canvas.Characters,
+            canvas.Notes,
             canvas.Arrows.Select(x => (x.From, x.To)));
         Heading = $"{story.DisplayName}  ·  {draft.DisplayName}";
 

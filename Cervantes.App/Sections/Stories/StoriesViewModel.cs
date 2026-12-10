@@ -10,6 +10,7 @@ using Cervantes.App.Sections.Stories.Characters;
 using Cervantes.App.Sections.Stories.Drafts;
 using Cervantes.App.Sections.Stories.Edit;
 using Cervantes.App.Sections.Stories.Export;
+using Cervantes.App.Sections.Stories.Notes;
 using Cervantes.App.Sections.Stories.Unsaved;
 using Cervantes.App.Support.Constants;
 using Cervantes.App.Support.Services;
@@ -18,6 +19,7 @@ using Cervantes.Services.Characters.Interfaces;
 using Cervantes.Services.Drafts.Interfaces;
 using Cervantes.Services.Export.Interfaces;
 using Cervantes.Services.Images.Interfaces;
+using Cervantes.Services.Notes.Interfaces;
 using Cervantes.Services.Scenes.Interfaces;
 using Cervantes.Services.Settings.Interfaces;
 using Cervantes.Services.StartNodes.Interfaces;
@@ -40,6 +42,8 @@ public partial class StoriesViewModel(
     IChapterService chapterService,
     IChapterLinkService chapterLinkService,
     ISceneChapterLinkService sceneChapterLinkService,
+    INoteService noteService,
+    INoteLinkService noteLinkService,
     IStartNodeService startNodeService,
     IBookService bookService,
     ISettingsService settingsService,
@@ -72,6 +76,9 @@ public partial class StoriesViewModel(
     private ChaptersViewModel chaptersPanel = null!;
 
     [ObservableProperty]
+    private NotesViewModel notesPanel = null!;
+
+    [ObservableProperty]
     private UnsavedViewModel unsaved = null!;
 
     [ObservableProperty]
@@ -85,7 +92,8 @@ public partial class StoriesViewModel(
             DraftsPanel?.SendMessage(parent, message, data) ?? Task.CompletedTask,
             CanvasPanel?.SendMessage(parent, message, data) ?? Task.CompletedTask,
             CharactersPanel?.SendMessage(parent, message, data) ?? Task.CompletedTask,
-            ChaptersPanel?.SendMessage(parent, message, data) ?? Task.CompletedTask);
+            ChaptersPanel?.SendMessage(parent, message, data) ?? Task.CompletedTask,
+            NotesPanel?.SendMessage(parent, message, data) ?? Task.CompletedTask);
 
         // Deleting and reloading take unsaved things with them.
         if (message is MessageConstants.ITEM_DELETED or MessageConstants.CATALOG_REFRESHED or AppMessageConstants.DRAFT_DELETED)
@@ -94,7 +102,7 @@ public partial class StoriesViewModel(
 
     public override async Task Initialize()
     {
-        Unsaved = new(this, notificationManager, storyService, draftService, sceneService, characterService, chapterService);
+        Unsaved = new(this, notificationManager, storyService, draftService, sceneService, characterService, chapterService, noteService);
         CatalogPanel = new(this, notificationManager, storyService, Unsaved);
         EditPanel = new(this, notificationManager, storyService, imageService, fileDialogService);
         EditPanel.PropertyChanged += (_, e) =>
@@ -105,14 +113,15 @@ public partial class StoriesViewModel(
 
         DraftsPanel = new(this, notificationManager, draftService, Unsaved);
         CanvasPanel = new(this, notificationManager, sceneService, sceneLinkService, characterService, characterLinkService,
-            chapterService, chapterLinkService, sceneChapterLinkService, startNodeService, DraftsPanel, Unsaved);
+            chapterService, chapterLinkService, sceneChapterLinkService, noteService, noteLinkService, startNodeService, DraftsPanel, Unsaved);
         CharactersPanel = new(this, notificationManager, characterService, CanvasPanel);
         ChaptersPanel = new(this, notificationManager, chapterService, CanvasPanel);
-        Unsaved.Attach(CatalogPanel, DraftsPanel, CanvasPanel, CharactersPanel, ChaptersPanel);
+        NotesPanel = new(this, notificationManager, noteService, CanvasPanel);
+        Unsaved.Attach(CatalogPanel, DraftsPanel, CanvasPanel, CharactersPanel, ChaptersPanel, NotesPanel);
         ExportPanel = new(this, notificationManager, bookService, settingsService, fileDialogService, textExportService);
 
         await Task.WhenAll(
             CatalogPanel.Initialize(), EditPanel.Initialize(), DraftsPanel.Initialize(), CanvasPanel.Initialize(),
-            CharactersPanel.Initialize(), ChaptersPanel.Initialize());
+            CharactersPanel.Initialize(), ChaptersPanel.Initialize(), NotesPanel.Initialize());
     }
 }

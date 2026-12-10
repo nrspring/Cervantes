@@ -14,6 +14,7 @@ namespace Cervantes.Services.Characters.Implementations;
 public class CharacterService(
     ICharacterRepository characterRepository,
     ICharacterLinkRepository linkRepository,
+    INoteLinkRepository noteLinkRepository,
     INrsDbContextFactory<CervantesContext> contextFactory,
     IDbSettings dbSettings) : ICharacterService
 {
@@ -102,8 +103,9 @@ public class CharacterService(
             await DeleteHandingOnSource(item.CharacterId);
             characterRepository.ClearCache();
 
-            // The database deleted the character's arrows with it.
+            // The database deleted the character's arrows with it, the notes' too.
             linkRepository.ClearCache();
+            noteLinkRepository.ClearCache();
         }
         catch (Exception ex) when (ex is DbUpdateException or SqliteException)
         {

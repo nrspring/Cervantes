@@ -12,6 +12,7 @@ using Cervantes.App.Sections.Stories.Catalog;
 using Cervantes.App.Sections.Stories.Chapters;
 using Cervantes.App.Sections.Stories.Characters;
 using Cervantes.App.Sections.Stories.Drafts;
+using Cervantes.App.Sections.Stories.Notes;
 using Cervantes.App.Support.Constants;
 using Cervantes.App.Support.ExtensionMethods;
 using Cervantes.Services.Chapters.Dto;
@@ -20,6 +21,8 @@ using Cervantes.Services.Characters.Dto;
 using Cervantes.Services.Characters.Interfaces;
 using Cervantes.Services.Drafts.Dto;
 using Cervantes.Services.Drafts.Interfaces;
+using Cervantes.Services.Notes.Dto;
+using Cervantes.Services.Notes.Interfaces;
 using Cervantes.Services.Scenes.Dto;
 using Cervantes.Services.Scenes.Interfaces;
 using Cervantes.Services.Stories.Dto;
@@ -40,7 +43,8 @@ public partial class UnsavedViewModel(
     IDraftService draftService,
     ISceneService sceneService,
     ICharacterService characterService,
-    IChapterService chapterService) : ObservableObject
+    IChapterService chapterService,
+    INoteService noteService) : ObservableObject
 {
     private enum Answer { Cancel, Skip, Save }
 
@@ -75,6 +79,7 @@ public partial class UnsavedViewModel(
     private StoryCanvasViewModel? _canvas;
     private CharactersViewModel? _characters;
     private ChaptersViewModel? _chapters;
+    private NotesViewModel? _notes;
     private TaskCompletionSource<Answer>? _answer;
     private bool _recountQueued;
 
@@ -125,13 +130,14 @@ public partial class UnsavedViewModel(
 
     public void Attach(
         StoriesCatalogViewModel catalog, DraftsViewModel drafts, StoryCanvasViewModel canvas, CharactersViewModel characters,
-        ChaptersViewModel chapters)
+        ChaptersViewModel chapters, NotesViewModel notes)
     {
         _catalog = catalog;
         _drafts = drafts;
         _canvas = canvas;
         _characters = characters;
         _chapters = chapters;
+        _notes = notes;
         Watch(catalog.Catalog);
     }
 
@@ -272,7 +278,10 @@ public partial class UnsavedViewModel(
                 .Select(character => PendingCharacter(character, $"{NameOf(x.Story)}, {x.Draft.DisplayName}"))),
             .. drafts.SelectMany(x => _canvas.ChaptersOf(x.Draft)
                 .Where(chapter => Needs(chapter) && !(chapter.IsNew && chapter.IsBlank))
-                .Select(chapter => PendingChapter(chapter, $"{NameOf(x.Story)}, {x.Draft.DisplayName}")))
+                .Select(chapter => PendingChapter(chapter, $"{NameOf(x.Story)}, {x.Draft.DisplayName}"))),
+            .. drafts.SelectMany(x => _canvas.NotesOf(x.Draft)
+                .Where(note => Needs(note) && !(note.IsNew && note.IsBlank))
+                .Select(note => PendingNote(note, $"{NameOf(x.Story)}, {x.Draft.DisplayName}")))
         ];
     }
 
@@ -330,6 +339,16 @@ public partial class UnsavedViewModel(
                 return chapter.RollBackChaneges();
 
             _chapters?.Forget(chapter);
+            return Task.CompletedTask;
+        });
+
+    private Pending PendingNote(NoteDto note, string place) =>
+        new("Note", note.DisplayName, place, note.HasErrors, () => noteService.SaveItem(note), () =>
+        {
+            if (!note.IsNew)
+                return note.RollBackChaneges();
+
+            _notes?.Forget(note);
             return Task.CompletedTask;
         });
 

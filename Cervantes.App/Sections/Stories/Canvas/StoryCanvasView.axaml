@@ -11,6 +11,7 @@
              xmlns:sceneDto="clr-namespace:Cervantes.Services.Scenes.Dto;assembly=Cervantes.Services"
              xmlns:characterDto="clr-namespace:Cervantes.Services.Characters.Dto;assembly=Cervantes.Services"
              xmlns:chapterDto="clr-namespace:Cervantes.Services.Chapters.Dto;assembly=Cervantes.Services"
+             xmlns:noteDto="clr-namespace:Cervantes.Services.Notes.Dto;assembly=Cervantes.Services"
              x:Class="Cervantes.App.Sections.Stories.Canvas.StoryCanvasView"
              Focusable="True"
              FocusAdorner="{x:Null}"
@@ -55,6 +56,7 @@
 							        Classes.selected="{Binding IsSelected}"
 							        Classes.character="{Binding IsFromCharacter}"
 							        Classes.chapter="{Binding IsToChapter}"
+							        Classes.note="{Binding IsFromNote}"
 							        Classes.faulty="{Binding HasWarning}">
 								<Path Classes="ArrowLine" Data="{Binding Shape.Line}" />
 								<Path Classes="ArrowHead" Data="{Binding Shape.Head}" />
@@ -200,6 +202,60 @@
 											           MaxLines="1"
 											           TextTrimming="CharacterEllipsis"
 											           IsVisible="{Binding PhysicalDescription, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+										</StackPanel>
+									</Grid>
+								</Border>
+								<!-- A card that was never saved cannot be joined to anything yet. -->
+								<canvas:AnchorRing IsVisible="{Binding !IsNew}"
+								                   PointerPressed="OnAnchorPressed"
+								                   PointerMoved="OnAnchorMoved"
+								                   PointerReleased="OnAnchorReleased"
+								                   PointerCaptureLost="OnAnchorCaptureLost" />
+							</Panel>
+						</DataTemplate>
+						<DataTemplate DataType="noteDto:NoteDto">
+							<!-- At least StoryCanvasViewModel.CARD_WIDTH by CARD_HEIGHT, and bigger to show the whole name, as a scene's
+							     is. -->
+							<Panel Classes="Node NoteNode"
+							       MinWidth="180"
+							       MinHeight="56"
+							       MaxWidth="360"
+							       PointerEntered="OnNodeEntered"
+							       PointerExited="OnNodeExited"
+							       SizeChanged="OnNodeSizeChanged">
+								<Classes.related>
+									<MultiBinding Converter="{StaticResource ContainedInConverter}">
+										<Binding Path="." />
+										<Binding Path="$parent[UserControl].DataContext.CanvasPanel.Related" />
+									</MultiBinding>
+								</Classes.related>
+								<Border Classes="CanvasCard NoteCard"
+								        Focusable="True"
+								        PointerPressed="OnCardPressed"
+								        PointerMoved="OnCardMoved"
+								        PointerReleased="OnCardReleased"
+								        PointerCaptureLost="OnCardCaptureLost"
+								        KeyDown="OnCardKeyDown">
+									<Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
+										<Border Classes="NoteSeal">
+											<Path Classes="NoteMark" Data="{StaticResource IconNote}" />
+										</Border>
+										<StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+											<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+												<TextBlock Classes="CardTitle"
+												           Text="{Binding DisplayName}"
+												           TextWrapping="Wrap" />
+												<Panel Grid.Column="1" VerticalAlignment="Center">
+													<Ellipse Classes="StatusDot"
+													         Fill="{StaticResource TerracottaBrush}"
+													         IsVisible="{Binding HasErrors}" />
+												</Panel>
+											</Grid>
+											<TextBlock Classes="Caption"
+											           Text="{Binding Excerpt}"
+											           MaxLines="1"
+											           TextTrimming="CharacterEllipsis"
+											           IsVisible="{Binding Excerpt, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 										</StackPanel>
 									</Grid>
 								</Border>
@@ -577,6 +633,17 @@
 					<StackPanel Orientation="Horizontal" Spacing="8">
 						<Path Classes="Icon" Width="14" Height="14" Data="{StaticResource IconPlus}" />
 						<TextBlock Text="New chapter" VerticalAlignment="Center" />
+					</StackPanel>
+				</Button>
+				<Button x:Name="NewNote"
+				        Classes="Pill"
+				        Command="{Binding NotesPanel.AddNoteCommand}"
+				        IsEnabled="{Binding DraftsPanel.SelectedDraft, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}"
+				        ToolTip.ShowOnDisabled="True"
+				        ToolTip.Tip="{Binding EditPanel.CurrentItem.IsNew, Converter={StaticResource BoolToStringConverter}, ConverterParameter='Save the story first|Add a note to this draft. Draw arrows from it to what it is about.'}">
+					<StackPanel Orientation="Horizontal" Spacing="8">
+						<Path Classes="Icon" Width="14" Height="14" Data="{StaticResource IconPlus}" />
+						<TextBlock Text="New note" VerticalAlignment="Center" />
 					</StackPanel>
 				</Button>
 				<Button x:Name="MakePdf"

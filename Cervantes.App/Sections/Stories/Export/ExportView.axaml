@@ -116,6 +116,10 @@
 						          Classes="Switch"
 						          Content="Appendix: the scenes"
 						          IsChecked="{Binding AppendixScenes}" />
+						<CheckBox x:Name="AppendixNotes"
+						          Classes="Switch"
+						          Content="Appendix: the notes"
+						          IsChecked="{Binding AppendixNotes}" />
 					</StackPanel>
 
 					<Border Classes="Hairline" Margin="0,18,0,16" />

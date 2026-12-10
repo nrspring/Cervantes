@@ -63,6 +63,16 @@
 				<GradientStop Offset="1" Color="#FF7C6BA6" />
 			</LinearGradientBrush>
 
+			<!-- Notes, likewise, by a dusty blue. -->
+			<SolidColorBrush x:Key="NoteBrush" Color="#FF8FB4C9" />
+			<SolidColorBrush x:Key="NoteHoverBrush" Color="#FFB4D1E2" />
+			<SolidColorBrush x:Key="NoteTintBrush" Color="#268FB4C9" />
+			<SolidColorBrush x:Key="NoteArrowBrush" Color="#FF6F93A8" />
+			<LinearGradientBrush x:Key="NoteSealBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+				<GradientStop Offset="0" Color="#FFBBD8E8" />
+				<GradientStop Offset="1" Color="#FF5F869D" />
+			</LinearGradientBrush>
+
 			<SolidColorBrush x:Key="OnBrassBrush" Color="#FF1A140D" />
 			<LinearGradientBrush x:Key="SealBrush" StartPoint="0%,0%" EndPoint="100%,100%">
 				<GradientStop Offset="0" Color="#FFEBC27F" />
@@ -103,6 +113,7 @@
 			<StreamGeometry x:Key="IconDraft">M6 3.5H14L18.5 8V20.5H6Z M14 3.5V8H18.5 M9 12.5H15.5 M9 16H15.5</StreamGeometry>
 			<StreamGeometry x:Key="IconChevronDown">M6 9.5L12 15.5L18 9.5</StreamGeometry>
 			<StreamGeometry x:Key="IconPencil">M4 20L5 15.5L15.5 5L19 8.5L8.5 19Z M13.5 7L17 10.5</StreamGeometry>
+			<StreamGeometry x:Key="IconNote">M4.5 4.5H19.5V14.5L14.5 19.5H4.5Z M14.5 19.5V14.5H19.5 M8 9H16 M8 12.5H12</StreamGeometry>
 			<StreamGeometry x:Key="IconScene">M3.5 5.5H20.5V18.5H3.5Z M3.5 9.5H20.5 M7 13H17 M7 15.8H14</StreamGeometry>
 			<StreamGeometry x:Key="IconCheck">M5 12.5L10 17.5L19 7</StreamGeometry>
 			<StreamGeometry x:Key="IconAlert">M12 5V13.5 M12 18.4V18.6</StreamGeometry>
@@ -516,6 +527,12 @@
 	<Style Selector="ToolTip.Sheet.chapter">
 		<Setter Property="BorderBrush" Value="#80B5A3DB" />
 	</Style>
+	<Style Selector="ToolTip.Sheet.note">
+		<Setter Property="BorderBrush" Value="#808FB4C9" />
+	</Style>
+	<Style Selector="ToolTip.Sheet.note TextBlock.Overline">
+		<Setter Property="Foreground" Value="{StaticResource NoteBrush}" />
+	</Style>
 	<Style Selector="ToolTip.Sheet TextBlock.Overline">
 		<Setter Property="Foreground" Value="{StaticResource BrassBrush}" />
 	</Style>
@@ -624,6 +641,48 @@
 	</Style>
 	<Style Selector="Panel.CharacterNode:pointerover Path.Mask, Panel.CharacterNode.target Path.Mask, Border.CharacterCard:focus Path.Mask">
 		<Setter Property="Fill" Value="{StaticResource InkBrush}" />
+	</Style>
+
+	<!-- A note's card: a plain slate-blue slip with a folded look, its seal a small page. -->
+	<Style Selector="Border.NoteCard">
+		<Setter Property="Background" Value="#FF181D21" />
+		<Setter Property="BorderBrush" Value="#FF3A4750" />
+		<Setter Property="BorderThickness" Value="1,3,1,1" />
+		<Setter Property="CornerRadius" Value="3,3,3,12" />
+	</Style>
+	<Style Selector="Panel.NoteNode:pointerover > Border.NoteCard, Panel.NoteNode.target > Border.NoteCard, Border.NoteCard:focus">
+		<Setter Property="Background" Value="#FF1F262B" />
+		<Setter Property="BorderBrush" Value="{StaticResource NoteBrush}" />
+	</Style>
+	<Style Selector="Panel.NoteNode.related > Border.NoteCard">
+		<Setter Property="BorderBrush" Value="{StaticResource NoteBrush}" />
+		<Setter Property="BoxShadow" Value="0 4 12 0 #66000000, 0 0 18 3 #A68FB4C9" />
+	</Style>
+	<Style Selector="Border.NoteSeal">
+		<Setter Property="Width" Value="28" />
+		<Setter Property="Height" Value="28" />
+		<Setter Property="CornerRadius" Value="14" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+		<Setter Property="Background" Value="{StaticResource NoteTintBrush}" />
+		<Setter Property="BorderBrush" Value="#738FB4C9" />
+		<Setter Property="BorderThickness" Value="1" />
+	</Style>
+	<Style Selector="Path.NoteMark">
+		<Setter Property="Width" Value="15" />
+		<Setter Property="Height" Value="15" />
+		<Setter Property="Stretch" Value="Uniform" />
+		<Setter Property="HorizontalAlignment" Value="Center" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+		<Setter Property="Stroke" Value="{StaticResource NoteBrush}" />
+		<Setter Property="StrokeThickness" Value="1.6" />
+		<Setter Property="StrokeJoin" Value="Round" />
+	</Style>
+	<Style Selector="Panel.NoteNode:pointerover Border.NoteSeal, Panel.NoteNode.target Border.NoteSeal, Border.NoteCard:focus Border.NoteSeal">
+		<Setter Property="Background" Value="{StaticResource NoteSealBrush}" />
+		<Setter Property="BorderBrush" Value="{StaticResource NoteHoverBrush}" />
+	</Style>
+	<Style Selector="Panel.NoteNode:pointerover Path.NoteMark, Panel.NoteNode.target Path.NoteMark, Border.NoteCard:focus Path.NoteMark">
+		<Setter Property="Stroke" Value="{StaticResource InkBrush}" />
 	</Style>
 
 	<!-- Where the story begins: a capsule edged and lettered in brass, with its mark in a brass seal. -->
@@ -788,7 +847,7 @@
 		<Setter Property="Stroke" Value="{StaticResource FaintTextBrush}" />
 		<Setter Property="StrokeThickness" Value="1" />
 	</Style>
-	<Style Selector="Panel.Node:pointerover Border.AnchorDot > Ellipse, Panel.toScenes Panel.SceneNode Border.AnchorDot > Ellipse, Panel.toChapters Panel.ChapterNode Border.AnchorDot > Ellipse">
+	<Style Selector="Panel.Node:pointerover Border.AnchorDot > Ellipse, Panel.toScenes Panel.SceneNode Border.AnchorDot > Ellipse, Panel.toChapters Panel.ChapterNode Border.AnchorDot > Ellipse, Panel.toCharacters Panel.CharacterNode Border.AnchorDot > Ellipse">
 		<Setter Property="Width" Value="8" />
 		<Setter Property="Height" Value="8" />
 		<Setter Property="Stroke" Value="{StaticResource BrassBrush}" />
@@ -863,6 +922,21 @@
 		<Setter Property="Fill" Value="{StaticResource ChapterHoverBrush}" />
 	</Style>
 
+	<!-- A note's arrow: dashed, in the note's blue. After the colours above, so that it wins over them. -->
+	<Style Selector="Canvas.Arrow.note > Path.ArrowLine">
+		<Setter Property="Stroke" Value="{StaticResource NoteArrowBrush}" />
+		<Setter Property="StrokeDashArray" Value="3,2.5" />
+	</Style>
+	<Style Selector="Canvas.Arrow.note > Path.ArrowHead">
+		<Setter Property="Fill" Value="{StaticResource NoteArrowBrush}" />
+	</Style>
+	<Style Selector="Canvas.Arrow.note:pointerover > Path.ArrowLine, Canvas.Arrow.note.selected > Path.ArrowLine">
+		<Setter Property="Stroke" Value="{StaticResource NoteHoverBrush}" />
+	</Style>
+	<Style Selector="Canvas.Arrow.note:pointerover > Path.ArrowHead, Canvas.Arrow.note.selected > Path.ArrowHead">
+		<Setter Property="Fill" Value="{StaticResource NoteHoverBrush}" />
+	</Style>
+
 	<Style Selector="Path.ArrowPreviewLine">
 		<Setter Property="Stroke" Value="{StaticResource BrassBrush}" />
 		<Setter Property="StrokeThickness" Value="2" />
@@ -877,6 +951,13 @@
 	</Style>
 	<Style Selector="Canvas.character > Path.ArrowPreviewHead">
 		<Setter Property="Fill" Value="{StaticResource CharacterBrush}" />
+	</Style>
+
+	<Style Selector="Canvas.note > Path.ArrowPreviewLine">
+		<Setter Property="Stroke" Value="{StaticResource NoteBrush}" />
+	</Style>
+	<Style Selector="Canvas.note > Path.ArrowPreviewHead">
+		<Setter Property="Fill" Value="{StaticResource NoteBrush}" />
 	</Style>
 
 	<Style Selector="Canvas.chapter > Path.ArrowPreviewLine">
@@ -1228,6 +1309,17 @@
 		<Setter Property="Width" Value="21" />
 		<Setter Property="Height" Value="21" />
 		<Setter Property="Fill" Value="{StaticResource OnBrassBrush}" />
+	</Style>
+	<Style Selector="Border.Emblem.note">
+		<Setter Property="Background" Value="{StaticResource NoteSealBrush}" />
+		<Setter Property="BoxShadow" Value="0 8 22 0 #595F869D, inset 0 1 0 0 #66EAF6FF" />
+	</Style>
+	<Style Selector="Border.Emblem > Path.Note">
+		<Setter Property="Width" Value="22" />
+		<Setter Property="Height" Value="22" />
+		<Setter Property="StrokeThickness" Value="1.8" />
+		<Setter Property="Stroke" Value="{StaticResource OnBrassBrush}" />
+		<Setter Property="StrokeJoin" Value="Round" />
 	</Style>
 	<!-- Where the window's subject lives: "The Lantern Keeper · Draft 2". -->
 	<Style Selector="TextBlock.Breadcrumb">

@@ -2,6 +2,7 @@ using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Cervantes.Services.Chapters.Dto;
 using Cervantes.Services.Characters.Dto;
+using Cervantes.Services.Notes.Dto;
 using Cervantes.Services.Support;
 
 namespace Cervantes.App.Sections.Stories.Canvas;
@@ -36,6 +37,9 @@ public partial class ArrowViewModel : ObservableObject
 
     /// <summary>It shows who is in a scene, not which scene follows which, and is drawn in the characters' colour.</summary>
     public bool IsFromCharacter => From is CharacterDto;
+
+    /// <summary>It attaches a note to something, and is drawn dashed in the notes' colour.</summary>
+    public bool IsFromNote => From is NoteDto;
 
     /// <summary>It shows which chapter a scene is in, or which chapter follows which, and takes the chapters' colour.</summary>
     public bool IsToChapter => To is ChapterDto;

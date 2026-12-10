@@ -21,6 +21,8 @@ public class DraftService(
     IChapterLinkRepository chapterLinkRepository,
     ISceneChapterLinkRepository sceneChapterLinkRepository,
     IStartNodeRepository startNodeRepository,
+    INoteRepository noteRepository,
+    INoteLinkRepository noteLinkRepository,
     INrsDbContextFactory<CervantesContext> contextFactory,
     IDbSettings dbSettings) : IDraftService
 {
@@ -241,6 +243,37 @@ public class DraftService(
                 InsertTimestamp = now
             });
         }
+
+        // The notes come too, attached to the copies of what they were attached to.
+        var notes = await context.Notes.Where(x => x.DraftId == sourceDraftId).OrderBy(x => x.NoteId).ToListAsync();
+        var jotted = notes.ToDictionary(x => x.NoteId, x => new Note
+        {
+            DraftId = draft.DraftId,
+            Name = x.Name,
+            Text = x.Text,
+            CanvasX = x.CanvasX,
+            CanvasY = x.CanvasY,
+            InsertTimestamp = now
+        });
+        context.Notes.AddRange(notes.Select(x => jotted[x.NoteId]));
+        await context.SaveChangesAsync();
+
+        var noteIds = jotted.Keys.ToList();
+        var noteLinks = await context.NoteLinks.Where(x => noteIds.Contains(x.NoteId)).OrderBy(x => x.NoteLinkId).ToListAsync();
+        foreach (var link in noteLinks)
+        {
+            context.NoteLinks.Add(new NoteLink
+            {
+                NoteId = jotted[link.NoteId].NoteId,
+                FromAnchor = link.FromAnchor,
+                SceneId = link.SceneId is { } sceneId ? copies[sceneId].SceneId : null,
+                CharacterId = link.CharacterId is { } characterId ? cast[characterId].CharacterId : null,
+                ChapterId = link.ChapterId is { } chapterId ? book[chapterId].ChapterId : null,
+                ToAnchor = link.ToAnchor,
+                InsertTimestamp = now
+            });
+        }
+
         // The Start card comes too, its arrow going to the copy of the chapter.
         if (await context.StartNodes.FirstOrDefaultAsync(x => x.DraftId == sourceDraftId) is { } start)
         {
@@ -288,5 +321,7 @@ public class DraftService(
         chapterLinkRepository.ClearCache();
         sceneChapterLinkRepository.ClearCache();
         startNodeRepository.ClearCache();
+        noteRepository.ClearCache();
+        noteLinkRepository.ClearCache();
     }
 }

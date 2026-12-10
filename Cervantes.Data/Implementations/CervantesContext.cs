@@ -20,6 +20,8 @@ public class CervantesContext(DbContextOptions<CervantesContext> options) : DbCo
     public DbSet<ChapterLink> ChapterLinks { get; set; }
     public DbSet<SceneChapterLink> SceneChapterLinks { get; set; }
     public DbSet<StartNode> StartNodes { get; set; }
+    public DbSet<Note> Notes { get; set; }
+    public DbSet<NoteLink> NoteLinks { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
@@ -180,6 +182,41 @@ public class CervantesContext(DbContextOptions<CervantesContext> options) : DbCo
                 t.HasCheckConstraint("CK_StartNodes_Position", "\"CanvasX\" >= 0 AND \"CanvasY\" >= 0");
                 t.HasCheckConstraint("CK_StartNodes_FromAnchor", Anchor("FromAnchor"));
                 t.HasCheckConstraint("CK_StartNodes_ToAnchor", Anchor("ToAnchor"));
+            });
+        });
+
+        modelBuilder.Entity<Note>(entity =>
+        {
+            entity.Property(x => x.Name).IsRequired();
+            entity.HasOne<Draft>().WithMany().HasForeignKey(x => x.DraftId).OnDelete(DeleteBehavior.Cascade);
+
+            entity.ToTable(t =>
+            {
+                t.HasCheckConstraint("CK_Notes_Name", CervantesSqlRules.Trimmed("Name"));
+                t.HasCheckConstraint("CK_Notes_Text", CervantesSqlRules.NullOrNotBlank("Text"));
+                t.HasCheckConstraint("CK_Notes_Position", "\"CanvasX\" >= 0 AND \"CanvasY\" >= 0");
+            });
+        });
+
+        modelBuilder.Entity<NoteLink>(entity =>
+        {
+            entity.HasOne<Note>().WithMany().HasForeignKey(x => x.NoteId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<Scene>().WithMany().HasForeignKey(x => x.SceneId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<Character>().WithMany().HasForeignKey(x => x.CharacterId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<Chapter>().WithMany().HasForeignKey(x => x.ChapterId).OnDelete(DeleteBehavior.Cascade);
+
+            // A note is attached to each thing once, at most. (A missing end is NULL, which a unique index does not compare.)
+            entity.HasIndex(x => new { x.NoteId, x.SceneId }).IsUnique();
+            entity.HasIndex(x => new { x.NoteId, x.CharacterId }).IsUnique();
+            entity.HasIndex(x => new { x.NoteId, x.ChapterId }).IsUnique();
+
+            entity.ToTable(t =>
+            {
+                // An arrow ends on one card.
+                t.HasCheckConstraint("CK_NoteLinks_Target",
+                    "(\"SceneId\" IS NOT NULL) + (\"CharacterId\" IS NOT NULL) + (\"ChapterId\" IS NOT NULL) = 1");
+                t.HasCheckConstraint("CK_NoteLinks_FromAnchor", Anchor("FromAnchor"));
+                t.HasCheckConstraint("CK_NoteLinks_ToAnchor", Anchor("ToAnchor"));
             });
         });
     }

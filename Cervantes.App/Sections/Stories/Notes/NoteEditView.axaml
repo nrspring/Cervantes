@@ -1,0 +1,103 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignWidth="640"
+             d:DesignHeight="600"
+             x:CompileBindings="False"
+             xmlns:nrs="clr-namespace:NRS.Mvvm.Controls;assembly=NRS.Mvvm"
+             xmlns:nrsforms="clr-namespace:NRS.Mvvm.Controls.FormControls;assembly=NRS.Mvvm"
+             x:Class="Cervantes.App.Sections.Stories.Notes.NoteEditView">
+	<!-- A note, shown as an index card in a window over the canvas: header, the card, actions. What it is attached to is
+	     drawn on the canvas, with arrows. -->
+	<Grid RowDefinitions="Auto,*,Auto" Classes="CardWindow">
+		<nrs:FormSpinnerControl Grid.RowSpan="3" IsVisible="{Binding IsSpinning}" ZIndex="10" />
+
+		<Grid Grid.Row="0"
+		      ColumnDefinitions="Auto,*,Auto,Auto"
+		      ColumnSpacing="14"
+		      Margin="28,26,20,20">
+			<Border Classes="Emblem note">
+				<Path Classes="Note" Data="{StaticResource IconNote}" />
+			</Border>
+			<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+				<!-- Where the note is: its story and draft. -->
+				<TextBlock Classes="Breadcrumb">
+					<TextBlock.Text>
+						<MultiBinding StringFormat="{}{0}  ·  {1}">
+							<Binding Path="$parent[UserControl;1].DataContext.EditPanel.CurrentItem.Name" FallbackValue="" />
+							<Binding Path="$parent[UserControl;1].DataContext.DraftsPanel.SelectedDraft.DisplayName" FallbackValue="" />
+						</MultiBinding>
+					</TextBlock.Text>
+				</TextBlock>
+				<Panel>
+					<TextBlock Classes="ModalTitle" Text="Note" IsVisible="{Binding !CurrentItem.IsNew, FallbackValue=False}" />
+					<TextBlock Classes="ModalTitle" Text="A new note" IsVisible="{Binding CurrentItem.IsNew, FallbackValue=False}" />
+				</Panel>
+			</StackPanel>
+			<Border Grid.Column="2"
+			        Classes="Badge"
+			        VerticalAlignment="Center"
+			        Background="{StaticResource TerracottaTintBrush}"
+			        IsVisible="{Binding CurrentItem.HasErrors, FallbackValue=False}">
+				<StackPanel Orientation="Horizontal" Spacing="7">
+					<Ellipse Classes="StatusDot" Fill="{StaticResource TerracottaBrush}" />
+					<TextBlock Text="Needs attention" Foreground="{StaticResource TerracottaBrush}" />
+				</StackPanel>
+			</Border>
+			<!-- IsCancel: Escape closes the window too. -->
+			<Button Grid.Column="3"
+			        Classes="IconButton"
+			        VerticalAlignment="Top"
+			        IsCancel="True"
+			        ToolTip.Tip="Close (Esc)"
+			        Command="{Binding CloseNoteCommand}">
+				<Path Classes="Icon" Width="14" Height="14" Data="{StaticResource IconClose}" />
+			</Button>
+		</Grid>
+
+		<ScrollViewer x:Name="Body" Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+			<StackPanel Margin="28,0,28,26">
+				<Border Classes="IndexCard">
+					<Grid RowDefinitions="Auto,Auto,*">
+						<TextBox x:Name="NameBox"
+						         Classes="TitleInput OnCard"
+						         Text="{Binding CurrentItem.Name}"
+						         PlaceholderText="Name the note" />
+						<Border Grid.Row="1" Classes="HeadRule" />
+						<Panel Grid.Row="2" MinHeight="210">
+							<Border Classes="Rules" />
+							<TextBox Classes="OnRules"
+							         Text="{Binding CurrentItem.Text}"
+							         PlaceholderText="What to remember. On the canvas, draw an arrow from this note to each scene, character or chapter it belongs to." />
+						</Panel>
+					</Grid>
+				</Border>
+				<TextBlock Classes="Error"
+				           Margin="4,10,0,0"
+				           Text="{Binding CurrentItem.Validations, Converter={StaticResource ValidationConverter}, ConverterParameter='Name'}"
+				           IsVisible="{Binding $self.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+			</StackPanel>
+		</ScrollViewer>
+
+		<Border Grid.Row="2" Classes="ModalFooter">
+			<Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+				<nrsforms:ConfirmDeleteButton Grid.Column="0"
+				                              Tag="Delete note"
+				                              Margin="-10,0,0,0"
+				                              Command="{Binding DeleteCommand}"
+				                              IsInConfirmMode="{Binding IsConfirmingDelete}"
+				                              IsVisible="{Binding !CurrentItem.IsNew, FallbackValue=False}" />
+				<TextBlock Grid.Column="2"
+				           Classes="SaveState"
+				           Classes.stuck="{Binding CurrentItem.HasErrors, FallbackValue=False}" />
+				<Button Grid.Column="3"
+				        Classes="Primary"
+				        MinWidth="96"
+				        Content="Done"
+				        Command="{Binding CloseNoteCommand}" />
+			</Grid>
+		</Border>
+	</Grid>
+</UserControl>
