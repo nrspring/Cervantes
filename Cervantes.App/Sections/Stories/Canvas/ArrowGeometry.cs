@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Cervantes.Data.Support.Constants;
+using Cervantes.Services.Support;
 
 namespace Cervantes.App.Sections.Stories.Canvas;
 
@@ -34,13 +35,17 @@ public static class ArrowGeometry
     // anything further would be cut off, as the canvas cannot be scrolled up or left of its corner.
     private const double OVERHANG = 6;
 
-    /// <summary>The anchor's place on a card whose top left corner is at <paramref name="left"/>, <paramref name="top"/>.</summary>
-    public static Point Anchor(double left, double top, int anchor)
+    /// <summary>The anchor's place on a card, as big as it is shown.</summary>
+    public static Point Anchor(ICanvasCard card, int anchor) => Anchor(card.Left, card.Top, card.Width, card.Height, anchor);
+
+    /// <summary>
+    /// The anchor's place on a card whose top left corner is at <paramref name="left"/>, <paramref name="top"/> and
+    /// which is <paramref name="width"/> by <paramref name="height"/>.
+    /// </summary>
+    public static Point Anchor(double left, double top, double width, double height, int anchor)
     {
         // A quarter, a half and three quarters of the way along the edge.
         var along = (anchor % AnchorConstants.PER_SIDE + 1.0) / (AnchorConstants.PER_SIDE + 1);
-        var width = StoryCanvasViewModel.CARD_WIDTH;
-        var height = StoryCanvasViewModel.CARD_HEIGHT;
 
         return (anchor / AnchorConstants.PER_SIDE) switch
         {

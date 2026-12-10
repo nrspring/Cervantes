@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
 using Avalonia.Input;
@@ -7,19 +8,31 @@ using Cervantes.Data.Support.Constants;
 
 namespace Cervantes.App.Sections.Stories.Canvas;
 
-/// <summary>The anchors around a card, three to an edge, laid over it. Only the dots themselves take the pointer.</summary>
+/// <summary>
+/// The anchors around a card, three to an edge, laid over it and following its size. Only the dots themselves take the
+/// pointer.
+/// </summary>
 public class AnchorRing : Avalonia.Controls.Canvas
 {
     public AnchorRing()
     {
         for (var anchor = 0; anchor < AnchorConstants.COUNT; anchor++)
+            Children.Add(new AnchorDot(anchor));
+    }
+
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        foreach (var child in Children)
         {
-            var dot = new AnchorDot(anchor);
-            var at = ArrowGeometry.Anchor(0, 0, anchor);
+            if (child is not AnchorDot dot)
+                continue;
+
+            var at = ArrowGeometry.Anchor(0, 0, finalSize.Width, finalSize.Height, dot.Anchor);
             SetLeft(dot, at.X - AnchorDot.SIZE / 2);
             SetTop(dot, at.Y - AnchorDot.SIZE / 2);
-            Children.Add(dot);
         }
+
+        return base.ArrangeOverride(finalSize);
     }
 }
 

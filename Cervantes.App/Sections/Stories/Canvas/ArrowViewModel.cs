@@ -66,13 +66,14 @@ public partial class ArrowViewModel : ObservableObject
 
     private void OnEndChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(ICanvasCard.Left) or nameof(ICanvasCard.Top))
+        if (e.PropertyName is nameof(ICanvasCard.Left) or nameof(ICanvasCard.Top) or nameof(ICanvasCard.Width)
+            or nameof(ICanvasCard.Height))
             Shape = Draw();
     }
 
     private ArrowShape Draw() => ArrowGeometry.Between(
-        ArrowGeometry.Anchor(From.Left, From.Top, _fromAnchor),
+        ArrowGeometry.Anchor(From, _fromAnchor),
         ArrowGeometry.Outward(_fromAnchor),
-        ArrowGeometry.Anchor(To.Left, To.Top, _toAnchor),
+        ArrowGeometry.Anchor(To, _toAnchor),
         ArrowGeometry.Outward(_toAnchor));
 }

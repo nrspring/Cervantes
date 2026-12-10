@@ -176,9 +176,9 @@ public partial class StoryCanvasView : UserControl
         }
 
         var shape = ArrowGeometry.Between(
-            ArrowGeometry.Anchor(from.Card.Left, from.Card.Top, from.Anchor),
+            ArrowGeometry.Anchor(from.Card, from.Anchor),
             ArrowGeometry.Outward(from.Anchor),
-            target is { } t ? ArrowGeometry.Anchor(t.Card.Left, t.Card.Top, t.Anchor) : pointer,
+            target is { } t ? ArrowGeometry.Anchor(t.Card, t.Anchor) : pointer,
             target is { } u ? ArrowGeometry.Outward(u.Anchor) : null);
 
         this.FindControl<Avalonia.Controls.Shapes.Path>("PreviewLine")!.Data = shape.Line;
@@ -283,15 +283,15 @@ public partial class StoryCanvasView : UserControl
             return null;
 
         var anchor = Enumerable.Range(0, AnchorConstants.COUNT)
-            .MinBy(x => ArrowGeometry.Length(ArrowGeometry.Anchor(card.Left, card.Top, x) - pointer));
+            .MinBy(x => ArrowGeometry.Length(ArrowGeometry.Anchor(card, x) - pointer));
 
         return (card, anchor);
     }
 
     /// <summary>How far the point is from the card; nothing if it is on it.</summary>
     private static double Distance(Point point, ICanvasCard card) => ArrowGeometry.Length(new Point(
-        Math.Max(0, Math.Max(card.Left - point.X, point.X - card.Left - StoryCanvasViewModel.CARD_WIDTH)),
-        Math.Max(0, Math.Max(card.Top - point.Y, point.Y - card.Top - StoryCanvasViewModel.CARD_HEIGHT))));
+        Math.Max(0, Math.Max(card.Left - point.X, point.X - card.Left - card.Width)),
+        Math.Max(0, Math.Max(card.Top - point.Y, point.Y - card.Top - card.Height))));
 
     /// <summary>Lights up, or puts out, an end of the arrow being drawn: the anchor and its card.</summary>
     private void Mark((ICanvasCard Card, int Anchor)? end, bool on)
@@ -306,6 +306,16 @@ public partial class StoryCanvasView : UserControl
             else if (visual is Panel panel && panel.Classes.Contains("Node"))
                 panel.Classes.Set("target", on);
         }
+    }
+
+    // A card has come to its size, or a new one: the card is told, so that its arrows and the board follow.
+    private void OnNodeSizeChanged(object? sender, SizeChangedEventArgs e)
+    {
+        if (sender is not Control { DataContext: ICanvasCard card } || ViewModel is not { } viewModel)
+            return;
+
+        (card.Width, card.Height) = (e.NewSize.Width, e.NewSize.Height);
+        viewModel.MeasureBoard();
     }
 
     private void OnArrowPressed(object? sender, PointerPressedEventArgs e)

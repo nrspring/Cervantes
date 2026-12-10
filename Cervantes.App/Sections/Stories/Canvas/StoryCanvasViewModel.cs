@@ -44,8 +44,8 @@ public partial class StoryCanvasViewModel(
     UnsavedViewModel unsaved)
     : EditPanelViewModelBase<SceneDto, Scene>(parent, notificationManager)
 {
-    public const double CARD_WIDTH = 180;
-    public const double CARD_HEIGHT = 56;
+    public const double CARD_WIDTH = ICanvasCard.MIN_WIDTH;
+    public const double CARD_HEIGHT = ICanvasCard.MIN_HEIGHT;
     private const double GAP = 24;
     private const int NEW_CARD_COLUMNS = 4;
 
@@ -613,11 +613,16 @@ public partial class StoryCanvasViewModel(
         IsEmpty = ShownBoard is { } shown && shown.Cards.All(x => x is StartCard);
         ShowsTally = ShownBoard is not null;
 
-        // Room for every card, and for the arrows that bow out beyond them.
+        MeasureBoard();
+    }
+
+    /// <summary>Room for every card, and for the arrows that bow out beyond them.</summary>
+    public void MeasureBoard()
+    {
         var right = Arrows.Select(x => x.Shape.Extent.Right).DefaultIfEmpty().Max();
         var bottom = Arrows.Select(x => x.Shape.Extent.Bottom).DefaultIfEmpty().Max();
-        BoardWidth = Cards.Count == 0 ? 0 : Math.Max(Cards.Max(x => x.Left) + CARD_WIDTH, right) + GAP;
-        BoardHeight = Cards.Count == 0 ? 0 : Math.Max(Cards.Max(x => x.Top) + CARD_HEIGHT, bottom) + GAP;
+        BoardWidth = Cards.Count == 0 ? 0 : Math.Max(Cards.Max(x => x.Left + x.Width), right) + GAP;
+        BoardHeight = Cards.Count == 0 ? 0 : Math.Max(Cards.Max(x => x.Top + x.Height), bottom) + GAP;
     }
 
     /// <summary>The first place, reading left to right then down, where a new card covers no other.</summary>

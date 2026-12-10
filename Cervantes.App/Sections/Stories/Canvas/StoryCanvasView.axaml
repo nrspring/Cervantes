@@ -104,8 +104,13 @@
 							</Panel>
 						</DataTemplate>
 						<DataTemplate DataType="sceneDto:SceneDto">
-							<!-- Size matches StoryCanvasViewModel.CARD_WIDTH and CARD_HEIGHT. -->
-							<Panel Classes="Node SceneNode" Width="180" Height="56">
+							<!-- At least StoryCanvasViewModel.CARD_WIDTH by CARD_HEIGHT, and bigger to show the whole name: wider
+							     first, then taller. The card is told the size it comes to (OnNodeSizeChanged). -->
+							<Panel Classes="Node SceneNode"
+							       MinWidth="180"
+							       MinHeight="56"
+							       MaxWidth="360"
+							       SizeChanged="OnNodeSizeChanged">
 								<Border Classes="CanvasCard SceneCard"
 								        Focusable="True"
 								        PointerPressed="OnCardPressed"
@@ -121,7 +126,7 @@
 											<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
 												<TextBlock Classes="CardTitle"
 												           Text="{Binding DisplayName}"
-												           TextTrimming="CharacterEllipsis" />
+												           TextWrapping="Wrap" />
 												<Panel Grid.Column="1" VerticalAlignment="Center">
 													<Ellipse Classes="StatusDot"
 													         Fill="{StaticResource TerracottaBrush}"
@@ -129,7 +134,7 @@
 												</Panel>
 											</Grid>
 											<TextBlock Classes="Caption"
-											           Text="{Binding Description, Converter={StaticResource OneLineConverter}}"
+											           Text="{Binding Description,Converter={StaticResource OneLineConverter}}"
 											           MaxLines="1"
 											           TextTrimming="CharacterEllipsis"
 											           IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
@@ -145,8 +150,13 @@
 							</Panel>
 						</DataTemplate>
 						<DataTemplate DataType="characterDto:CharacterDto">
-							<!-- Size matches StoryCanvasViewModel.CARD_WIDTH and CARD_HEIGHT. -->
-							<Panel Classes="Node CharacterNode" Width="180" Height="56">
+							<!-- At least StoryCanvasViewModel.CARD_WIDTH by CARD_HEIGHT, and bigger to show the whole name: wider
+							     first, then taller. The card is told the size it comes to (OnNodeSizeChanged). -->
+							<Panel Classes="Node CharacterNode"
+							       MinWidth="180"
+							       MinHeight="56"
+							       MaxWidth="360"
+							       SizeChanged="OnNodeSizeChanged">
 								<Border Classes="CanvasCard CharacterCard"
 								        Focusable="True"
 								        PointerPressed="OnCardPressed"
@@ -162,7 +172,7 @@
 											<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
 												<TextBlock Classes="CardTitle"
 												           Text="{Binding DisplayName}"
-												           TextTrimming="CharacterEllipsis" />
+												           TextWrapping="Wrap" />
 												<Panel Grid.Column="1" VerticalAlignment="Center">
 													<Ellipse Classes="StatusDot"
 													         Fill="{StaticResource TerracottaBrush}"
@@ -170,7 +180,7 @@
 												</Panel>
 											</Grid>
 											<TextBlock Classes="Caption"
-											           Text="{Binding PhysicalDescription, Converter={StaticResource OneLineConverter}}"
+											           Text="{Binding PhysicalDescription,Converter={StaticResource OneLineConverter}}"
 											           MaxLines="1"
 											           TextTrimming="CharacterEllipsis"
 											           IsVisible="{Binding PhysicalDescription, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />

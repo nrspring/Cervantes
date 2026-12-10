@@ -31,6 +31,12 @@ public partial class SceneDto(List<ISendMessage> updateSubscribers)
     [ObservableProperty]
     private double top;
 
+    // How big the card is as shown: it grows to hold its whole name. Not stored.
+    [ObservableProperty]
+    private double width = ICanvasCard.MIN_WIDTH;
+    [ObservableProperty]
+    private double height = ICanvasCard.MIN_HEIGHT;
+
     /// <summary>What the card shows.</summary>
     public string DisplayName => string.IsNullOrWhiteSpace(Name) ? "(new scene)" : Name;
 
