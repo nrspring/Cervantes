@@ -107,6 +107,9 @@ public partial class StoryCanvasView : UserControl
 
     private void Open(ICanvasCard item)
     {
+        // Its window comes up over the card, and the pointer may never be seen to leave it.
+        ViewModel?.Highlight(null);
+
         if (item is SceneDto scene)
             ViewModel?.OpenSceneCommand.Execute(scene);
         else if (item is CharacterDto character)
@@ -122,6 +125,7 @@ public partial class StoryCanvasView : UserControl
             return;
 
         _card = null;
+        ViewModel?.Highlight(null);
         if (_isDragging)
             ViewModel?.MoveCardCommand.Execute(item);
     }
@@ -307,6 +311,15 @@ public partial class StoryCanvasView : UserControl
                 panel.Classes.Set("target", on);
         }
     }
+
+    // The card under the pointer lights the cards it is tied to.
+    private void OnNodeEntered(object? sender, PointerEventArgs e)
+    {
+        if (sender is Control { DataContext: ICanvasCard card })
+            ViewModel?.Highlight(card);
+    }
+
+    private void OnNodeExited(object? sender, PointerEventArgs e) => ViewModel?.Highlight(null);
 
     // A card has come to its size, or a new one: the card is told, so that its arrows and the board follow.
     private void OnNodeSizeChanged(object? sender, SizeChangedEventArgs e)

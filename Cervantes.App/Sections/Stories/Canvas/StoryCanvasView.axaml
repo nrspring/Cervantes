@@ -110,7 +110,15 @@
 							       MinWidth="180"
 							       MinHeight="56"
 							       MaxWidth="360"
+							       PointerEntered="OnNodeEntered"
+							       PointerExited="OnNodeExited"
 							       SizeChanged="OnNodeSizeChanged">
+								<Classes.related>
+									<MultiBinding Converter="{StaticResource ContainedInConverter}">
+										<Binding Path="." />
+										<Binding Path="$parent[UserControl].DataContext.CanvasPanel.Related" />
+									</MultiBinding>
+								</Classes.related>
 								<Border Classes="CanvasCard SceneCard"
 								        Focusable="True"
 								        PointerPressed="OnCardPressed"
@@ -156,7 +164,15 @@
 							       MinWidth="180"
 							       MinHeight="56"
 							       MaxWidth="360"
+							       PointerEntered="OnNodeEntered"
+							       PointerExited="OnNodeExited"
 							       SizeChanged="OnNodeSizeChanged">
+								<Classes.related>
+									<MultiBinding Converter="{StaticResource ContainedInConverter}">
+										<Binding Path="." />
+										<Binding Path="$parent[UserControl].DataContext.CanvasPanel.Related" />
+									</MultiBinding>
+								</Classes.related>
 								<Border Classes="CanvasCard CharacterCard"
 								        Focusable="True"
 								        PointerPressed="OnCardPressed"
@@ -197,14 +213,25 @@
 						</DataTemplate>
 						<DataTemplate DataType="chapterDto:ChapterDto">
 							<!-- Size matches StoryCanvasViewModel.CARD_WIDTH and CARD_HEIGHT. -->
-							<Panel Classes="Node ChapterNode" Width="180" Height="56">
+							<Panel Classes="Node ChapterNode"
+							       Width="180"
+							       Height="56"
+							       PointerEntered="OnNodeEntered"
+							       PointerExited="OnNodeExited">
 								<Classes.offPath>
 									<MultiBinding Converter="{StaticResource ContainedInConverter}">
 										<Binding Path="." />
 										<Binding Path="$parent[UserControl].DataContext.CanvasPanel.OffPath" />
 									</MultiBinding>
 								</Classes.offPath>
-								<!-- The glow of a chapter off the path. On its own, as a border with uneven edges casts no shadow. -->
+								<Classes.related>
+									<MultiBinding Converter="{StaticResource ContainedInConverter}">
+										<Binding Path="." />
+										<Binding Path="$parent[UserControl].DataContext.CanvasPanel.Related" />
+									</MultiBinding>
+								</Classes.related>
+								<!-- The glow of a chapter tied to the card under the pointer. On its own, as a border with uneven edges
+								     casts no shadow. -->
 								<Border Classes="Halo" />
 								<Border Classes="CanvasCard ChapterCard"
 								        Focusable="True"
@@ -242,6 +269,11 @@
 								                   PointerMoved="OnAnchorMoved"
 								                   PointerReleased="OnAnchorReleased"
 								                   PointerCaptureLost="OnAnchorCaptureLost" />
+								<!-- Off the path from Start, so left out of a PDF. Hover it to see what would bring the chapter in. -->
+								<Border Classes="OffPathMark"
+								        ToolTip.Tip="{Binding $parent[UserControl].DataContext.CanvasPanel.OffPathHint}">
+									<Path Data="{StaticResource IconWarning}" />
+								</Border>
 							</Panel>
 						</DataTemplate>
 					</ItemsControl.DataTemplates>
