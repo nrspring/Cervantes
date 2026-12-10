@@ -22,7 +22,7 @@ public partial class ChapterDto(List<ISendMessage> updateSubscribers)
     [NotifyPropertyChangedFor(nameof(DisplayName))]
     private string? name;
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Excerpt))]
+    [NotifyPropertyChangedFor(nameof(Excerpt), nameof(WordCount), nameof(HasWords), nameof(WordBadge), nameof(WordsTip))]
     private string? text;
     [ObservableProperty]
     private DateTime insertTimestamp;
@@ -78,6 +78,20 @@ public partial class ChapterDto(List<ISendMessage> updateSubscribers)
             return _wordCount;
         }
     }
+
+    /// <summary>There is something to count.</summary>
+    public bool HasWords => WordCount > 0;
+
+    /// <summary>The words as a short number for the card's badge: 842, 1.2k, 12k.</summary>
+    public string WordBadge => WordCount switch
+    {
+        < 1000 => WordCount.ToString(),
+        < 10000 => $"{WordCount / 1000.0:0.#}k",
+        _ => $"{WordCount / 1000}k"
+    };
+
+    /// <summary>The words in full, for the badge's tip.</summary>
+    public string WordsTip => $"{WordCount:N0} {(WordCount == 1 ? "word" : "words")}";
 
     /// <summary>The characters in the text, spaces among them but not line breaks.</summary>
     public int CharacterCount

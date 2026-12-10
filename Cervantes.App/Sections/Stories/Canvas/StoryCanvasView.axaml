@@ -269,6 +269,12 @@
 								                   PointerMoved="OnAnchorMoved"
 								                   PointerReleased="OnAnchorReleased"
 								                   PointerCaptureLost="OnAnchorCaptureLost" />
+								<!-- The words written in the chapter. -->
+								<Border Classes="WordMark"
+								        IsVisible="{Binding HasWords}"
+								        ToolTip.Tip="{Binding WordsTip}">
+									<TextBlock Text="{Binding WordBadge}" />
+								</Border>
 								<!-- Off the path from Start, so left out of a PDF. Hover it to see what would bring the chapter in. -->
 								<Border Classes="OffPathMark"
 								        ToolTip.Tip="{Binding $parent[UserControl].DataContext.CanvasPanel.OffPathHint}">

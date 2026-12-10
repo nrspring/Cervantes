@@ -676,15 +676,15 @@
 		<Setter Property="CornerRadius" Value="6" />
 		<Setter Property="IsVisible" Value="False" />
 	</Style>
-	<!-- Not on the path from Start, so not in the PDF: a small red warning stuck to the card's top right corner, slowly
+	<!-- Not on the path from Start, so not in the PDF: a small red warning stuck to the card's bottom right corner, slowly
 	     pulsing. -->
 	<Style Selector="Border.OffPathMark">
 		<Setter Property="Width" Value="22" />
 		<Setter Property="Height" Value="22" />
 		<Setter Property="CornerRadius" Value="11" />
 		<Setter Property="HorizontalAlignment" Value="Right" />
-		<Setter Property="VerticalAlignment" Value="Top" />
-		<Setter Property="Margin" Value="0,-9,-9,0" />
+		<Setter Property="VerticalAlignment" Value="Bottom" />
+		<Setter Property="Margin" Value="0,0,-9,-9" />
 		<Setter Property="Background" Value="#FF3A1618" />
 		<Setter Property="BorderBrush" Value="#FFE5484D" />
 		<Setter Property="BorderThickness" Value="1" />
@@ -703,6 +703,26 @@
 				</KeyFrame>
 			</Animation>
 		</Style.Animations>
+	</Style>
+	<!-- How many words are written in a chapter: a small violet pill on the card's top right corner. -->
+	<Style Selector="Border.WordMark">
+		<Setter Property="Height" Value="20" />
+		<Setter Property="MinWidth" Value="20" />
+		<Setter Property="CornerRadius" Value="10" />
+		<Setter Property="Padding" Value="6,0" />
+		<Setter Property="HorizontalAlignment" Value="Right" />
+		<Setter Property="VerticalAlignment" Value="Top" />
+		<Setter Property="Margin" Value="0,-9,-9,0" />
+		<Setter Property="Background" Value="#FF2A2438" />
+		<Setter Property="BorderBrush" Value="{StaticResource ChapterBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
+	</Style>
+	<Style Selector="Border.WordMark > TextBlock">
+		<Setter Property="FontSize" Value="11" />
+		<Setter Property="FontWeight" Value="SemiBold" />
+		<Setter Property="Foreground" Value="{StaticResource ChapterBrush}" />
+		<Setter Property="HorizontalAlignment" Value="Center" />
+		<Setter Property="VerticalAlignment" Value="Center" />
 	</Style>
 	<Style Selector="Border.OffPathMark > Path">
 		<Setter Property="Width" Value="12" />

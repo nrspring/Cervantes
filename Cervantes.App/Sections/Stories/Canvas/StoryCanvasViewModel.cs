@@ -49,6 +49,9 @@ public partial class StoryCanvasViewModel(
     private const double GAP = 24;
     private const int NEW_CARD_COLUMNS = 4;
 
+    // How many cards away from the last of its kind a new one is looked for before it is put in the first free place.
+    private const int NEAR_REACH = 5;
+
     /// <summary>Everything on one draft's canvas.</summary>
     private sealed class DraftBoard
     {
@@ -67,6 +70,9 @@ public partial class StoryCanvasViewModel(
         public ObservableCollection<ICanvasCard> Cards { get; } = [];
 
         public ObservableCollection<ArrowViewModel> Arrows { get; } = [];
+
+        /// <summary>The scene, character and chapter that was last added or put somewhere, which the next of its kind goes near.</summary>
+        public Dictionary<Type, ICanvasCard> LastPlaced { get; } = [];
 
         private void Mirror<T>(ObservableCollection<T> source) where T : ICanvasCard =>
             source.CollectionChanged += (_, e) =>
@@ -332,8 +338,9 @@ public partial class StoryCanvasViewModel(
             return;
 
         var scene = await sceneService.CreateNew(draft.DraftId, []);
-        (scene.Left, scene.Top) = FreePlace(board.Cards);
+        (scene.Left, scene.Top) = PlaceNear(board, board.Scenes);
         board.Scenes.Add(scene);
+        board.LastPlaced[typeof(SceneDto)] = scene;
         Arrange();
 
         if (_draft == draft)
@@ -352,8 +359,9 @@ public partial class StoryCanvasViewModel(
             return null;
 
         var character = await characterService.CreateNew(draft.DraftId, []);
-        (character.Left, character.Top) = FreePlace(board.Cards);
+        (character.Left, character.Top) = PlaceNear(board, board.Characters);
         board.Characters.Add(character);
+        board.LastPlaced[typeof(CharacterDto)] = character;
         Arrange();
 
         return _draft == draft ? character : null;
@@ -368,8 +376,9 @@ public partial class StoryCanvasViewModel(
             return null;
 
         var chapter = await chapterService.CreateNew(draft.DraftId, []);
-        (chapter.Left, chapter.Top) = FreePlace(board.Cards);
+        (chapter.Left, chapter.Top) = PlaceNear(board, board.Chapters);
         board.Chapters.Add(chapter);
+        board.LastPlaced[typeof(ChapterDto)] = chapter;
         Arrange();
 
         return _draft == draft ? chapter : null;
@@ -397,6 +406,10 @@ public partial class StoryCanvasViewModel(
     private async Task MoveCard(ICanvasCard card)
     {
         Arrange();
+
+        // Where the user puts one is where the next of its kind goes near.
+        if (card is not StartCard && ShownBoard is { } shown)
+            shown.LastPlaced[card.GetType()] = card;
 
         var result = card switch
         {
@@ -624,6 +637,45 @@ public partial class StoryCanvasViewModel(
         BoardWidth = Cards.Count == 0 ? 0 : Math.Max(Cards.Max(x => x.Left + x.Width), right) + GAP;
         BoardHeight = Cards.Count == 0 ? 0 : Math.Max(Cards.Max(x => x.Top + x.Height), bottom) + GAP;
     }
+
+    /// <summary>
+    /// The nearest free place to the card of this kind that was last added or moved, or else the last of its kind: below
+    /// it if there is room, then beside it, then further out. With none of its kind yet, the first free place.
+    /// </summary>
+    private static (double Left, double Top) PlaceNear<T>(DraftBoard board, ObservableCollection<T> same)
+        where T : class, ICanvasCard
+    {
+        var near = board.LastPlaced.GetValueOrDefault(typeof(T)) as T;
+        if (near is null || !same.Contains(near))
+            near = same.LastOrDefault();
+        if (near is null)
+            return FreePlace(board.Cards);
+
+        var stepX = near.Width + GAP;
+        var stepY = near.Height + GAP;
+
+        // Cells around it, the closest first; below before beside, and either before above or to the left.
+        var cells = Enumerable.Range(-NEAR_REACH, NEAR_REACH * 2 + 1)
+            .SelectMany(col => Enumerable.Range(-NEAR_REACH, NEAR_REACH * 2 + 1).Select(row => (col, row)))
+            .Where(x => x != (0, 0))
+            .OrderBy(x => Math.Abs(x.col) + Math.Abs(x.row) + (x.col < 0 ? 0.6 : 0) + (x.row < 0 ? 0.8 : 0) + (x.col > 0 ? 0.1 : 0));
+
+        foreach (var (col, row) in cells)
+        {
+            var left = near.Left + col * stepX;
+            var top = near.Top + row * stepY;
+
+            if (left >= 0 && top >= 0 && !board.Cards.Any(x => Overlaps(left, top, x)))
+                return (left, top);
+        }
+
+        return FreePlace(board.Cards);
+    }
+
+    // A new card, with a gap's breadth left round it.
+    private static bool Overlaps(double left, double top, ICanvasCard card) =>
+        left < card.Left + card.Width + GAP / 2 && card.Left < left + CARD_WIDTH + GAP / 2
+        && top < card.Top + card.Height + GAP / 2 && card.Top < top + CARD_HEIGHT + GAP / 2;
 
     /// <summary>The first place, reading left to right then down, where a new card covers no other.</summary>
     private static (double Left, double Top) FreePlace(IReadOnlyCollection<ICanvasCard> others)
