@@ -13,7 +13,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\NRS.Mvvm\NRS.Mvvm.csproj" />
+		<ProjectReference Include="..\Cervantes.Mvvm\Cervantes.Mvvm.csproj" />
 		<ProjectReference Include="..\Cervantes.Data\Cervantes.Data.csproj" />
 	</ItemGroup>
 

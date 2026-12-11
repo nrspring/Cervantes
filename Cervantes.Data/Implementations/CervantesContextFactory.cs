@@ -1,6 +1,6 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
-using NRS.Data.Sqlite.Interfaces;
+using Cervantes.Data.Sqlite.Interfaces;
 
 namespace Cervantes.Data.Implementations;
 

@@ -1,7 +1,7 @@
 using Avalonia.Controls.Notifications;
-using NRS.Mvvm.Implementations;
-using NRS.Mvvm.Interfaces;
-using NRS.Mvvm.Models;
+using Cervantes.Mvvm.Implementations;
+using Cervantes.Mvvm.Interfaces;
+using Cervantes.Mvvm.Models;
 using Cervantes.App.Sections.Stories;
 using Cervantes.App.Support.Constants;
 using Cervantes.Services.Chapters.Interfaces;

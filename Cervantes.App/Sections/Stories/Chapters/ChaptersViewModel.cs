@@ -2,7 +2,7 @@ using System.ComponentModel;
 using Avalonia.Controls.Notifications;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using NRS.Mvvm.ViewModels;
+using Cervantes.Mvvm.ViewModels;
 using Cervantes.App.Sections.Stories.Canvas;
 using Cervantes.App.Sections.Stories.LookBack;
 using Cervantes.App.Support.Constants;

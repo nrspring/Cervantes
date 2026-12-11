@@ -1,6 +1,6 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
-using NRS.Mvvm.Interfaces;
+using Cervantes.Mvvm.Interfaces;
 using Cervantes.Data.Entities;
 using Cervantes.Data.Interfaces;
 using Cervantes.Data.Support.Constants;

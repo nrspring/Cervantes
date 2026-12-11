@@ -6,8 +6,8 @@
              d:DesignWidth="600"
              d:DesignHeight="640"
              x:CompileBindings="False"
-             xmlns:nrs="clr-namespace:NRS.Mvvm.Controls;assembly=NRS.Mvvm"
-             xmlns:nrsforms="clr-namespace:NRS.Mvvm.Controls.FormControls;assembly=NRS.Mvvm"
+             xmlns:nrs="clr-namespace:Cervantes.Mvvm.Controls;assembly=Cervantes.Mvvm"
+             xmlns:nrsforms="clr-namespace:Cervantes.Mvvm.Controls.FormControls;assembly=Cervantes.Mvvm"
              x:Class="Cervantes.App.Sections.Stories.Drafts.DraftEditView">
 	<!-- A draft, shown as a stack of index cards in a window over the canvas: header, the stack, actions. -->
 	<Grid RowDefinitions="Auto,*,Auto">

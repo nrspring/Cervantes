@@ -1,4 +1,4 @@
-using NRS.Mvvm.Interfaces;
+using Cervantes.Mvvm.Interfaces;
 using Cervantes.Services.Drafts.Dto;
 using Cervantes.Services.Support;
 

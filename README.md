@@ -130,10 +130,11 @@ dotnet build Cervantes.sln
 | `Cervantes.App` | The Avalonia app: views and view models |
 | `Cervantes.Services` | Stories, drafts and cards, the path rules, backups, PDF and text export |
 | `Cervantes.Data` | Entities, the EF Core context and migrations |
-| `NRS.Data.Sqlite` | Base repositories for SQLite |
-| `NRS.Mvvm` | Shared view models, controls and converters |
-| `NRS.Validation` | Validation rules |
-| `*.SourceGeneration` | Source generators for repositories and DTOs |
+| `Cervantes.Data.Sqlite` | Base repositories for SQLite |
+| `Cervantes.Mvvm` | Shared view models, controls and converters |
+| `Cervantes.Validation` | Validation rules |
+| `Cervantes.Data.Sqlite.SourceGeneration` | Source generator for the entity repositories |
+| `Cervantes.Mvvm.SourceGeneration` | Source generators for DTOs, data grids and view controls |
 
 ### Running a copy that leaves your stories alone
 

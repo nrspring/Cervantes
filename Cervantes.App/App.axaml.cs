@@ -3,7 +3,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Controls.Notifications;
 using Avalonia.Markup.Xaml;
 using Microsoft.Extensions.DependencyInjection;
-using NRS.Data.Sqlite.Interfaces;
+using Cervantes.Data.Sqlite.Interfaces;
 using Cervantes.App.MainWindow;
 using Cervantes.App.Support.ExtensionMethods;
 using Cervantes.App.Support.Services;
@@ -25,7 +25,7 @@ public partial class App : Application
         var mainWindow = new MainWindow.MainWindow();
         desktop.MainWindow = mainWindow;
 
-        // The panel view models in NRS.Mvvm report saves and refusals through this.
+        // The panel view models in Cervantes.Mvvm report saves and refusals through this.
         // At the bottom, clear of the unsaved-changes warning and its button at the top.
         collection.AddSingleton<INotificationManager>(
             new WindowNotificationManager(mainWindow) { Position = NotificationPosition.BottomRight });

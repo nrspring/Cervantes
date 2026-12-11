@@ -1,7 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
-using NRS.Mvvm.DTO;
-using NRS.Mvvm.Interfaces;
-using NRS.Mvvm.Validation;
+using Cervantes.Mvvm.DTO;
+using Cervantes.Mvvm.Interfaces;
+using Cervantes.Mvvm.Validation;
 using Cervantes.Data.Entities;
 using Cervantes.Services.Support;
 

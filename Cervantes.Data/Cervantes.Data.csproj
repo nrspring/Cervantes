@@ -18,9 +18,9 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\NRS.Data.Sqlite.SourceGeneration\NRS.Data.Sqlite.SourceGeneration.csproj" OutputItemType="Analyzer" />
-		<ProjectReference Include="..\NRS.Data.Sqlite\NRS.Data.Sqlite.csproj" />
-		<ProjectReference Include="..\NRS.Mvvm.SourceGeneration\NRS.mvvm.SourceGeneration.csproj" OutputItemType="Analyzer" />
+		<ProjectReference Include="..\Cervantes.Data.Sqlite.SourceGeneration\Cervantes.Data.Sqlite.SourceGeneration.csproj" OutputItemType="Analyzer" />
+		<ProjectReference Include="..\Cervantes.Data.Sqlite\Cervantes.Data.Sqlite.csproj" />
+		<ProjectReference Include="..\Cervantes.Mvvm.SourceGeneration\Cervantes.Mvvm.SourceGeneration.csproj" OutputItemType="Analyzer" />
 	</ItemGroup>
 
 	<ItemGroup>

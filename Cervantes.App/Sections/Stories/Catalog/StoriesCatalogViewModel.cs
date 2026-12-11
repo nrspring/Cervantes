@@ -1,8 +1,8 @@
 using Avalonia.Controls.Notifications;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using NRS.Mvvm.Support.Constants;
-using NRS.Mvvm.ViewModels;
+using Cervantes.Mvvm.Support.Constants;
+using Cervantes.Mvvm.ViewModels;
 using System.Collections.ObjectModel;
 using Cervantes.App.Sections.Stories.Unsaved;
 using Cervantes.App.Support.Constants;

@@ -6,8 +6,8 @@
              d:DesignWidth="600"
              d:DesignHeight="520"
              x:CompileBindings="False"
-             xmlns:nrs="clr-namespace:NRS.Mvvm.Controls;assembly=NRS.Mvvm"
-             xmlns:nrsforms="clr-namespace:NRS.Mvvm.Controls.FormControls;assembly=NRS.Mvvm"
+             xmlns:nrs="clr-namespace:Cervantes.Mvvm.Controls;assembly=Cervantes.Mvvm"
+             xmlns:nrsforms="clr-namespace:Cervantes.Mvvm.Controls.FormControls;assembly=Cervantes.Mvvm"
              x:Class="Cervantes.App.Sections.Stories.Drafts.CheckpointView">
 	<!-- A checkpoint, in a window over the canvas: being taken, or one taken before, which can only be read, imported
 	     or deleted. Its DataContext is the DraftsViewModel. -->

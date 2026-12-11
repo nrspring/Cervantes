@@ -1,7 +1,7 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:nrs="clr-namespace:NRS.Mvvm.Controls;assembly=NRS.Mvvm"
-        xmlns:nrsforms="clr-namespace:NRS.Mvvm.Controls.FormControls;assembly=NRS.Mvvm"
+        xmlns:nrs="clr-namespace:Cervantes.Mvvm.Controls;assembly=Cervantes.Mvvm"
+        xmlns:nrsforms="clr-namespace:Cervantes.Mvvm.Controls.FormControls;assembly=Cervantes.Mvvm"
         xmlns:conv="using:Cervantes.App.Support.Converters"
         xmlns:spelling="using:Cervantes.App.Support.Spelling">
 	<!--

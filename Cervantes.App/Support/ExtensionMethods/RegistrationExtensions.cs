@@ -1,5 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
-using NRS.Mvvm.Interfaces;
+using Cervantes.Mvvm.Interfaces;
 using Cervantes.App.Support.Services;
 using Cervantes.Services.Interfaces;
 

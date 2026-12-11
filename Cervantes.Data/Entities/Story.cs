@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
-using NRS.Data.Sqlite.Attributes;
-using NRS.Data.Sqlite.Interfaces;
-using NRS.Mvvm.Attributes;
+using Cervantes.Data.Sqlite.Attributes;
+using Cervantes.Data.Sqlite.Interfaces;
+using Cervantes.Mvvm.Attributes;
 using Cervantes.Data.Support.Constants;
 using Cervantes.Data.Support.Validation;
 

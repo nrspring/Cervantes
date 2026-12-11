@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
-using NRS.Data.Sqlite.Attributes;
-using NRS.Data.Sqlite.Interfaces;
+using Cervantes.Data.Sqlite.Attributes;
+using Cervantes.Data.Sqlite.Interfaces;
 
 namespace Cervantes.Data.Entities;
 

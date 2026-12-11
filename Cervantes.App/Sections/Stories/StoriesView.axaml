@@ -7,7 +7,7 @@
              d:DesignHeight="800"
              x:CompileBindings="False"
              xmlns:unsaved="using:Cervantes.App.Sections.Stories.Unsaved"
-             xmlns:nrs="clr-namespace:NRS.Mvvm.Controls;assembly=NRS.Mvvm"
+             xmlns:nrs="clr-namespace:Cervantes.Mvvm.Controls;assembly=Cervantes.Mvvm"
              xmlns:catalog="using:Cervantes.App.Sections.Stories.Catalog"
              xmlns:canvas="using:Cervantes.App.Sections.Stories.Canvas"
              xmlns:edit="using:Cervantes.App.Sections.Stories.Edit"

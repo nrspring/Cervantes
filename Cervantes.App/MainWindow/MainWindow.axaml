@@ -3,7 +3,7 @@
 		xmlns:vm="using:Cervantes.App.MainWindow"
 		xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 		xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-		xmlns:nrs="clr-namespace:NRS.Mvvm.Controls;assembly=NRS.Mvvm"
+		xmlns:nrs="clr-namespace:Cervantes.Mvvm.Controls;assembly=Cervantes.Mvvm"
 		mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
 		x:Class="Cervantes.App.MainWindow.MainWindow"
 		x:CompileBindings="False"
