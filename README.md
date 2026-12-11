@@ -3,7 +3,7 @@
 A desktop app for planning and writing stories. You lay a story out as cards on a canvas, join them with arrows to show
 how it runs, write the chapters, and print the book to PDF.
 
-**[Watch the tutorial video](https://youtu.be/yG3pPSK-C2g)**
+**[Watch the tutorial video](https://youtu.be/7HC9gEcGeeA)**
 
 It is built with .NET and [Avalonia](https://avaloniaui.net/), and keeps everything in a SQLite database in a folder
 you choose. Nothing is sent anywhere.
