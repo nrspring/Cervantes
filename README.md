@@ -8,54 +8,62 @@ how it runs, write the chapters, and print the book to PDF.
 It is built with .NET and [Avalonia](https://avaloniaui.net/), and keeps everything in a SQLite database in a folder
 you choose. Nothing is sent anywhere.
 
-![A story on the canvas: characters on the left, scenes in the middle and chapters running down from Start](docs/images/canvas.png)
+![A story on the canvas: characters on the left, scenes in the middle, chapters running down from Start and notes on the right, with the cards joined to one scene lit up](docs/images/canvas.png)
 
 ## What it does
 
 **Plan on a canvas**
 
-- Three kinds of card: **chapters** (where you write), **scenes** (what happens) and **characters** (physical
-  description, speaking style, mannerisms, arc and notes).
+- Four kinds of card: **chapters** (where you write), **scenes** (what happens), **characters** (physical description,
+  speaking style, mannerisms, arc and miscellaneous) and **notes** (a name and some text, for anything else).
 - Drag from a dot on one card to another to join them. A character joins to a scene, a scene to another scene or to a
-  chapter, and a chapter to the chapter that follows it.
-- A chapter lists its scenes, and the characters in them, from those arrows.
+  chapter, and a chapter to the chapter that follows it. A note joins to any number of scenes, characters and chapters,
+  or to none.
+- A chapter lists its scenes, the characters in them and its notes, from those arrows, and shows its word count.
+- Rest the pointer on a card to light up the cards it is joined to: a character's scenes and their chapters, a scene's
+  characters and chapters, a chapter's scenes and their characters.
+- A new card appears next to the last one of its kind that you added or moved. Scene and character cards widen, then
+  grow taller, to show their whole name.
 
 **Keep the book in order**
 
 - The **Start** card marks where the book begins. Following the chapter arrows from it gives the reading order.
 - Each chapter leads to one other at most, and never back to one already passed. An arrow that would break either rule
   turns red and says why.
-- Chapters that Start doesn't lead to would be left out of the PDF. They glow on the canvas, and a note in the corner
-  counts and lists them.
+- Chapters that Start doesn't lead to would be left out of the PDF. Each carries a slowly pulsing red warning icon, and
+  a note in the corner counts and lists them.
 
-![An arrow turning red because the chapter already leads elsewhere, beside a chapter that would be left out of the PDF](docs/images/path.png)
+![An arrow turning red because the chapter already leads elsewhere, beside a chapter that would be left out of the PDF, marked with a red icon](docs/images/path.png)
 
 **Write**
 
 - Changes are saved as you go: after a short pause, or every ten seconds if you don't stop.
-- A word and character count for the chapters of the current draft.
+- A word count on each chapter card and under the writing, and a word and character count for the chapters of the
+  current draft.
 - Spell checking with the Windows spell checker, which you can turn off for a single story in its details.
 
 ![Writing a chapter, with its scenes and characters listed beside the text](docs/images/chapter.png)
 
 **Revise without losing work**
 
-- A story can have several **drafts**. A new draft starts as a copy of an existing one.
+- A story can have several **drafts**. A new draft starts as a copy of an existing one, notes included.
 - While editing a card you can look back at how it read in other drafts. Those are read only.
 - A **checkpoint** keeps a draft exactly as it is now. It never changes, and can be imported as a new draft.
 
 **Get it out**
 
 - **PDF** of the current draft, with a choice of page size, typeface, page numbers, ornaments, borders and drop
-  capitals, and optionally a title page, contents, appendices for characters and scenes, and margins for double-sided
-  binding.
-- **Text** saves every draft (not checkpoints) as plain text files in a zip:
+  capitals, and optionally a title page, contents, appendices for characters, scenes and notes, and margins for
+  double-sided binding.
+- **Text** saves every draft (not checkpoints) as plain text files in a zip. A note's text is added to the file of each
+  chapter, scene and character it is joined to, and all the notes are gathered in `Notes.txt`:
 
   ```text
   Draft 1/
       Chapters/
       Scenes/
       Characters/
+      Notes.txt
   Draft 2/
       ...
   ```
@@ -90,6 +98,7 @@ On the canvas:
 | To | Do this |
 |---|---|
 | Open a card | Click it |
+| See what a card is joined to | Rest the pointer on it |
 | Move a card | Drag it |
 | Join two cards | Drag from a dot on one to the other |
 | Remove an arrow | Click it, then press <kbd>Delete</kbd> |
