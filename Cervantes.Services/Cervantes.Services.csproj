@@ -13,6 +13,10 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<InternalsVisibleTo Include="Cervantes.Tests" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<ProjectReference Include="..\Cervantes.Mvvm\Cervantes.Mvvm.csproj" />
 		<ProjectReference Include="..\Cervantes.Data\Cervantes.Data.csproj" />
 	</ItemGroup>

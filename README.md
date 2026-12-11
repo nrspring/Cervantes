@@ -135,6 +135,17 @@ dotnet build Cervantes.sln
 | `Cervantes.Validation` | Validation rules |
 | `Cervantes.Data.Sqlite.SourceGeneration` | Source generator for the entity repositories |
 | `Cervantes.Mvvm.SourceGeneration` | Source generators for DTOs, data grids and view controls |
+| `Cervantes.Tests` | xUnit tests |
+
+### Running the tests
+
+The tests use xUnit v3 on Microsoft.Testing.Platform, which `global.json` selects for `dotnet test`.
+
+```powershell
+dotnet test
+```
+
+They touch no database or settings file, so they are safe to run beside your real stories.
 
 ### Running a copy that leaves your stories alone
 
